@@ -14,11 +14,13 @@ import {
   Sparkles,
   AlertCircle
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { CurrencyCode, DonationRecord } from '../../types';
 import { CURRENCIES } from '../../data/initialData';
 import { recordDonation, convertFromCurrency } from '../../lib/storage';
 import { useI18n } from '../../i18n/I18nContext';
+import { AnimatedModalShell, EDITORIAL_EASE } from './MotionPrimitives';
 
 interface DonationModalProps {
   isOpen: boolean;
@@ -40,6 +42,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
   onShowReceipt,
 }) => {
   const { t, locale } = useI18n();
+  const prefersReducedMotion = useReducedMotion();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [frequency, setFrequency] = useState<'one_time' | 'monthly'>('one_time');
   const [fundCategory, setFundCategory] = useState(initialFundCategory);
@@ -66,10 +69,10 @@ export const DonationModal: React.FC<DonationModalProps> = ({
       setFundCategory(initialFundCategory);
       setSelectedPresetUSD(initialAmountUSD);
       setFormError(null);
+      setStep(1);
+      setCompletedDonation(null);
     }
   }, [isOpen, initialFundCategory, initialAmountUSD]);
-
-  if (!isOpen) return null;
 
   const presetAmountsUSD = [25, 50, 100, 250, 500];
 
@@ -127,21 +130,31 @@ export const DonationModal: React.FC<DonationModalProps> = ({
       setIsProcessing(false);
       setCompletedDonation(newRec);
 
-      try {
-        confetti({
-          particleCount: 80,
-          spread: 70,
-          origin: { y: 0.6 }
-        });
-      } catch {
-        // Confetti fallback
+      if (!prefersReducedMotion) {
+        try {
+          confetti({
+            particleCount: 80,
+            spread: 70,
+            origin: { y: 0.6 }
+          });
+        } catch {
+          // Confetti fallback
+        }
       }
     }, 1200);
   };
 
+  const viewKey = completedDonation ? 'success' : `step-${step}`;
+
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#1A3020]/70 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200">
-      <div className="bg-[#FDFCF8] w-full max-w-xl rounded-3xl shadow-2xl border border-[#E6E2D3] overflow-hidden relative">
+    <AnimatedModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel={t.modals.donation.title}
+      maxWidthClass="max-w-xl"
+      overlayClassName="!bg-[#1A3020]/70 backdrop-blur-xs p-4 sm:p-6"
+    >
+      <div className="bg-[#FDFCF8] w-full rounded-3xl shadow-2xl border border-[#E6E2D3] overflow-hidden relative">
 
         {/* Header */}
         <div className="bg-[#1A3020] text-[#FDFCF8] p-5 sm:p-6 relative bg-islamic-pattern border-b-2 border-[#F27D26]">
@@ -195,10 +208,18 @@ export const DonationModal: React.FC<DonationModalProps> = ({
 
         {/* Content Body */}
         <div className="p-5 sm:p-6 max-h-[75vh] overflow-y-auto">
-
+          <AnimatePresence mode="wait" initial={false}>
           {/* STEP 1 */}
           {step === 1 && !completedDonation && (
-            <form onSubmit={handleNextToDonorInfo} className="space-y-5">
+            <motion.form
+              key={viewKey}
+              onSubmit={handleNextToDonorInfo}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -10 }}
+              transition={{ duration: prefersReducedMotion ? 0.01 : 0.2, ease: EDITORIAL_EASE }}
+              className="space-y-5"
+            >
 
               <div>
                 <label className="block text-xs font-semibold text-[#1A3020] mb-1.5">
@@ -338,20 +359,30 @@ export const DonationModal: React.FC<DonationModalProps> = ({
                 </div>
               </div>
 
-              <button
+              <motion.button
                 type="submit"
                 id="donation-step1-continue-btn"
-                className="w-full py-3 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                whileHover={prefersReducedMotion ? undefined : { scale: 1.01 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
+                className="w-full py-3 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-sm rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>{t.modals.donation.continueDetails}</span>
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-              </button>
-            </form>
+              </motion.button>
+            </motion.form>
           )}
 
           {/* STEP 2 */}
           {step === 2 && !completedDonation && (
-            <form onSubmit={handleNextToPayment} className="space-y-4">
+            <motion.form
+              key={viewKey}
+              onSubmit={handleNextToPayment}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -10 }}
+              transition={{ duration: prefersReducedMotion ? 0.01 : 0.2, ease: EDITORIAL_EASE }}
+              className="space-y-4"
+            >
               <div className="flex items-center justify-between pb-2 border-b border-[#E6E2D3]">
                 <h3 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider">
                   {t.modals.donation.donorContactTitle}
@@ -464,21 +495,31 @@ export const DonationModal: React.FC<DonationModalProps> = ({
                 >
                   {t.common.back}
                 </button>
-                <button
+                <motion.button
                   type="submit"
                   id="donation-step2-continue-btn"
-                  className="w-2/3 py-2.5 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  whileHover={prefersReducedMotion ? undefined : { scale: 1.01 }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
+                  className="w-2/3 py-2.5 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-xl shadow-md transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <span>{t.modals.donation.selectPaymentChannel}</span>
                   <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
-                </button>
+                </motion.button>
               </div>
-            </form>
+            </motion.form>
           )}
 
           {/* STEP 3 */}
           {step === 3 && !completedDonation && (
-            <form onSubmit={handleExecutePayment} className="space-y-4">
+            <motion.form
+              key={viewKey}
+              onSubmit={handleExecutePayment}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -10 }}
+              transition={{ duration: prefersReducedMotion ? 0.01 : 0.2, ease: EDITORIAL_EASE }}
+              className="space-y-4"
+            >
               <div className="flex items-center justify-between pb-2 border-b border-[#E6E2D3]">
                 <div>
                   <h3 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider">
@@ -647,11 +688,13 @@ export const DonationModal: React.FC<DonationModalProps> = ({
                 >
                   {t.common.back}
                 </button>
-                <button
+                <motion.button
                   type="submit"
                   disabled={isProcessing}
                   id="donation-complete-btn"
-                  className="w-2/3 py-3 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                  whileHover={prefersReducedMotion || isProcessing ? undefined : { scale: 1.01 }}
+                  whileTap={prefersReducedMotion || isProcessing ? undefined : { scale: 0.99 }}
+                  className="w-2/3 py-3 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
                   {isProcessing ? (
                     <span className="flex items-center gap-1.5">
@@ -664,14 +707,21 @@ export const DonationModal: React.FC<DonationModalProps> = ({
                       {t.modals.donation.confirmCompletePrefix} {currConfig.symbol}{Math.round(currentTotalInSelectedCurrency).toLocaleString(locale)} {currency}
                     </span>
                   )}
-                </button>
+                </motion.button>
               </div>
-            </form>
+            </motion.form>
           )}
 
           {/* SUCCESS SCREEN */}
           {completedDonation && (
-            <div className="text-center py-4 space-y-4 animate-in zoom-in-95 duration-200">
+            <motion.div
+              key={viewKey}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+              transition={{ duration: prefersReducedMotion ? 0.01 : 0.26, ease: EDITORIAL_EASE }}
+              className="text-center py-4 space-y-4"
+            >
               <div className="w-16 h-16 rounded-full bg-[#F5F2EA] text-[#F27D26] border border-[#E6E2D3] flex items-center justify-center mx-auto shadow-inner">
                 <CheckCircle2 className="w-10 h-10 text-[#F27D26]" />
               </div>
@@ -726,12 +776,12 @@ export const DonationModal: React.FC<DonationModalProps> = ({
                   {t.common.close}
                 </button>
               </div>
-            </div>
+            </motion.div>
           )}
-
+          </AnimatePresence>
         </div>
       </div>
-    </div>
+    </AnimatedModalShell>
   );
 };
 

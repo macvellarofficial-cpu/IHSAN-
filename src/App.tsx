@@ -68,6 +68,8 @@ import { ContactPage } from './pages/ContactPage';
 import { LegalPages } from './pages/LegalPages';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { AlertTriangle, Globe, ShieldAlert, X } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { EDITORIAL_EASE } from './components/common/MotionPrimitives';
 import { getDictionary, getLocaleMeta } from './i18n';
 import { useI18n } from './i18n/I18nContext';
 
@@ -393,115 +395,141 @@ export function App() {
           : (navMeta?.legalTab as string) || 'privacy';
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen flex flex-col bg-white text-slate-800 font-sans selection:bg-amber-500 selection:text-slate-950">
       <ScrollProgressBar />
 
       {/* Non-intrusive Browser Language Suggestion Banner (never forces auto-redirect) */}
-      {suggestedLocale && suggestedMeta && suggestedDict && routeKey !== 'admin' && locale !== suggestedLocale && (
-        <div
-          role="region"
-          aria-label={suggestedDict.languageSwitcher.chooseLanguage}
-          className="bg-emerald-950 text-emerald-50 border-b border-emerald-800 px-4 py-2 text-xs"
-        >
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Globe className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>
-                {suggestedDict.languageSwitcher.bannerPrompt.replace(
-                  '{language}',
-                  suggestedMeta.nativeName
-                )}
-              </span>
+      <AnimatePresence>
+        {suggestedLocale && suggestedMeta && suggestedDict && routeKey !== 'admin' && locale !== suggestedLocale && (
+          <motion.div
+            key="lang-suggestion-banner"
+            role="region"
+            aria-label={suggestedDict.languageSwitcher.chooseLanguage}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+            className="overflow-hidden bg-emerald-950 text-emerald-50 border-b border-emerald-800 px-4 py-2 text-xs"
+          >
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Globe className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>
+                  {suggestedDict.languageSwitcher.bannerPrompt.replace(
+                    '{language}',
+                    suggestedMeta.nativeName
+                  )}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => switchLocale(suggestedLocale)}
+                  className="px-3 py-1 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold rounded-lg cursor-pointer transition-colors"
+                >
+                  {suggestedDict.languageSwitcher.bannerSwitchCta.replace(
+                    '{language}',
+                    suggestedMeta.nativeName
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={dismissSuggestion}
+                  aria-label={t.languageSwitcher.bannerDismiss}
+                  className="text-emerald-200 hover:text-white px-2 py-1 cursor-pointer"
+                >
+                  {t.languageSwitcher.bannerDismiss}
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => switchLocale(suggestedLocale)}
-                className="px-3 py-1 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold rounded-lg cursor-pointer transition-colors"
-              >
-                {suggestedDict.languageSwitcher.bannerSwitchCta.replace(
-                  '{language}',
-                  suggestedMeta.nativeName
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={dismissSuggestion}
-                aria-label={t.languageSwitcher.bannerDismiss}
-                className="text-emerald-200 hover:text-white px-2 py-1 cursor-pointer"
-              >
-                {t.languageSwitcher.bannerDismiss}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Missing Supabase Env Setup Notice */}
-      {!supabaseHealth.configured && !setupBannerDismissed && routeKey !== 'admin' && (
-        <div className="bg-amber-950 text-[#FDFCF8] border-b border-amber-700 px-4 py-2.5 text-xs">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-[#F27D26] shrink-0" />
-              <span>
-                <strong>Supabase Database Setup Required:</strong> Configure{' '}
-                <code className="font-mono text-amber-200">VITE_SUPABASE_URL</code> and{' '}
-                <code className="font-mono text-amber-200">VITE_SUPABASE_ANON_KEY</code> to stream live projects, articles, transparency records, and donations.
-              </span>
+      <AnimatePresence>
+        {!supabaseHealth.configured && !setupBannerDismissed && routeKey !== 'admin' && (
+          <motion.div
+            key="supabase-setup-banner"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+            className="overflow-hidden bg-amber-950 text-[#FDFCF8] border-b border-amber-700 px-4 py-2.5 text-xs"
+          >
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-[#F27D26] shrink-0" />
+                <span>
+                  <strong>Supabase Database Setup Required:</strong> Configure{' '}
+                  <code className="font-mono text-amber-200">VITE_SUPABASE_URL</code> and{' '}
+                  <code className="font-mono text-amber-200">VITE_SUPABASE_ANON_KEY</code> to stream live projects, articles, transparency records, and donations.
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('admin', { adminTab: 'database' })}
+                  className="px-3 py-1 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold rounded-lg cursor-pointer"
+                >
+                  Open Setup &amp; SQL Guide
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSetupBannerDismissed(true)}
+                  aria-label="Dismiss setup notice"
+                  className="text-amber-200 hover:text-white p-1 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleNavigate('admin', { adminTab: 'database' })}
-                className="px-3 py-1 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold rounded-lg cursor-pointer"
-              >
-                Open Setup &amp; SQL Guide
-              </button>
-              <button
-                type="button"
-                onClick={() => setSetupBannerDismissed(true)}
-                aria-label="Dismiss setup notice"
-                className="text-amber-200 hover:text-white p-1 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Live Realtime Safeguarding Alert for Authenticated Admins */}
-      {authSession?.isAuthenticated && liveSafeguardingAlert && routeKey !== 'admin' && (
-        <div className="bg-rose-900 text-white border-b border-rose-700 px-4 py-2.5 text-xs">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-amber-300 shrink-0" />
-              <span>
-                <strong>New Safeguarding Report Logged ({liveSafeguardingAlert.referenceNumber}):</strong>{' '}
-                {liveSafeguardingAlert.incidentLocation} ·{' '}
-                <span className="uppercase font-bold">{liveSafeguardingAlert.urgencyLevel} Urgency</span>
-              </span>
+      <AnimatePresence>
+        {authSession?.isAuthenticated && liveSafeguardingAlert && routeKey !== 'admin' && (
+          <motion.div
+            key="safeguarding-live-banner"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+            className="overflow-hidden bg-rose-900 text-white border-b border-rose-700 px-4 py-2.5 text-xs"
+          >
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 text-amber-300 shrink-0" />
+                <span>
+                  <strong>New Safeguarding Report Logged ({liveSafeguardingAlert.referenceNumber}):</strong>{' '}
+                  {liveSafeguardingAlert.incidentLocation} ·{' '}
+                  <span className="uppercase font-bold">{liveSafeguardingAlert.urgencyLevel} Urgency</span>
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('admin', { adminTab: 'safeguarding' })}
+                  className="px-3 py-1 bg-white text-rose-950 font-bold rounded-lg cursor-pointer"
+                >
+                  Review in Triage Desk
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLiveSafeguardingAlert(null)}
+                  aria-label="Dismiss safeguarding alert"
+                  className="text-rose-200 hover:text-white p-1 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleNavigate('admin', { adminTab: 'safeguarding' })}
-                className="px-3 py-1 bg-white text-rose-950 font-bold rounded-lg cursor-pointer"
-              >
-                Review in Triage Desk
-              </button>
-              <button
-                type="button"
-                onClick={() => setLiveSafeguardingAlert(null)}
-                aria-label="Dismiss safeguarding alert"
-                className="text-rose-200 hover:text-white p-1 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Global Header */}
       {routeKey !== 'admin' && (
@@ -518,144 +546,154 @@ export function App() {
 
       {/* Main Routed Content */}
       <main className="flex-1">
-        {routeKey === 'home' && (
-          <HomePage
-            onNavigate={handleNavigate}
-            onOpenDonate={handleOpenDonate}
-            onOpenVolunteer={() => setIsVolunteerOpen(true)}
-            onOpenProjectDetail={setSelectedProject}
-            onOpenStoryDetail={handleOpenStoryDetail}
-            onOpenPostDetail={handleOpenPostDetail}
-            projects={projects}
-            programs={programs}
-            stories={stories}
-            posts={posts}
-            impactMetrics={impactMetrics}
-            siteSettings={siteSettings}
-            currency={currency}
-          />
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={`${routeKey}-${locale}`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+          >
+            {routeKey === 'home' && (
+              <HomePage
+                onNavigate={handleNavigate}
+                onOpenDonate={handleOpenDonate}
+                onOpenVolunteer={() => setIsVolunteerOpen(true)}
+                onOpenProjectDetail={setSelectedProject}
+                onOpenStoryDetail={handleOpenStoryDetail}
+                onOpenPostDetail={handleOpenPostDetail}
+                projects={projects}
+                programs={programs}
+                stories={stories}
+                posts={posts}
+                impactMetrics={impactMetrics}
+                siteSettings={siteSettings}
+                currency={currency}
+              />
+            )}
 
-        {routeKey === 'about' && (
-          <AboutPage
-            onNavigate={handleNavigate}
-            onOpenDonate={() => handleOpenDonate()}
-            onOpenVolunteer={() => setIsVolunteerOpen(true)}
-            teamMembers={teamMembers}
-            siteSettings={siteSettings}
-          />
-        )}
+            {routeKey === 'about' && (
+              <AboutPage
+                onNavigate={handleNavigate}
+                onOpenDonate={() => handleOpenDonate()}
+                onOpenVolunteer={() => setIsVolunteerOpen(true)}
+                teamMembers={teamMembers}
+                siteSettings={siteSettings}
+              />
+            )}
 
-        {routeKey === 'programs' && (
-          <ProgramsPage
-            onNavigate={handleNavigate}
-            onOpenDonate={handleOpenDonate}
-            onOpenProjectDetail={setSelectedProject}
-            programs={programs}
-            projects={projects}
-            currency={currency}
-            initialCategory={typeof navMeta?.category === 'string' ? navMeta.category : undefined}
-          />
-        )}
+            {routeKey === 'programs' && (
+              <ProgramsPage
+                onNavigate={handleNavigate}
+                onOpenDonate={handleOpenDonate}
+                onOpenProjectDetail={setSelectedProject}
+                programs={programs}
+                projects={projects}
+                currency={currency}
+                initialCategory={typeof navMeta?.category === 'string' ? navMeta.category : undefined}
+              />
+            )}
 
-        {routeKey === 'projects' && (
-          <ProjectsPage
-            onNavigate={handleNavigate}
-            onOpenDonate={handleOpenDonate}
-            onOpenProjectDetail={setSelectedProject}
-            projects={projects}
-            currency={currency}
-          />
-        )}
+            {routeKey === 'projects' && (
+              <ProjectsPage
+                onNavigate={handleNavigate}
+                onOpenDonate={handleOpenDonate}
+                onOpenProjectDetail={setSelectedProject}
+                projects={projects}
+                currency={currency}
+              />
+            )}
 
-        {routeKey === 'where-we-work' && (
-          <WhereWeWorkPage
-            onNavigate={handleNavigate}
-            onOpenDonate={handleOpenDonate}
-            projects={projects}
-            currency={currency}
-          />
-        )}
+            {routeKey === 'where-we-work' && (
+              <WhereWeWorkPage
+                onNavigate={handleNavigate}
+                onOpenDonate={handleOpenDonate}
+                projects={projects}
+                currency={currency}
+              />
+            )}
 
-        {routeKey === 'get-involved' && (
-          <GetInvolvedPage
-            onNavigate={handleNavigate}
-            onOpenDonate={handleOpenDonate}
-            onOpenVolunteer={() => setIsVolunteerOpen(true)}
-          />
-        )}
+            {routeKey === 'get-involved' && (
+              <GetInvolvedPage
+                onNavigate={handleNavigate}
+                onOpenDonate={handleOpenDonate}
+                onOpenVolunteer={() => setIsVolunteerOpen(true)}
+              />
+            )}
 
-        {routeKey === 'news-stories' && (
-          <StoriesNewsPage
-            onNavigate={handleNavigate}
-            onOpenDonate={handleOpenDonate}
-            onOpenStoryDetail={handleOpenStoryDetail}
-            onOpenPostDetail={handleOpenPostDetail}
-            stories={stories}
-            posts={posts}
-          />
-        )}
+            {routeKey === 'news-stories' && (
+              <StoriesNewsPage
+                onNavigate={handleNavigate}
+                onOpenDonate={handleOpenDonate}
+                onOpenStoryDetail={handleOpenStoryDetail}
+                onOpenPostDetail={handleOpenPostDetail}
+                stories={stories}
+                posts={posts}
+              />
+            )}
 
-        {routeKey === 'transparency' && (
-          <TransparencyPage
-            onNavigate={handleNavigate}
-            siteSettings={siteSettings}
-            transparencyReports={transparencyReports}
-            isSupabaseConfigured={supabaseHealth.configured}
-          />
-        )}
+            {routeKey === 'transparency' && (
+              <TransparencyPage
+                onNavigate={handleNavigate}
+                siteSettings={siteSettings}
+                transparencyReports={transparencyReports}
+                isSupabaseConfigured={supabaseHealth.configured}
+              />
+            )}
 
-        {routeKey === 'safeguarding' && (
-          <SafeguardingPage onOpenSafeguardingModal={() => setIsSafeguardingOpen(true)} />
-        )}
+            {routeKey === 'safeguarding' && (
+              <SafeguardingPage onOpenSafeguardingModal={() => setIsSafeguardingOpen(true)} />
+            )}
 
-        {routeKey === 'contact' && (
-          <ContactPage
-            siteSettings={siteSettings}
-            initialSubject={typeof navMeta?.subject === 'string' ? navMeta.subject : undefined}
-          />
-        )}
+            {routeKey === 'contact' && (
+              <ContactPage
+                siteSettings={siteSettings}
+                initialSubject={typeof navMeta?.subject === 'string' ? navMeta.subject : undefined}
+              />
+            )}
 
-        {isLegalRoute && (
-          <LegalPages
-            initialTab={legalInitialTab}
-            siteSettings={siteSettings}
-            onNavigate={handleNavigate}
-          />
-        )}
+            {isLegalRoute && (
+              <LegalPages
+                initialTab={legalInitialTab}
+                siteSettings={siteSettings}
+                onNavigate={handleNavigate}
+              />
+            )}
 
-        {routeKey === 'admin' && (
-          <AdminDashboard
-            onNavigate={handleNavigate}
-            initialAdminTab={typeof navMeta?.adminTab === 'string' ? navMeta.adminTab : undefined}
-            projects={projects}
-            setProjects={setProjects}
-            programs={programs}
-            setPrograms={setPrograms}
-            donations={donations}
-            volunteers={volunteers}
-            setVolunteers={setVolunteers}
-            safeguardingReports={safeguardingReports}
-            setSafeguardingReports={setSafeguardingReports}
-            partnerships={partnerships}
-            messages={messages}
-            posts={posts}
-            setPosts={setPosts}
-            stories={stories}
-            setStories={setStories}
-            transparencyReports={transparencyReports}
-            setTransparencyReports={setTransparencyReports}
-            siteSettings={siteSettings}
-            setSiteSettings={setSiteSettings}
-            currency={currency}
-            authSession={authSession}
-            setAuthSession={setAuthSession}
-            supabaseHealth={supabaseHealth}
-            liveSafeguardingAlert={liveSafeguardingAlert}
-            onDismissSafeguardingAlert={() => setLiveSafeguardingAlert(null)}
-            onRefreshAllData={refreshAllLiveData}
-          />
-        )}
+            {routeKey === 'admin' && (
+              <AdminDashboard
+                onNavigate={handleNavigate}
+                initialAdminTab={typeof navMeta?.adminTab === 'string' ? navMeta.adminTab : undefined}
+                projects={projects}
+                setProjects={setProjects}
+                programs={programs}
+                setPrograms={setPrograms}
+                donations={donations}
+                volunteers={volunteers}
+                setVolunteers={setVolunteers}
+                safeguardingReports={safeguardingReports}
+                setSafeguardingReports={setSafeguardingReports}
+                partnerships={partnerships}
+                messages={messages}
+                posts={posts}
+                setPosts={setPosts}
+                stories={stories}
+                setStories={setStories}
+                transparencyReports={transparencyReports}
+                setTransparencyReports={setTransparencyReports}
+                siteSettings={siteSettings}
+                setSiteSettings={setSiteSettings}
+                currency={currency}
+                authSession={authSession}
+                setAuthSession={setAuthSession}
+                supabaseHealth={supabaseHealth}
+                liveSafeguardingAlert={liveSafeguardingAlert}
+                onDismissSafeguardingAlert={() => setLiveSafeguardingAlert(null)}
+                onRefreshAllData={refreshAllLiveData}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       {/* Global Footer */}
@@ -713,6 +751,7 @@ export function App() {
         onOpenVolunteer={() => setIsVolunteerOpen(true)}
       />
     </div>
+    </MotionConfig>
   );
 }
 

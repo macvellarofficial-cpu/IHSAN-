@@ -8,9 +8,11 @@ import {
   Send,
   CheckCircle2
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { submitContactMessage } from '../lib/storage';
 import { SiteSettings } from '../types';
 import { useI18n } from '../i18n/I18nContext';
+import { EDITORIAL_EASE, RevealSection } from '../components/common/MotionPrimitives';
 
 interface ContactPageProps {
   siteSettings: SiteSettings;
@@ -22,6 +24,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   initialSubject
 }) => {
   const { t } = useI18n();
+  const prefersReducedMotion = useReducedMotion();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -73,7 +76,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
     <div className="space-y-16 pb-20">
       {/* Hero Banner */}
       <section className="bg-[#1A3020] text-white py-16 sm:py-20 bg-islamic-pattern border-b-4 border-[#F27D26]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-4">
+        <RevealSection yOffset={12} className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#24422c] text-[#F27D26] text-xs font-semibold uppercase tracking-wider border border-[#F27D26]/30">
             <MapPin className="w-3.5 h-3.5 text-[#F27D26]" />
             {t.contactPage.heroBadge}
@@ -84,14 +87,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({
           <p className="text-sm sm:text-base text-[#E6E2D3] max-w-2xl mx-auto leading-relaxed font-light">
             {t.contactPage.heroSubtitle}
           </p>
-        </div>
+        </RevealSection>
       </section>
 
       {/* Main Container */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Column: Office Details */}
-          <div className="lg:col-span-5 space-y-6">
+          <RevealSection yOffset={14} className="lg:col-span-5 space-y-6">
             <div className="bg-[#FDFCF8] p-6 sm:p-8 rounded-3xl border border-[#E6E2D3] shadow-sm space-y-6">
               <h2 className="text-xl font-bold text-[#1A3020] pb-4 border-b border-[#E6E2D3]">
                 {t.contactPage.hqInfoTitle}
@@ -201,10 +204,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                 {t.contactPage.directionsBody}
               </p>
             </div>
-          </div>
+            </RevealSection>
 
           {/* Right Column: Contact Message Form */}
-          <div className="lg:col-span-7 bg-[#FDFCF8] p-6 sm:p-10 rounded-3xl border border-[#E6E2D3] shadow-sm space-y-6">
+          <RevealSection yOffset={14} delay={0.06} className="lg:col-span-7 bg-[#FDFCF8] p-6 sm:p-10 rounded-3xl border border-[#E6E2D3] shadow-sm space-y-6">
             <div className="space-y-1 pb-4 border-b border-[#E6E2D3]">
               <h2 className="text-2xl font-extrabold text-[#1A3020]">
                 {t.contactPage.formTitle}
@@ -212,8 +215,17 @@ export const ContactPage: React.FC<ContactPageProps> = ({
               <p className="text-xs sm:text-sm text-[#5A5A40]">{t.contactPage.formSubtitle}</p>
             </div>
 
+            <AnimatePresence mode="wait" initial={false}>
             {!isSent ? (
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <motion.form
+                key="contact-form"
+                onSubmit={handleSubmit}
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                transition={{ duration: prefersReducedMotion ? 0.01 : 0.24, ease: EDITORIAL_EASE }}
+                className="space-y-4"
+              >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-[#1A3020] mb-1">
@@ -290,10 +302,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   />
                 </div>
 
-                <button
+                <motion.button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3.5 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                  whileHover={prefersReducedMotion || isSubmitting ? undefined : { scale: 1.01 }}
+                  whileTap={prefersReducedMotion || isSubmitting ? undefined : { scale: 0.99 }}
+                  className="w-full py-3.5 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <span>{t.contactPage.sendingBtn}</span>
@@ -303,10 +317,17 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                       <span>{t.contactPage.sendBtn}</span>
                     </span>
                   )}
-                </button>
-              </form>
+                </motion.button>
+              </motion.form>
             ) : (
-              <div className="text-center py-10 space-y-4 animate-in zoom-in-95">
+              <motion.div
+                key="contact-success"
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                transition={{ duration: prefersReducedMotion ? 0.01 : 0.28, ease: EDITORIAL_EASE }}
+                className="text-center py-10 space-y-4"
+              >
                 <div className="w-16 h-16 rounded-full bg-[#F5F2EA] text-[#F27D26] flex items-center justify-center mx-auto border border-[#E6E2D3]">
                   <CheckCircle2 className="w-10 h-10 text-[#F27D26]" />
                 </div>
@@ -315,19 +336,22 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   {t.contactPage.successBodyPrefix} <strong>{fullName}</strong>.{' '}
                   {t.contactPage.successBodyMiddle} <strong>{email}</strong>.
                 </p>
-                <button
+                <motion.button
                   type="button"
                   onClick={() => {
                     setIsSent(false);
                     setMessage('');
                   }}
+                  whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
                   className="px-6 py-2 bg-[#1A3020] hover:bg-[#24422c] text-[#FDFCF8] font-bold text-xs rounded-xl transition-colors cursor-pointer"
                 >
                   {t.contactPage.sendAnother}
-                </button>
-              </div>
+                </motion.button>
+              </motion.div>
             )}
-          </div>
+            </AnimatePresence>
+          </RevealSection>
         </div>
       </section>
     </div>

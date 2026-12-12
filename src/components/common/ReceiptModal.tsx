@@ -2,6 +2,7 @@ import React from 'react';
 import { X, Printer, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { DonationRecord } from '../../types';
 import { useI18n } from '../../i18n/I18nContext';
+import { AnimatedModalShell, useCachedModalValue } from './MotionPrimitives';
 
 interface ReceiptModalProps {
   receipt: DonationRecord | null;
@@ -10,22 +11,31 @@ interface ReceiptModalProps {
 
 export const ReceiptModal: React.FC<ReceiptModalProps> = ({ receipt, onClose }) => {
   const { t, locale } = useI18n();
-
-  if (!receipt) return null;
+  const displayReceipt = useCachedModalValue(receipt);
 
   const handlePrint = () => {
     window.print();
   };
 
-  const formattedDate = new Date(receipt.createdAt).toLocaleDateString(locale, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  });
+  const formattedDate = displayReceipt
+    ? new Date(displayReceipt.createdAt).toLocaleDateString(locale, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      })
+    : '';
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#1A3020]/70 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200">
-      <div className="bg-[#FDFCF8] w-full max-w-2xl rounded-3xl shadow-2xl border border-[#E6E2D3] overflow-hidden relative">
+    <AnimatedModalShell
+      isOpen={Boolean(receipt)}
+      onClose={onClose}
+      ariaLabel={t.modals.receipt.barTitle}
+      maxWidthClass="max-w-2xl"
+      overlayClassName="!bg-[#1A3020]/70 backdrop-blur-xs p-4 sm:p-6 print:bg-white print:p-0 print:static print:block"
+      panelClassName="print:max-w-none print:shadow-none"
+    >
+      {displayReceipt && (
+      <div className="bg-[#FDFCF8] w-full rounded-3xl shadow-2xl border border-[#E6E2D3] overflow-hidden relative print:rounded-none print:border-none print:shadow-none">
 
         {/* Modal Bar */}
         <div className="bg-[#1A3020] text-[#FDFCF8] px-6 py-3.5 flex items-center justify-between print:hidden border-b border-[#F27D26]">
@@ -82,7 +92,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ receipt, onClose }) 
                 {t.modals.receipt.officialReceiptBadge}
               </span>
               <p className="text-xs font-mono font-bold text-[#1A3020]">
-                {receipt.receiptNumber}
+                {displayReceipt.receiptNumber}
               </p>
               <p className="text-[11px] text-[#5A5A40]">{t.modals.receipt.datePrefix} {formattedDate}</p>
             </div>
@@ -91,7 +101,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ receipt, onClose }) 
           {/* Acknowledgement */}
           <div className="bg-[#F5F2EA] p-4 rounded-2xl border border-[#E6E2D3] text-xs leading-relaxed text-[#1A3020]">
             <p className="font-semibold text-[#1A3020] mb-1">
-              {t.modals.receipt.dearPrefix} {receipt.donorName},
+              {t.modals.receipt.dearPrefix} {displayReceipt.donorName},
             </p>
             <p className="text-[#5A5A40]">
               {t.modals.receipt.ackBody}
@@ -112,21 +122,21 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ receipt, onClose }) 
               <tbody className="divide-y divide-[#E6E2D3]">
                 <tr>
                   <td className="p-3 font-semibold text-[#1A3020]">
-                    {receipt.fundCategory}
-                    {receipt.notes && (
+                    {displayReceipt.fundCategory}
+                    {displayReceipt.notes && (
                       <p className="text-[11px] font-normal text-[#5A5A40] mt-0.5">
-                        {receipt.notes}
+                        {displayReceipt.notes}
                       </p>
                     )}
                   </td>
                   <td className="p-3 uppercase text-[#5A5A40] font-mono">
-                    {receipt.frequency === 'monthly' ? t.modals.receipt.monthlyCommit : t.modals.receipt.oneTimeGift}
+                    {displayReceipt.frequency === 'monthly' ? t.modals.receipt.monthlyCommit : t.modals.receipt.oneTimeGift}
                   </td>
                   <td className="p-3 text-[#5A5A40] uppercase font-mono text-[11px]">
-                    {receipt.paymentMethod.replace('_', ' ')}
+                    {displayReceipt.paymentMethod.replace('_', ' ')}
                   </td>
                   <td className="p-3 text-end font-bold text-[#1A3020] text-sm">
-                    {receipt.currency} {receipt.originalAmount.toLocaleString(locale)}
+                    {displayReceipt.currency} {displayReceipt.originalAmount.toLocaleString(locale)}
                   </td>
                 </tr>
                 <tr className="bg-[#F5F2EA]/60 font-bold">
@@ -134,7 +144,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ receipt, onClose }) 
                     {t.modals.receipt.totalUsdLabel}
                   </td>
                   <td className="p-3 text-end text-[#1A3020] text-base font-extrabold">
-                    ${receipt.amountUSD.toLocaleString(locale)} USD
+                    ${displayReceipt.amountUSD.toLocaleString(locale)} USD
                   </td>
                 </tr>
               </tbody>
@@ -145,7 +155,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ receipt, onClose }) 
           <div className="grid grid-cols-2 gap-4 text-xs text-[#5A5A40] border-t border-[#E6E2D3] pt-4">
             <div>
               <p className="font-semibold text-[#1A3020]">{t.modals.receipt.txRefLabel}</p>
-              <p className="font-mono text-[11px] text-[#1A3020]">{receipt.transactionReference}</p>
+              <p className="font-mono text-[11px] text-[#1A3020]">{displayReceipt.transactionReference}</p>
               <p className="font-semibold text-[#1A3020] mt-2">{t.modals.receipt.statusLabel}</p>
               <p className="inline-flex items-center gap-1 text-[#1A3020] font-bold">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#F27D26]" /> {t.modals.receipt.statusVerified}
@@ -193,7 +203,8 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ receipt, onClose }) 
         </div>
 
       </div>
-    </div>
+      )}
+    </AnimatedModalShell>
   );
 };
 

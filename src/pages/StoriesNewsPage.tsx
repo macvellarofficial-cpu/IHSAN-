@@ -6,9 +6,16 @@ import {
   BookOpen,
   X
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Story, BlogPost } from '../types';
 import { EDITORIAL_CATEGORIES } from '../data/editorialArticles';
 import { useI18n } from '../i18n/I18nContext';
+import {
+  EDITORIAL_EASE,
+  RevealSection,
+  StaggerGrid,
+  StaggerItem
+} from '../components/common/MotionPrimitives';
 
 interface StoriesNewsPageProps {
   onNavigate: (tab: string, meta?: any) => void;
@@ -27,6 +34,7 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
   posts
 }) => {
   const { t } = useI18n();
+  const prefersReducedMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState<'news' | 'stories'>('news');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -95,7 +103,7 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
     <div className="space-y-12 pb-20 bg-[#FDFCF8]">
       {/* Editorial Hero Header */}
       <section className="bg-[#1A3020] text-white py-14 sm:py-20 bg-islamic-pattern border-b-4 border-[#F27D26]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-4">
+        <RevealSection yOffset={12} className="max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-4">
           <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#F27D26]">
             <BookOpen className="w-4 h-4" />
             <span>{t.storiesNewsPage.heroBadge}</span>
@@ -109,12 +117,12 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
           <p className="text-sm sm:text-base text-[#E6E2D3] max-w-2xl mx-auto leading-relaxed">
             {t.storiesNewsPage.heroSubtitle}
           </p>
-        </div>
+        </RevealSection>
       </section>
 
       {/* Main Content Workspace */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
-        <div className="bg-[#F5F2EA] p-4 sm:p-6 rounded-2xl border border-[#E6E2D3] space-y-4">
+        <RevealSection yOffset={10} delay={0.04} className="bg-[#F5F2EA] p-4 sm:p-6 rounded-2xl border border-[#E6E2D3] space-y-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
             <div className="flex items-center gap-1.5 bg-[#FDFCF8] p-1 rounded-xl border border-[#E6E2D3]">
               <button
@@ -188,20 +196,28 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
               );
             })}
           </div>
-        </div>
+        </RevealSection>
 
         {/* Safeguarding Charter Note */}
-        <div className="p-4 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] text-xs text-[#1A3020] flex items-start gap-3">
+        <RevealSection yOffset={8} delay={0.06} className="p-4 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] text-xs text-[#1A3020] flex items-start gap-3">
           <ShieldCheck className="w-5 h-5 text-[#F27D26] shrink-0 mt-0.5" />
           <p className="leading-relaxed">
             <strong>{t.storiesNewsPage.safeguardingTitle}: </strong>
             {t.storiesNewsPage.safeguardingBody}
           </p>
-        </div>
+        </RevealSection>
 
+        <AnimatePresence mode="wait" initial={false}>
         {/* TAB 1: FIELD ARTICLES */}
         {activeTab === 'news' && (
-          <div className="space-y-10">
+          <motion.div
+            key="tab-news"
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: prefersReducedMotion ? 0.01 : 0.25, ease: EDITORIAL_EASE }}
+            className="space-y-10"
+          >
             {filteredPosts.length === 0 && (
               <div className="bg-[#F5F2EA] border border-[#E6E2D3] rounded-2xl p-10 text-center space-y-3">
                 <p className="text-sm font-semibold text-[#1A3020]">
@@ -275,12 +291,16 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
             )}
 
             {secondaryPosts.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <StaggerGrid
+                key={`sec-${selectedCategory}-${searchTerm.trim() ? 'q' : 'all'}`}
+                className="grid grid-cols-1 md:grid-cols-2 gap-6"
+              >
                 {secondaryPosts.map((post) => (
-                  <article
+                  <StaggerItem
                     key={post.id}
+                    hoverLift
                     onClick={() => onOpenPostDetail(post)}
-                    className="bg-[#FDFCF8] rounded-2xl border border-[#E6E2D3] overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
+                    className="bg-[#FDFCF8] rounded-2xl border border-[#E6E2D3] overflow-hidden shadow-2xs hover:shadow-md transition-shadow cursor-pointer flex flex-col justify-between group"
                   >
                     <div>
                       <div className="aspect-[16/10] w-full overflow-hidden bg-[#F5F2EA]">
@@ -322,18 +342,22 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                         <ChevronRight className="w-3.5 h-3.5 text-[#F27D26] rtl:rotate-180" />
                       </span>
                     </div>
-                  </article>
+                  </StaggerItem>
                 ))}
-              </div>
+              </StaggerGrid>
             )}
 
             {remainingPosts.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <StaggerGrid
+                key={`rem-${selectedCategory}-${searchTerm.trim() ? 'q' : 'all'}-${remainingPosts.length}`}
+                className="grid grid-cols-1 md:grid-cols-3 gap-6"
+              >
                 {remainingPosts.map((post) => (
-                  <article
+                  <StaggerItem
                     key={post.id}
+                    hoverLift
                     onClick={() => onOpenPostDetail(post)}
-                    className="bg-[#FDFCF8] rounded-2xl border border-[#E6E2D3] overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
+                    className="bg-[#FDFCF8] rounded-2xl border border-[#E6E2D3] overflow-hidden shadow-2xs hover:shadow-md transition-shadow cursor-pointer flex flex-col justify-between group"
                   >
                     <div>
                       <div className="aspect-[16/10] w-full overflow-hidden bg-[#F5F2EA]">
@@ -371,16 +395,23 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                         <ChevronRight className="w-3.5 h-3.5 text-[#F27D26] rtl:rotate-180" />
                       </span>
                     </div>
-                  </article>
+                  </StaggerItem>
                 ))}
-              </div>
+              </StaggerGrid>
             )}
-          </div>
+          </motion.div>
         )}
 
         {/* TAB 2: STORIES OF HOPE */}
         {activeTab === 'stories' && (
-          <div className="space-y-6">
+          <motion.div
+            key="tab-stories"
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: prefersReducedMotion ? 0.01 : 0.25, ease: EDITORIAL_EASE }}
+            className="space-y-6"
+          >
             {filteredStories.length === 0 ? (
               <div className="bg-[#F5F2EA] border border-[#E6E2D3] rounded-2xl p-10 text-center space-y-3">
                 <p className="text-sm font-semibold text-[#1A3020]">
@@ -398,11 +429,15 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <StaggerGrid
+                key={`stories-${selectedCategory}-${searchTerm.trim() ? 'q' : 'all'}-${filteredStories.length}`}
+                className="grid grid-cols-1 md:grid-cols-2 gap-6"
+              >
                 {filteredStories.map((story) => (
-                  <article
+                  <StaggerItem
                     key={story.id}
-                    className="bg-[#FDFCF8] rounded-2xl overflow-hidden border border-[#E6E2D3] shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
+                    hoverLift
+                    className="bg-[#FDFCF8] rounded-2xl overflow-hidden border border-[#E6E2D3] shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between"
                   >
                     <div>
                       <div className="aspect-[16/10] w-full overflow-hidden bg-[#F5F2EA]">
@@ -459,20 +494,23 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                         <ChevronRight className="w-3.5 h-3.5 text-[#F27D26] rtl:rotate-180" />
                       </button>
 
-                      <button
+                      <motion.button
                         type="button"
                         onClick={() => onOpenDonate(String(story.category))}
+                        whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }}
+                        whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
                         className="px-4 py-2 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-full transition-colors cursor-pointer"
                       >
                         {t.storiesNewsPage.supportCause}
-                      </button>
+                      </motion.button>
                     </div>
-                  </article>
+                  </StaggerItem>
                 ))}
-              </div>
+              </StaggerGrid>
             )}
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
       </section>
     </div>
   );

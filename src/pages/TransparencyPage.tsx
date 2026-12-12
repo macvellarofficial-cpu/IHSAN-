@@ -11,6 +11,15 @@ import {
 } from 'lucide-react';
 import { SiteSettings, TransparencyReport } from '../types';
 import { useI18n } from '../i18n/I18nContext';
+import { AnimatedProgressBar } from '../components/common/AnimatedProgressBar';
+import {
+  AnimatedCounter,
+  AnimatedModalShell,
+  RevealSection,
+  StaggerGrid,
+  StaggerItem,
+  useCachedModalValue
+} from '../components/common/MotionPrimitives';
 
 interface TransparencyPageProps {
   onNavigate: (tab: string, meta?: any) => void;
@@ -27,6 +36,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
 }) => {
   const { t } = useI18n();
   const [activeReportModal, setActiveReportModal] = useState<TransparencyReport | null>(null);
+  const modalReport = useCachedModalValue(activeReportModal);
   const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
 
   const publishedReports = useMemo(
@@ -88,7 +98,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
     <div className="space-y-16 pb-20">
       {/* Hero Banner */}
       <section className="bg-[#1A3020] text-white py-16 sm:py-20 bg-islamic-pattern border-b-4 border-[#F27D26]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-4">
+        <RevealSection className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-4">
           <p className="inline-flex items-center gap-2 text-[#F27D26] text-xs font-semibold uppercase tracking-widest">
             <ShieldCheck className="w-4 h-4 text-[#F27D26]" />
             <span>{t.transparencyPage.heroBadge}</span>
@@ -99,7 +109,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
           <p className="text-sm sm:text-base text-[#E6E2D3] max-w-2xl mx-auto leading-relaxed font-light">
             {t.transparencyPage.heroSubtitle}
           </p>
-        </div>
+        </RevealSection>
       </section>
 
       {downloadNotice && (
@@ -119,7 +129,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
 
       {/* 1. Legal Status & NGO Registration Box */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="bg-[#FDFCF8] rounded-3xl p-6 sm:p-10 border border-[#E6E2D3] shadow-sm space-y-6">
+        <RevealSection className="bg-[#FDFCF8] rounded-3xl p-6 sm:p-10 border border-[#E6E2D3] shadow-sm space-y-6">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-[#E6E2D3]">
             <div className="space-y-1">
               <span className="text-xs font-bold text-[#F27D26] uppercase tracking-wider">
@@ -134,8 +144,8 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-2">
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <StaggerItem className="p-5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-2">
               <span className="text-xs font-bold text-[#5A5A40] uppercase tracking-wider">
                 {t.transparencyPage.regNoLabel}
               </span>
@@ -145,9 +155,9 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
               <p className="text-[11px] text-[#5A5A40] leading-normal">
                 {t.transparencyPage.regNoDesc}
               </p>
-            </div>
+            </StaggerItem>
 
-            <div className="p-5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-2">
+            <StaggerItem className="p-5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-2">
               <span className="text-xs font-bold text-[#5A5A40] uppercase tracking-wider">
                 {t.transparencyPage.officeLabel}
               </span>
@@ -155,9 +165,9 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
               <p className="text-[11px] text-[#5A5A40] leading-normal">
                 {siteSettings.officeHours}
               </p>
-            </div>
+            </StaggerItem>
 
-            <div className="p-5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-2">
+            <StaggerItem className="p-5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-2">
               <span className="text-xs font-bold text-[#5A5A40] uppercase tracking-wider">
                 {t.transparencyPage.foundedLabel}
               </span>
@@ -168,8 +178,8 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
                 {t.transparencyPage.coFoundersPrefix}{' '}
                 {(siteSettings.founders || ['Mr. Ssebandeke Nathan', 'Mr. Mawejje Herbert']).join(' & ')}
               </p>
-            </div>
-          </div>
+            </StaggerItem>
+          </StaggerGrid>
 
           <div className="p-4 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] text-xs text-[#1A3020] flex items-start gap-3">
             <Lock className="w-5 h-5 text-[#F27D26] shrink-0 mt-0.5" />
@@ -178,12 +188,12 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
               {t.transparencyPage.truthBody}
             </div>
           </div>
-        </div>
+        </RevealSection>
       </section>
 
       {/* 2. Live Financial Allocation Model */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="bg-[#F5F2EA] rounded-3xl p-6 sm:p-10 border border-[#E6E2D3] space-y-8">
+        <RevealSection className="bg-[#F5F2EA] rounded-3xl p-6 sm:p-10 border border-[#E6E2D3] space-y-8">
           <div className="space-y-2 text-center max-w-2xl mx-auto">
             <h2 className="text-2xl font-extrabold text-[#1A3020]">
               {t.transparencyPage.stewardshipTitle}
@@ -204,21 +214,36 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
               <p className="text-xs text-[#5A5A40]">{t.transparencyPage.noAllocationsHint}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <StaggerGrid className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               {allocations.map((item, idx) => (
-                <div
+                <StaggerItem
                   key={item.id}
-                  className="bg-[#FDFCF8] p-6 rounded-2xl border border-[#E6E2D3] text-center space-y-2"
+                  hoverLift
+                  className="bg-[#FDFCF8] p-6 rounded-2xl border border-[#E6E2D3] shadow-xs hover:shadow-md transition-shadow text-center space-y-3"
                 >
                   <div
                     className={`text-3xl font-extrabold font-mono tabular-nums ${
                       idx === 1 ? 'text-[#F27D26]' : idx === 2 ? 'text-[#5A5A40]' : 'text-[#1A3020]'
                     }`}
                   >
-                    {item.allocationPercent !== undefined
-                      ? `${item.allocationPercent}%`
-                      : t.transparencyPage.verifiedLabel}
+                    {item.allocationPercent !== undefined ? (
+                      <AnimatedCounter value={`${item.allocationPercent}%`} />
+                    ) : (
+                      t.transparencyPage.verifiedLabel
+                    )}
                   </div>
+                  {item.allocationPercent !== undefined && (
+                    <AnimatedProgressBar
+                      percentage={item.allocationPercent}
+                      heightClass="h-2.5"
+                      trackBgClass="bg-[#E6E2D3]"
+                      barColorClass={
+                        idx === 1 ? 'bg-[#F27D26]' : idx === 2 ? 'bg-[#5A5A40]' : 'bg-[#1A3020]'
+                      }
+                      delay={0.12 * idx}
+                      duration={1.1}
+                    />
+                  )}
                   <h3 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider">
                     {item.title}
                   </h3>
@@ -228,23 +253,23 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
                     </p>
                   )}
                   <p className="text-xs text-[#5A5A40] leading-relaxed">{item.summary}</p>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGrid>
           )}
-        </div>
+        </RevealSection>
       </section>
 
       {/* 3. Annual Audits & Statutory Filings */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
-        <div className="space-y-1">
+        <RevealSection className="space-y-1">
           <span className="text-xs font-bold text-[#F27D26] uppercase tracking-wider">
             {t.transparencyPage.auditsBadge}
           </span>
           <h2 className="text-2xl font-extrabold text-[#1A3020]">
             {t.transparencyPage.auditsTitle}
           </h2>
-        </div>
+        </RevealSection>
 
         {audits.length === 0 ? (
           <div className="bg-[#F5F2EA] p-8 rounded-2xl border border-[#E6E2D3] text-center space-y-2">
@@ -256,11 +281,12 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {audits.map((audit) => (
-              <div
+              <StaggerItem
                 key={audit.id}
-                className="bg-[#FDFCF8] p-6 rounded-2xl border border-[#E6E2D3] hover:border-[#F27D26] transition-all space-y-3 flex flex-col justify-between"
+                hoverLift
+                className="bg-[#FDFCF8] p-6 rounded-2xl border border-[#E6E2D3] hover:border-[#F27D26] hover:shadow-md transition-all space-y-3 flex flex-col justify-between"
               >
                 <div className="space-y-2">
                   <p className="text-[11px] font-bold text-[#F27D26] uppercase tracking-wider">
@@ -301,15 +327,15 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
                     </button>
                   )}
                 </div>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         )}
       </section>
 
       {/* 4. Governance Policies Repository */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <RevealSection className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <span className="text-xs font-bold text-[#F27D26] uppercase tracking-wider">
               {t.transparencyPage.policiesBadge}
@@ -325,7 +351,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
           >
             {t.transparencyPage.safeguardingPortalBtn}
           </button>
-        </div>
+        </RevealSection>
 
         {policies.length === 0 ? (
           <div className="bg-[#F5F2EA] p-8 rounded-2xl border border-[#E6E2D3] text-center space-y-2">
@@ -337,11 +363,12 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {policies.map((p) => (
-              <div
+              <StaggerItem
                 key={p.id}
-                className="bg-[#FDFCF8] p-6 rounded-2xl border border-[#E6E2D3] shadow-2xs hover:border-[#F27D26] transition-all space-y-3 flex flex-col justify-between"
+                hoverLift
+                className="bg-[#FDFCF8] p-6 rounded-2xl border border-[#E6E2D3] shadow-2xs hover:border-[#F27D26] hover:shadow-md transition-all space-y-3 flex flex-col justify-between"
               >
                 <div className="space-y-2">
                   <p className="text-[11px] font-bold text-[#F27D26] uppercase tracking-wider">
@@ -381,23 +408,28 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
                     </button>
                   )}
                 </div>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         )}
       </section>
 
       {/* Policy / Audit Details Modal */}
-      {activeReportModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#FDFCF8] w-full max-w-2xl rounded-3xl shadow-2xl border border-[#E6E2D3] overflow-hidden relative animate-in fade-in">
+      <AnimatedModalShell
+        isOpen={Boolean(activeReportModal)}
+        onClose={() => setActiveReportModal(null)}
+        maxWidthClass="max-w-2xl"
+        ariaLabel={modalReport?.title}
+      >
+        {modalReport && (
+          <div className="bg-[#FDFCF8] rounded-3xl shadow-2xl border border-[#E6E2D3] overflow-hidden relative">
             <div className="bg-[#1A3020] text-white p-6 flex items-center justify-between">
               <div>
                 <span className="text-xs text-[#F27D26] font-bold uppercase">
-                  {activeReportModal.category}
-                  {activeReportModal.fiscalYear ? ` · ${activeReportModal.fiscalYear}` : ''}
+                  {modalReport.category}
+                  {modalReport.fiscalYear ? ` · ${modalReport.fiscalYear}` : ''}
                 </span>
-                <h3 className="text-lg font-bold text-[#FDFCF8]">{activeReportModal.title}</h3>
+                <h3 className="text-lg font-bold text-[#FDFCF8]">{modalReport.title}</h3>
               </div>
               <button
                 type="button"
@@ -409,13 +441,13 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
             </div>
 
             <div className="p-6 max-h-[60vh] overflow-y-auto space-y-4 text-xs sm:text-sm text-[#1A3020] whitespace-pre-line leading-relaxed font-sans">
-              {activeReportModal.fullText || activeReportModal.summary}
+              {modalReport.fullText || modalReport.summary}
             </div>
 
             <div className="p-4 bg-[#F5F2EA] border-t border-[#E6E2D3] flex items-center justify-between">
               <button
                 type="button"
-                onClick={() => handleDownloadSummary(activeReportModal)}
+                onClick={() => handleDownloadSummary(modalReport)}
                 className="px-4 py-2 bg-[#FDFCF8] hover:bg-[#E6E2D3] border border-[#E6E2D3] text-[#1A3020] text-xs font-bold rounded-xl cursor-pointer flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -430,8 +462,8 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatedModalShell>
     </div>
   );
 };

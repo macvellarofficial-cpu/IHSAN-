@@ -2,6 +2,7 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import compression from 'compression';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import {
   buildSeoHeadTags,
@@ -15,19 +16,37 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
-const IS_PROD = process.env.NODE_ENV === 'production';
+const IS_COMPILED_ENTRY = path.basename(__filename) === 'server.js';
+const IS_PROD = process.env.NODE_ENV === 'production' || IS_COMPILED_ENTRY;
+const CANONICAL_DOMAIN = 'albernathchildrensfoundation.org';
+const CANONICAL_BASE_URL = `https://${CANONICAL_DOMAIN}`;
+
+function getHeaderHost(req: Request): string {
+  const rawHost = req.headers['x-forwarded-host'] || req.headers.host || '';
+  const firstHost = Array.isArray(rawHost) ? rawHost[0] : rawHost.split(',')[0];
+  return firstHost.trim().toLowerCase().replace(/:\d+$/, '');
+}
+
+function getHeaderProto(req: Request): string {
+  const forwardedProto = req.headers['x-forwarded-proto'];
+  const rawProto = Array.isArray(forwardedProto)
+    ? forwardedProto[0]
+    : (forwardedProto || req.protocol || 'http').split(',')[0];
+  return rawProto.trim().toLowerCase();
+}
 
 function getRequestBaseUrl(req: Request): string {
+  const hostname = getHeaderHost(req);
+  if (hostname === CANONICAL_DOMAIN || hostname === `www.${CANONICAL_DOMAIN}`) {
+    return CANONICAL_BASE_URL;
+  }
   const configured = process.env.APP_URL || process.env.VITE_SITE_URL;
   if (configured) {
     return normalizeBaseUrl(configured);
   }
-  const forwardedProto = req.headers['x-forwarded-proto'];
-  const proto = Array.isArray(forwardedProto)
-    ? forwardedProto[0]
-    : (forwardedProto || req.protocol || 'http').split(',')[0].trim();
-  const host = req.headers['x-forwarded-host'] || req.headers.host || `127.0.0.1:${PORT}`;
-  const cleanHost = Array.isArray(host) ? host[0] : host;
+  const proto = getHeaderProto(req) || 'http';
+  const rawHost = req.headers['x-forwarded-host'] || req.headers.host || `127.0.0.1:${PORT}`;
+  const cleanHost = (Array.isArray(rawHost) ? rawHost[0] : rawHost.split(',')[0]).trim();
   return normalizeBaseUrl(`${proto}://${cleanHost}`);
 }
 
@@ -132,15 +151,68 @@ function mergeArticles(base: ArticleSeoMeta[], dynamicItems: ArticleSeoMeta[]): 
 }
 
 function isStaticAssetPath(urlPath: string): boolean {
-  if (urlPath.startsWith('/assets/') || urlPath.startsWith('/@') || urlPath.startsWith('/src/') || urlPath.startsWith('/node_modules/')) {
+  if (
+    urlPath.startsWith('/assets/') ||
+    urlPath.startsWith('/@') ||
+    urlPath.startsWith('/src/') ||
+    urlPath.startsWith('/node_modules/')
+  ) {
     return true;
   }
-  return /\.(js|mjs|css|png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|ttf|eot|json|map|txt|xml)$/i.test(urlPath);
+  return /\.(js|mjs|css|png|jpg|jpeg|gif|webp|svg|ico|woff|woff2|ttf|eot|json|map|txt|xml)$/i.test(
+    urlPath
+  );
 }
 
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
   app.set('trust proxy', true);
+
+  // Permanent 301 canonical redirect: www or HTTP on production domain -> https://albernathchildrensfoundation.org
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const hostname = getHeaderHost(req);
+    const proto = getHeaderProto(req);
+    const isApexHost = hostname === CANONICAL_DOMAIN;
+    const isWwwHost = hostname === `www.${CANONICAL_DOMAIN}`;
+
+    if (isWwwHost || (IS_PROD && isApexHost && proto === 'http')) {
+      return res.redirect(301, `${CANONICAL_BASE_URL}${req.originalUrl || '/'}`);
+    }
+    return next();
+  });
+
+  // Response compression & defensive HTTP headers
+  app.use(compression());
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('X-XSS-Protection', '0');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (IS_PROD && getHeaderProto(req) === 'https') {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
+
+  // Health / readiness check endpoint (no sensitive config exposed)
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).json({
+      status: 'ok',
+      service: 'albernath-childrens-foundation',
+      environment: IS_PROD ? 'production' : 'development',
+      uptimeSeconds: Math.round(process.uptime()),
+      timestamp: new Date().toISOString(),
+      supabaseConfigured: Boolean(
+        process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_ANON_KEY
+      )
+    });
+  });
+
+  app.all('/api/*', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found' });
+  });
 
   let viteServer: import('vite').ViteDevServer | null = null;
 
@@ -153,7 +225,21 @@ async function startServer() {
     app.use(viteServer.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir, { index: false }));
+    app.use(
+      express.static(distDir, {
+        index: false,
+        setHeaders: (res, filePath) => {
+          const normalized = filePath.replace(/\\/g, '/');
+          if (normalized.includes('/assets/') && !normalized.includes('/assets/aistudio/')) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (normalized.includes('/assets/aistudio/')) {
+            res.setHeader('Cache-Control', 'public, max-age=604800');
+          } else {
+            res.setHeader('Cache-Control', 'public, max-age=3600');
+          }
+        }
+      })
+    );
   }
 
   app.get('/robots.txt', (req: Request, res: Response) => {
@@ -166,6 +252,7 @@ async function startServer() {
       `Sitemap: ${baseUrl}/sitemap.xml`
     ].join('\n');
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
     res.send(robots);
   });
 
@@ -175,6 +262,7 @@ async function startServer() {
     const slugs = articles.map((a) => a.slug);
     const xml = buildSitemapXml(baseUrl, slugs);
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
     res.send(xml);
   });
 
@@ -210,6 +298,13 @@ async function startServer() {
         ? path.resolve(__dirname, 'dist/index.html')
         : path.resolve(__dirname, 'index.html');
 
+      if (!fs.existsSync(templatePath)) {
+        return res
+          .status(503)
+          .set({ 'Content-Type': 'text/plain; charset=utf-8' })
+          .send('Production bundle not found. Run "npm run build" first.');
+      }
+
       let html = fs.readFileSync(templatePath, 'utf-8');
       if (!IS_PROD && viteServer) {
         html = await viteServer.transformIndexHtml(req.originalUrl, html);
@@ -235,6 +330,13 @@ async function startServer() {
         seoHeadMarkup
       );
 
+      if (parsed.routeKey === 'admin' || req.path.startsWith('/admin')) {
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      }
+
       res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).send(html);
     } catch (error) {
       if (!IS_PROD && viteServer && error instanceof Error) {
@@ -244,9 +346,22 @@ async function startServer() {
     }
   });
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server listening on http://0.0.0.0:${PORT}`);
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log(
+      `Server listening on http://0.0.0.0:${PORT} (${IS_PROD ? 'production' : 'development'})`
+    );
   });
+
+  const shutdown = (signal: string) => {
+    console.log(`Received ${signal}, closing HTTP server...`);
+    server.close(() => {
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(0), 10_000).unref();
+  };
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
 startServer();

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { X, HeartHandshake, CheckCircle2, Send, AlertCircle } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { submitVolunteerApplication } from '../../lib/storage';
 import { VolunteerApplication } from '../../types';
 import { useI18n } from '../../i18n/I18nContext';
+import { AnimatedModalShell, EDITORIAL_EASE } from './MotionPrimitives';
 
 interface VolunteerModalProps {
   isOpen: boolean;
@@ -11,6 +13,7 @@ interface VolunteerModalProps {
 
 export const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose }) => {
   const { t } = useI18n();
+  const prefersReducedMotion = useReducedMotion();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -26,8 +29,6 @@ export const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose 
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedApp, setSubmittedApp] = useState<VolunteerApplication | null>(null);
-
-  if (!isOpen) return null;
 
   const skillOptions = [
     'Teaching & Literacy',
@@ -94,8 +95,14 @@ export const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose 
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#1A3020]/70 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200">
-      <div className="bg-[#FDFCF8] w-full max-w-2xl rounded-3xl shadow-2xl border border-[#E6E2D3] overflow-hidden relative">
+    <AnimatedModalShell
+      isOpen={isOpen}
+      onClose={handleResetAndClose}
+      ariaLabel={t.modals.volunteer.title}
+      maxWidthClass="max-w-2xl"
+      overlayClassName="!bg-[#1A3020]/70 backdrop-blur-xs p-4 sm:p-6"
+    >
+      <div className="bg-[#FDFCF8] w-full rounded-3xl shadow-2xl border border-[#E6E2D3] overflow-hidden relative">
 
         {/* Header */}
         <div className="bg-[#1A3020] text-[#FDFCF8] p-5 sm:p-6 relative bg-islamic-pattern border-b-2 border-[#F27D26]">
@@ -123,8 +130,17 @@ export const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose 
 
         {/* Form Body */}
         <div className="p-5 sm:p-6 max-h-[75vh] overflow-y-auto">
+          <AnimatePresence mode="wait" initial={false}>
           {!submittedApp ? (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <motion.form
+              key="volunteer-form"
+              onSubmit={handleSubmit}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={{ duration: prefersReducedMotion ? 0.01 : 0.22, ease: EDITORIAL_EASE }}
+              className="space-y-4"
+            >
 
               <div className="p-3.5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] text-xs text-[#1A3020]">
                 <p className="font-semibold text-[#1A3020]">{t.modals.volunteer.serveTitle}</p>
@@ -317,10 +333,12 @@ export const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose 
                 </label>
               </div>
 
-              <button
+              <motion.button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                whileHover={prefersReducedMotion || isSubmitting ? undefined : { scale: 1.01 }}
+                whileTap={prefersReducedMotion || isSubmitting ? undefined : { scale: 0.99 }}
+                className="w-full py-3 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? (
                   <span>{t.modals.volunteer.submitting}</span>
@@ -330,10 +348,17 @@ export const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose 
                     {t.modals.volunteer.submitBtn}
                   </span>
                 )}
-              </button>
-            </form>
+              </motion.button>
+            </motion.form>
           ) : (
-            <div className="text-center py-6 space-y-4 animate-in zoom-in-95">
+            <motion.div
+              key="volunteer-success"
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+              transition={{ duration: prefersReducedMotion ? 0.01 : 0.26, ease: EDITORIAL_EASE }}
+              className="text-center py-6 space-y-4"
+            >
               <div className="w-16 h-16 rounded-full bg-[#F5F2EA] text-[#F27D26] border border-[#E6E2D3] flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-10 h-10 text-[#F27D26]" />
               </div>
@@ -352,18 +377,20 @@ export const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose 
                 <p className="text-[11px] text-[#1A3020] font-semibold mt-0.5">{t.modals.volunteer.statusPending}</p>
               </div>
 
-              <button
+              <motion.button
                 onClick={handleResetAndClose}
+                whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
                 className="px-6 py-2.5 bg-[#1A3020] hover:bg-[#24422c] text-[#FDFCF8] font-bold text-xs rounded-xl transition-colors cursor-pointer"
               >
                 {t.modals.volunteer.done}
-              </button>
-            </div>
+              </motion.button>
+            </motion.div>
           )}
-
+          </AnimatePresence>
         </div>
       </div>
-    </div>
+    </AnimatedModalShell>
   );
 };
 

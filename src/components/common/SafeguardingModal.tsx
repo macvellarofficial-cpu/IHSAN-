@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { X, ShieldAlert, Lock, CheckCircle2, AlertCircle } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { submitSafeguardingReport } from '../../lib/storage';
 import { SafeguardingReport } from '../../types';
 import { useI18n } from '../../i18n/I18nContext';
+import { AnimatedModalShell, EDITORIAL_EASE } from './MotionPrimitives';
 
 interface SafeguardingModalProps {
   isOpen: boolean;
@@ -11,6 +13,7 @@ interface SafeguardingModalProps {
 
 export const SafeguardingModal: React.FC<SafeguardingModalProps> = ({ isOpen, onClose }) => {
   const { t } = useI18n();
+  const prefersReducedMotion = useReducedMotion();
   const [reporterType, setReporterType] = useState<'confidential' | 'named'>('confidential');
   const [reporterName, setReporterName] = useState('');
   const [reporterEmail, setReporterEmail] = useState('');
@@ -22,8 +25,6 @@ export const SafeguardingModal: React.FC<SafeguardingModalProps> = ({ isOpen, on
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedReport, setSubmittedReport] = useState<SafeguardingReport | null>(null);
-
-  if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,8 +65,14 @@ export const SafeguardingModal: React.FC<SafeguardingModalProps> = ({ isOpen, on
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#1A3020]/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200">
-      <div className="bg-[#FDFCF8] w-full max-w-xl rounded-3xl shadow-2xl border border-[#E6E2D3] overflow-hidden relative">
+    <AnimatedModalShell
+      isOpen={isOpen}
+      onClose={handleResetAndClose}
+      ariaLabel={t.modals.safeguarding.title}
+      maxWidthClass="max-w-xl"
+      overlayClassName="!bg-[#1A3020]/75 backdrop-blur-xs p-4 sm:p-6"
+    >
+      <div className="bg-[#FDFCF8] w-full rounded-3xl shadow-2xl border border-[#E6E2D3] overflow-hidden relative">
 
         {/* Header */}
         <div className="bg-[#1A3020] text-[#FDFCF8] p-5 sm:p-6 relative border-b-4 border-[#F27D26] bg-islamic-pattern">
@@ -93,9 +100,17 @@ export const SafeguardingModal: React.FC<SafeguardingModalProps> = ({ isOpen, on
 
         {/* Body */}
         <div className="p-5 sm:p-6 max-h-[75vh] overflow-y-auto">
-
+          <AnimatePresence mode="wait" initial={false}>
           {!submittedReport ? (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <motion.form
+              key="safeguarding-form"
+              onSubmit={handleSubmit}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={{ duration: prefersReducedMotion ? 0.01 : 0.22, ease: EDITORIAL_EASE }}
+              className="space-y-4"
+            >
 
               <div className="p-3.5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] text-xs text-[#1A3020] flex items-start gap-2.5">
                 <Lock className="w-4 h-4 text-[#F27D26] shrink-0 mt-0.5" />
@@ -144,42 +159,53 @@ export const SafeguardingModal: React.FC<SafeguardingModalProps> = ({ isOpen, on
                 </div>
               </div>
 
-              {reporterType === 'named' && (
-                <div className="p-3.5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-3 animate-in fade-in">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#1A3020] mb-1">{t.modals.safeguarding.yourName}</label>
-                    <input
-                      type="text"
-                      value={reporterName}
-                      onChange={(e) => setReporterName(e.target.value)}
-                      placeholder={t.modals.safeguarding.yourName}
-                      className="w-full px-3 py-2 text-xs bg-[#FDFCF8] border border-[#E6E2D3] text-[#1A3020] placeholder-[#5A5A40]/70 rounded-lg focus:ring-2 focus:ring-[#F27D26] focus:outline-hidden"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-xs font-semibold text-[#1A3020] mb-1">{t.modals.safeguarding.email}</label>
-                      <input
-                        type="email"
-                        value={reporterEmail}
-                        onChange={(e) => setReporterEmail(e.target.value)}
-                        placeholder={t.modals.donation.emailPlaceholder}
-                        className="w-full px-3 py-2 text-xs bg-[#FDFCF8] border border-[#E6E2D3] text-[#1A3020] placeholder-[#5A5A40]/70 rounded-lg focus:ring-2 focus:ring-[#F27D26] focus:outline-hidden"
-                      />
+              <AnimatePresence initial={false}>
+                {reporterType === 'named' && (
+                  <motion.div
+                    key="named-reporter-fields"
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                    transition={{ duration: prefersReducedMotion ? 0.01 : 0.24, ease: EDITORIAL_EASE }}
+                    className="overflow-hidden"
+                  >
+                    <div className="p-3.5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#1A3020] mb-1">{t.modals.safeguarding.yourName}</label>
+                        <input
+                          type="text"
+                          value={reporterName}
+                          onChange={(e) => setReporterName(e.target.value)}
+                          placeholder={t.modals.safeguarding.yourName}
+                          className="w-full px-3 py-2 text-xs bg-[#FDFCF8] border border-[#E6E2D3] text-[#1A3020] placeholder-[#5A5A40]/70 rounded-lg focus:ring-2 focus:ring-[#F27D26] focus:outline-hidden"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-xs font-semibold text-[#1A3020] mb-1">{t.modals.safeguarding.email}</label>
+                          <input
+                            type="email"
+                            value={reporterEmail}
+                            onChange={(e) => setReporterEmail(e.target.value)}
+                            placeholder={t.modals.donation.emailPlaceholder}
+                            className="w-full px-3 py-2 text-xs bg-[#FDFCF8] border border-[#E6E2D3] text-[#1A3020] placeholder-[#5A5A40]/70 rounded-lg focus:ring-2 focus:ring-[#F27D26] focus:outline-hidden"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-[#1A3020] mb-1">{t.modals.safeguarding.phone}</label>
+                          <input
+                            type="tel"
+                            value={reporterPhone}
+                            onChange={(e) => setReporterPhone(e.target.value)}
+                            placeholder="+256 700 000 000"
+                            className="w-full px-3 py-2 text-xs bg-[#FDFCF8] border border-[#E6E2D3] text-[#1A3020] placeholder-[#5A5A40]/70 rounded-lg focus:ring-2 focus:ring-[#F27D26] focus:outline-hidden"
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-[#1A3020] mb-1">{t.modals.safeguarding.phone}</label>
-                      <input
-                        type="tel"
-                        value={reporterPhone}
-                        onChange={(e) => setReporterPhone(e.target.value)}
-                        placeholder="+256 700 000 000"
-                        className="w-full px-3 py-2 text-xs bg-[#FDFCF8] border border-[#E6E2D3] text-[#1A3020] placeholder-[#5A5A40]/70 rounded-lg focus:ring-2 focus:ring-[#F27D26] focus:outline-hidden"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -276,10 +302,12 @@ export const SafeguardingModal: React.FC<SafeguardingModalProps> = ({ isOpen, on
                 </a> {t.modals.safeguarding.hotlineSuffix}
               </div>
 
-              <button
+              <motion.button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                whileHover={prefersReducedMotion || isSubmitting ? undefined : { scale: 1.01 }}
+                whileTap={prefersReducedMotion || isSubmitting ? undefined : { scale: 0.99 }}
+                className="w-full py-3 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? (
                   <span>{t.modals.safeguarding.submitting}</span>
@@ -289,10 +317,17 @@ export const SafeguardingModal: React.FC<SafeguardingModalProps> = ({ isOpen, on
                     {t.modals.safeguarding.submitBtn}
                   </span>
                 )}
-              </button>
-            </form>
+              </motion.button>
+            </motion.form>
           ) : (
-            <div className="text-center py-6 space-y-4 animate-in zoom-in-95">
+            <motion.div
+              key="safeguarding-success"
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+              transition={{ duration: prefersReducedMotion ? 0.01 : 0.26, ease: EDITORIAL_EASE }}
+              className="text-center py-6 space-y-4"
+            >
               <div className="w-16 h-16 rounded-full bg-[#F5F2EA] text-[#F27D26] border border-[#E6E2D3] flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-10 h-10 text-[#F27D26]" />
               </div>
@@ -312,18 +347,20 @@ export const SafeguardingModal: React.FC<SafeguardingModalProps> = ({ isOpen, on
                 <p className="text-[10px] text-[#5A5A40]/80 mt-1">{t.modals.safeguarding.keepRef}</p>
               </div>
 
-              <button
+              <motion.button
                 onClick={handleResetAndClose}
+                whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
                 className="px-6 py-2.5 bg-[#1A3020] hover:bg-[#24422c] text-[#FDFCF8] font-bold text-xs rounded-xl transition-colors cursor-pointer"
               >
                 {t.modals.safeguarding.closeWindow}
-              </button>
-            </div>
+              </motion.button>
+            </motion.div>
           )}
-
+          </AnimatePresence>
         </div>
       </div>
-    </div>
+    </AnimatedModalShell>
   );
 };
 

@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { Project, CurrencyCode } from '../types';
 import { useI18n } from '../i18n/I18nContext';
+import { AnimatePresence, motion } from 'motion/react';
+import { EDITORIAL_EASE, RevealSection } from '../components/common/MotionPrimitives';
 
 interface WhereWeWorkPageProps {
   onNavigate: (tab: string, meta?: any) => void;
@@ -41,7 +43,7 @@ export const WhereWeWorkPage: React.FC<WhereWeWorkPageProps> = ({
     <div className="space-y-16 pb-20">
       {/* Hero Banner */}
       <section className="bg-[#1A3020] text-white py-16 sm:py-20 bg-islamic-pattern border-b-4 border-[#F27D26]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-4">
+        <RevealSection className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#24422c] text-[#F27D26] text-xs font-semibold uppercase tracking-wider border border-[#F27D26]/30">
             <Compass className="w-3.5 h-3.5 text-[#F27D26]" />
             {t.whereWeWorkPage.heroBadge}
@@ -52,7 +54,7 @@ export const WhereWeWorkPage: React.FC<WhereWeWorkPageProps> = ({
           <p className="text-sm sm:text-base text-[#E6E2D3] max-w-2xl mx-auto leading-relaxed font-light">
             {t.whereWeWorkPage.heroSubtitle}
           </p>
-        </div>
+        </RevealSection>
       </section>
 
       {/* Main Interactive Geographic Dashboard */}
@@ -145,65 +147,77 @@ export const WhereWeWorkPage: React.FC<WhereWeWorkPageProps> = ({
           </div>
 
           {/* Right: Selected Hub Deep Dive */}
-          {currentHub && (
-            <div className="lg:col-span-6 bg-[#FDFCF8] p-6 sm:p-8 rounded-3xl border border-[#E6E2D3] shadow-sm space-y-6">
-              <div className="space-y-2">
-                <span className="px-3 py-1 bg-[#F5F2EA] text-[#F27D26] text-xs font-bold rounded-full uppercase tracking-wider border border-[#E6E2D3]">
-                  {currentHub.tag}
-                </span>
-                <h2 className="text-2xl font-extrabold text-[#1A3020]">{currentHub.name}</h2>
-                <div className="flex items-center gap-1.5 text-xs text-[#5A5A40] font-semibold">
-                  <MapPin className="w-4 h-4 text-[#F27D26]" />
-                  <span>{currentHub.location}</span>
-                </div>
-              </div>
-
-              <p className="text-xs sm:text-sm text-[#5A5A40] leading-relaxed bg-[#F5F2EA] p-4 rounded-2xl border border-[#E6E2D3]">
-                {currentHub.overview}
-              </p>
-
-              <div className="space-y-2">
-                <h3 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider">
-                  {t.whereWeWorkPage.coreFocusTitle}
-                </h3>
-                <div className="space-y-2">
-                  {currentHub.keyActivities.map((act, i) => (
-                    <div key={i} className="flex items-start gap-2 text-xs text-[#5A5A40]">
-                      <CheckCircle2 className="w-4 h-4 text-[#F27D26] shrink-0 mt-0.5" />
-                      <span>{act}</span>
+          <div className="lg:col-span-6">
+            <AnimatePresence mode="wait">
+              {currentHub && (
+                <motion.div
+                  key={currentHub.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+                  className="bg-[#FDFCF8] p-6 sm:p-8 rounded-3xl border border-[#E6E2D3] shadow-sm space-y-6"
+                >
+                  <div className="space-y-2">
+                    <span className="px-3 py-1 bg-[#F5F2EA] text-[#F27D26] text-xs font-bold rounded-full uppercase tracking-wider border border-[#E6E2D3]">
+                      {currentHub.tag}
+                    </span>
+                    <h2 className="text-2xl font-extrabold text-[#1A3020]">{currentHub.name}</h2>
+                    <div className="flex items-center gap-1.5 text-xs text-[#5A5A40] font-semibold">
+                      <MapPin className="w-4 h-4 text-[#F27D26]" />
+                      <span>{currentHub.location}</span>
                     </div>
-                  ))}
-                </div>
-              </div>
+                  </div>
 
-              <div className="pt-4 border-t border-[#E6E2D3] flex flex-wrap items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => onOpenDonate(currentHub.name)}
-                  className="px-6 py-3 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer"
-                >
-                  <span>
-                    {t.whereWeWorkPage.supportRegionPrefix} {currentHub.name.split(' ')[0]}
-                  </span>
-                  <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-                </button>
+                  <p className="text-xs sm:text-sm text-[#5A5A40] leading-relaxed bg-[#F5F2EA] p-4 rounded-2xl border border-[#E6E2D3]">
+                    {currentHub.overview}
+                  </p>
 
-                <button
-                  type="button"
-                  onClick={() => onNavigate('projects')}
-                  className="text-xs font-bold text-[#1A3020] hover:text-[#F27D26] cursor-pointer"
-                >
-                  {t.whereWeWorkPage.viewRegionalProjects}
-                </button>
-              </div>
-            </div>
-          )}
+                  <div className="space-y-2">
+                    <h3 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider">
+                      {t.whereWeWorkPage.coreFocusTitle}
+                    </h3>
+                    <div className="space-y-2">
+                      {currentHub.keyActivities.map((act, i) => (
+                        <div key={i} className="flex items-start gap-2 text-xs text-[#5A5A40]">
+                          <CheckCircle2 className="w-4 h-4 text-[#F27D26] shrink-0 mt-0.5" />
+                          <span>{act}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-[#E6E2D3] flex flex-wrap items-center justify-between gap-3">
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.97 }}
+                      onClick={() => onOpenDonate(currentHub.name)}
+                      className="px-6 py-3 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
+                    >
+                      <span>
+                        {t.whereWeWorkPage.supportRegionPrefix} {currentHub.name.split(' ')[0]}
+                      </span>
+                      <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+                    </motion.button>
+
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('projects')}
+                      className="text-xs font-bold text-[#1A3020] hover:text-[#F27D26] cursor-pointer"
+                    >
+                      {t.whereWeWorkPage.viewRegionalProjects}
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </section>
 
       {/* East Africa & Regional Cross-Border Vision */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="p-8 bg-[#1A3020] rounded-3xl text-white border border-[#E6E2D3] shadow-xl space-y-4">
+        <RevealSection className="p-8 bg-[#1A3020] rounded-3xl text-white border border-[#E6E2D3] shadow-xl space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#24422c] text-[#F27D26] text-xs font-bold uppercase tracking-wider border border-[#F27D26]/30">
             {t.whereWeWorkPage.regionalBadge}
           </div>
@@ -214,15 +228,16 @@ export const WhereWeWorkPage: React.FC<WhereWeWorkPageProps> = ({
             {t.whereWeWorkPage.regionalBody}
           </p>
           <div className="pt-2 flex gap-3">
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.97 }}
               onClick={() => onNavigate('get-involved')}
-              className="px-5 py-2.5 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-xl transition-all cursor-pointer"
+              className="px-5 py-2.5 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
             >
               {t.whereWeWorkPage.regionalCta}
-            </button>
+            </motion.button>
           </div>
-        </div>
+        </RevealSection>
       </section>
     </div>
   );

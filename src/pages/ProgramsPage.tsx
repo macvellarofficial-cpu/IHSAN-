@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { Program, Project, CurrencyCode } from '../types';
 import { useI18n } from '../i18n/I18nContext';
+import { AnimatePresence, motion } from 'motion/react';
+import { EDITORIAL_EASE, RevealSection } from '../components/common/MotionPrimitives';
 
 interface ProgramsPageProps {
   onNavigate: (tab: string, meta?: any) => void;
@@ -57,7 +59,7 @@ export const ProgramsPage: React.FC<ProgramsPageProps> = ({
     <div className="space-y-16 pb-20">
       {/* Hero Banner */}
       <section className="bg-[#1A3020] text-white py-16 sm:py-20 bg-islamic-pattern border-b-4 border-[#F27D26]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-4">
+        <RevealSection className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#24422c] text-[#F27D26] text-xs font-semibold uppercase tracking-wider border border-[#F27D26]/30">
             <Sparkles className="w-3.5 h-3.5 text-[#F27D26]" />
             {t.programsPage.heroBadge}
@@ -68,7 +70,7 @@ export const ProgramsPage: React.FC<ProgramsPageProps> = ({
           <p className="text-sm sm:text-base text-[#E6E2D3] max-w-2xl mx-auto leading-relaxed font-light">
             {t.programsPage.heroSubtitle}
           </p>
-        </div>
+        </RevealSection>
       </section>
 
       {/* Main Container */}
@@ -77,9 +79,10 @@ export const ProgramsPage: React.FC<ProgramsPageProps> = ({
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin">
           <Filter className="w-4 h-4 text-[#5A5A40] shrink-0 ms-1" />
           {categories.map((cat) => (
-            <button
+            <motion.button
               key={cat.id}
               type="button"
+              whileTap={{ scale: 0.97 }}
               onClick={() => setSelectedCategory(cat.id)}
               className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                 selectedCategory === cat.id
@@ -88,25 +91,32 @@ export const ProgramsPage: React.FC<ProgramsPageProps> = ({
               }`}
             >
               {cat.label}
-            </button>
+            </motion.button>
           ))}
         </div>
 
         {/* Programs Listing */}
-        <div className="space-y-12">
-          {filteredPrograms.map((prog, index) => {
-            const isEven = index % 2 === 0;
-            const relatedProjects = projects.filter((p) => p.category === prog.category);
-            const objectivesList =
-              (prog as any).objectives || prog.keyObjectives || prog.detailedScope || [];
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={selectedCategory}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+            className="space-y-12"
+          >
+            {filteredPrograms.map((prog, index) => {
+              const isEven = index % 2 === 0;
+              const relatedProjects = projects.filter((p) => p.category === prog.category);
+              const objectivesList =
+                (prog as any).objectives || prog.keyObjectives || prog.detailedScope || [];
 
-            return (
-              <div
-                key={prog.id}
-                id={prog.category}
-                className="bg-[#FDFCF8] rounded-3xl overflow-hidden border border-[#E6E2D3] shadow-sm p-6 sm:p-8 lg:p-10 transition-all hover:border-[#F27D26]"
-              >
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              return (
+                <RevealSection
+                  key={prog.id}
+                  className="bg-[#FDFCF8] rounded-3xl overflow-hidden border border-[#E6E2D3] shadow-sm p-6 sm:p-8 lg:p-10 transition-colors hover:border-[#F27D26]"
+                >
+                  <div id={prog.category} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   {/* Image Column */}
                   <div className={`lg:col-span-5 ${isEven ? 'lg:order-1' : 'lg:order-2'}`}>
                     <div className="relative rounded-2xl overflow-hidden shadow-md border border-[#E6E2D3]">
@@ -194,10 +204,11 @@ export const ProgramsPage: React.FC<ProgramsPageProps> = ({
                     </div>
                   </div>
                 </div>
-              </div>
+              </RevealSection>
             );
           })}
-        </div>
+          </motion.div>
+        </AnimatePresence>
       </section>
 
       {/* Child Safeguarding Commitment footer bar */}

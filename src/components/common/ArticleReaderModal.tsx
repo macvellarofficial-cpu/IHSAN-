@@ -15,6 +15,7 @@ import {
   ChevronRight,
   BookOpen
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { BlogPost } from '../../types';
 import {
   countArticleWords,
@@ -22,6 +23,11 @@ import {
   resolveRelatedPosts
 } from '../../lib/articleFormats';
 import { useI18n } from '../../i18n/I18nContext';
+import {
+  AnimatedModalShell,
+  EDITORIAL_EASE,
+  useCachedModalValue
+} from './MotionPrimitives';
 
 interface ArticleReaderModalProps {
   post: BlogPost | null;
@@ -41,6 +47,8 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   onOpenVolunteer
 }) => {
   const { t, locale, getHrefForRoute } = useI18n();
+  const prefersReducedMotion = useReducedMotion();
+  const displayPost = useCachedModalValue(post);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [readProgress, setReadProgress] = useState(0);
   const [copiedPlatform, setCopiedPlatform] = useState<string | null>(null);
@@ -70,12 +78,10 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
     };
   }, [post]);
 
-  if (!post) return null;
-
-  const relatedPosts = resolveRelatedPosts(post, allPosts);
-  const wordCount = countArticleWords(post);
-  const sections = post.sections || [];
-  const pullQuotes = post.pullQuotes || [];
+  const relatedPosts = displayPost ? resolveRelatedPosts(displayPost, allPosts) : [];
+  const wordCount = displayPost ? countArticleWords(displayPost) : 0;
+  const sections = displayPost?.sections || [];
+  const pullQuotes = displayPost?.pullQuotes || [];
 
   const handleScroll = () => {
     const el = scrollRef.current;
@@ -93,7 +99,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
     if (!container) return;
     const target = container.querySelector(`#${CSS.escape(sectionId)}`) as HTMLElement | null;
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
     }
   };
 
@@ -104,7 +110,8 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   };
 
   const handleCopyShareLink = () => {
-    const localizedPath = getHrefForRoute('news-stories', locale, { articleSlug: post.slug });
+    if (!displayPost) return;
+    const localizedPath = getHrefForRoute('news-stories', locale, { articleSlug: displayPost.slug });
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://albernathchildrensfoundation.org';
     navigator.clipboard.writeText(`${origin}${localizedPath}`);
     setCopiedLink(true);
@@ -112,13 +119,15 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-[#1A3020]/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5 animate-in fade-in"
-      role="dialog"
-      aria-modal="true"
-      aria-label={post.title}
+    <AnimatedModalShell
+      isOpen={Boolean(post)}
+      onClose={onClose}
+      ariaLabel={displayPost?.title}
+      maxWidthClass="max-w-4xl"
+      overlayClassName="!bg-[#1A3020]/75 backdrop-blur-xs p-2 sm:p-5"
     >
-      <div className="bg-[#FDFCF8] w-full max-w-4xl rounded-2xl shadow-2xl border border-[#E6E2D3] overflow-hidden flex flex-col max-h-[93vh]">
+      {displayPost && (
+      <div className="bg-[#FDFCF8] w-full rounded-2xl shadow-2xl border border-[#E6E2D3] overflow-hidden flex flex-col max-h-[93vh]">
         {/* Top Reading Bar */}
         <div className="bg-[#1A3020] text-[#FDFCF8] px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
@@ -129,10 +138,10 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             />
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#F27D26] truncate">
-                {post.category}
+                {displayPost.category}
               </p>
               <p className="text-[11px] text-[#E6E2D3]/85 truncate">
-                {t.modals.projectDetail.fieldDispatch} · {wordCount.toLocaleString(locale)} {t.modals.articleReader.wordsLabel} · {post.readingTime || '9 min'}
+                {t.modals.projectDetail.fieldDispatch} · {wordCount.toLocaleString(locale)} {t.modals.articleReader.wordsLabel} · {displayPost.readingTime || '9 min'}
               </p>
             </div>
           </div>
@@ -168,30 +177,39 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
         <div
           ref={scrollRef}
           onScroll={handleScroll}
-          className="overflow-y-auto px-5 sm:px-10 md:px-14 py-8 sm:py-10 space-y-8"
+          className="overflow-y-auto px-5 sm:px-10 md:px-14 py-8 sm:py-10"
         >
+          <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={displayPost.id}
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: prefersReducedMotion ? 0.01 : 0.22, ease: EDITORIAL_EASE }}
+            className="space-y-8"
+          >
           {/* Editorial Header */}
           <header className="max-w-2xl mx-auto space-y-5">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#5A5A40] font-medium">
               <span className="font-bold uppercase tracking-wider text-[#F27D26]">
-                {post.category}
+                {displayPost.category}
               </span>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-[#5A5A40]" />
-                {post.date}
+                {displayPost.date}
               </span>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5 text-[#5A5A40]" />
-                {post.readingTime || '9 min'}
+                {displayPost.readingTime || '9 min'}
               </span>
-              {post.location && (
+              {displayPost.location && (
                 <>
                   <span aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5 text-[#5A5A40]" />
-                    {post.location}
+                    {displayPost.location}
                   </span>
                 </>
               )}
@@ -201,17 +219,17 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
               className="text-2xl sm:text-4xl font-semibold text-[#1A3020] leading-[1.18] tracking-tight"
               style={{ fontFamily: 'var(--font-serif)' }}
             >
-              {post.title}
+              {displayPost.title}
             </h1>
 
             <p className="text-base sm:text-lg text-[#5A5A40] leading-relaxed">
-              {post.summary}
+              {displayPost.summary}
             </p>
 
             <div className="flex items-center gap-2.5 pt-2 border-t border-[#E6E2D3] text-xs text-[#5A5A40]">
               <User className="w-3.5 h-3.5 text-[#1A3020]" />
               <span>
-                {t.modals.articleReader.byPrefix} <strong className="text-[#1A3020] font-semibold">{post.author}</strong>
+                {t.modals.articleReader.byPrefix} <strong className="text-[#1A3020] font-semibold">{displayPost.author}</strong>
               </span>
             </div>
           </header>
@@ -220,28 +238,28 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
           <figure className="max-w-3xl mx-auto space-y-2.5">
             <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#E6E2D3] bg-[#F5F2EA]">
               <img
-                src={post.featuredImage}
-                alt={post.imageAltText || post.title}
+                src={displayPost.featuredImage}
+                alt={displayPost.imageAltText || displayPost.title}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
             </div>
             <figcaption className="text-xs text-[#5A5A40] leading-relaxed max-w-2xl">
-              {post.imageAltText || post.title}
+              {displayPost.imageAltText || displayPost.title}
             </figcaption>
           </figure>
 
           {/* Featured Quote */}
-          {post.featuredQuote && (
+          {displayPost.featuredQuote && (
             <blockquote className="max-w-2xl mx-auto border-y border-[#E6E2D3] py-6 px-2 text-center space-y-2">
               <p
                 className="text-lg sm:text-xl italic text-[#1A3020] leading-relaxed"
                 style={{ fontFamily: 'var(--font-serif)' }}
               >
-                “{post.featuredQuote}”
+                “{displayPost.featuredQuote}”
               </p>
               <cite className="block not-italic text-[11px] uppercase tracking-wider text-[#5A5A40] font-semibold">
-                {t.common.brandFull} · {post.location || t.common.uganda}
+                {t.common.brandFull} · {displayPost.location || t.common.uganda}
               </cite>
             </blockquote>
           )}
@@ -323,26 +341,26 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
               ))
             ) : (
               <div className="whitespace-pre-line text-[16px] leading-[1.78] text-[#1A3020]/90 space-y-4">
-                {post.content}
+                {displayPost.content}
               </div>
             )}
 
             {/* Verified Outcome & Safeguarding Block */}
-            {(post.impactOutcome || post.safeguardingNotice) && (
+            {(displayPost.impactOutcome || displayPost.safeguardingNotice) && (
               <div className="bg-[#F5F2EA] border border-[#E6E2D3] rounded-xl p-5 sm:p-6 space-y-3">
-                {post.impactOutcome && (
+                {displayPost.impactOutcome && (
                   <div className="flex items-start gap-2.5 text-xs sm:text-sm text-[#1A3020]">
                     <CheckCircle2 className="w-4 h-4 text-[#F27D26] shrink-0 mt-0.5" />
                     <div>
                       <strong className="font-semibold">{t.modals.articleReader.verifiedOutcome} </strong>
-                      <span className="text-[#5A5A40]">{post.impactOutcome}</span>
+                      <span className="text-[#5A5A40]">{displayPost.impactOutcome}</span>
                     </div>
                   </div>
                 )}
-                {post.safeguardingNotice && (
+                {displayPost.safeguardingNotice && (
                   <div className="flex items-start gap-2.5 text-xs text-[#5A5A40] pt-2 border-t border-[#E6E2D3]">
                     <ShieldCheck className="w-4 h-4 text-[#1A3020] shrink-0 mt-0.5" />
-                    <span className="italic">{post.safeguardingNotice}</span>
+                    <span className="italic">{displayPost.safeguardingNotice}</span>
                   </div>
                 )}
               </div>
@@ -357,37 +375,41 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                 className="text-xl sm:text-2xl font-semibold text-white leading-snug"
                 style={{ fontFamily: 'var(--font-serif)' }}
               >
-                {post.ctaHeadline || t.modals.articleReader.ctaFallbackHeadline}
+                {displayPost.ctaHeadline || t.modals.articleReader.ctaFallbackHeadline}
               </h2>
               <p className="text-xs sm:text-sm text-[#E6E2D3]/90 leading-relaxed">
-                {post.ctaBody || t.modals.articleReader.ctaFallbackBody}
+                {displayPost.ctaBody || t.modals.articleReader.ctaFallbackBody}
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
+                <motion.button
                   onClick={() => {
                     onClose();
-                    onOpenDonate(post.donateCategory || post.category);
+                    onOpenDonate(displayPost.donateCategory || displayPost.category);
                   }}
+                  whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
                   className="px-6 py-3 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs uppercase tracking-wider rounded-full transition-colors inline-flex items-center gap-2 cursor-pointer"
                 >
                   <Heart className="w-4 h-4 fill-white" />
-                  <span>{t.modals.articleReader.donateToPrefix} {post.donateCategory || post.category}</span>
-                </button>
-                <button
+                  <span>{t.modals.articleReader.donateToPrefix} {displayPost.donateCategory || displayPost.category}</span>
+                </motion.button>
+                <motion.button
                   onClick={() => {
                     onClose();
                     onOpenVolunteer();
                   }}
+                  whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
                   className="px-5 py-3 bg-[#24422c] hover:bg-[#2d5338] text-[#FDFCF8] font-semibold text-xs uppercase tracking-wider rounded-full border border-[#E6E2D3]/25 transition-colors inline-flex items-center gap-2 cursor-pointer"
                 >
                   <HeartHandshake className="w-4 h-4 text-[#F27D26]" />
                   <span>{t.footer.orgLinks.volunteerApp}</span>
-                </button>
+                </motion.button>
               </div>
             </aside>
 
             {/* Social Media Excerpts */}
-            {post.socialExcerpts && (
+            {displayPost.socialExcerpts && (
               <section className="space-y-3 pt-2">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#5A5A40]">
                   {t.modals.articleReader.shareCommunityTitle}
@@ -395,10 +417,10 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {(
                     [
-                      ['facebook', 'Facebook', post.socialExcerpts.facebook],
-                      ['linkedin', 'LinkedIn', post.socialExcerpts.linkedin],
-                      ['twitter', 'X / Twitter', post.socialExcerpts.twitter],
-                      ['instagram', 'Instagram', post.socialExcerpts.instagram]
+                      ['facebook', 'Facebook', displayPost.socialExcerpts.facebook],
+                      ['linkedin', 'LinkedIn', displayPost.socialExcerpts.linkedin],
+                      ['twitter', 'X / Twitter', displayPost.socialExcerpts.twitter],
+                      ['instagram', 'Instagram', displayPost.socialExcerpts.instagram]
                     ] as const
                   ).map(([key, label, excerpt]) => (
                     <div
@@ -483,9 +505,12 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
               </div>
             </section>
           )}
+          </motion.div>
+          </AnimatePresence>
         </div>
       </div>
-    </div>
+      )}
+    </AnimatedModalShell>
   );
 };
 

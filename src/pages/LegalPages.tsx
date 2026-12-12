@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Lock, ChevronRight } from 'lucide-react';
 import { SiteSettings } from '../types';
 import { useI18n } from '../i18n/I18nContext';
+import { EDITORIAL_EASE, RevealSection } from '../components/common/MotionPrimitives';
 
 interface LegalPagesProps {
   initialTab?: string;
@@ -21,6 +23,7 @@ export const LegalPages: React.FC<LegalPagesProps> = ({
   onNavigate
 }) => {
   const { t, getHrefForRoute } = useI18n();
+  const prefersReducedMotion = useReducedMotion();
   const [activeLegalTab, setActiveLegalTab] = useState<string>(initialTab);
 
   useEffect(() => {
@@ -47,7 +50,7 @@ export const LegalPages: React.FC<LegalPagesProps> = ({
     <div className="space-y-12 pb-20">
       {/* Hero Banner */}
       <section className="bg-[#1A3020] text-white py-14 sm:py-16 bg-islamic-pattern border-b-4 border-[#F27D26]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-3">
+        <RevealSection yOffset={12} className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#24422c] text-[#F27D26] text-xs font-semibold uppercase tracking-wider border border-[#F27D26]/30">
             <Lock className="w-3.5 h-3.5 text-[#F27D26]" />
             {t.legalPage.heroBadge}
@@ -58,14 +61,14 @@ export const LegalPages: React.FC<LegalPagesProps> = ({
           <p className="text-xs sm:text-sm text-[#E6E2D3] max-w-xl mx-auto font-light">
             {t.legalPage.heroSubtitle}
           </p>
-        </div>
+        </RevealSection>
       </section>
 
       {/* Main Container */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Sidebar Tabs */}
-          <div className="lg:col-span-4 space-y-2">
+          <RevealSection yOffset={12} className="lg:col-span-4 space-y-2">
             <div className="bg-[#FDFCF8] p-3 rounded-2xl border border-[#E6E2D3] shadow-2xs space-y-1">
               {tabs.map((tab) => {
                 const routeTarget = TAB_TO_ROUTE[tab.id];
@@ -129,12 +132,20 @@ export const LegalPages: React.FC<LegalPagesProps> = ({
               </p>
               <p>{t.common.headquartersShort}</p>
             </div>
-          </div>
+          </RevealSection>
 
           {/* Legal Document Content Area */}
-          <div className="lg:col-span-8 bg-[#FDFCF8] p-6 sm:p-10 rounded-3xl border border-[#E6E2D3] shadow-sm space-y-6 text-[#5A5A40] text-xs sm:text-sm leading-relaxed">
+          <RevealSection yOffset={12} delay={0.05} className="lg:col-span-8 bg-[#FDFCF8] p-6 sm:p-10 rounded-3xl border border-[#E6E2D3] shadow-sm space-y-6 text-[#5A5A40] text-xs sm:text-sm leading-relaxed">
+            <AnimatePresence mode="wait" initial={false}>
             {activeLegalTab === 'privacy' && (
-              <div className="space-y-4">
+              <motion.div
+                key="legal-privacy"
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: prefersReducedMotion ? 0.01 : 0.22, ease: EDITORIAL_EASE }}
+                className="space-y-4"
+              >
                 <h2 className="text-xl font-bold text-[#1A3020]">{t.legalPage.privacy.title}</h2>
                 <p className="text-[#5A5A40]/80 text-xs">{t.legalPage.privacy.updated}</p>
 
@@ -158,11 +169,18 @@ export const LegalPages: React.FC<LegalPagesProps> = ({
                   {t.legalPage.privacy.s3Title}
                 </h3>
                 <p>{t.legalPage.privacy.s3Body}</p>
-              </div>
+              </motion.div>
             )}
 
             {activeLegalTab === 'terms' && (
-              <div className="space-y-4">
+              <motion.div
+                key="legal-terms"
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: prefersReducedMotion ? 0.01 : 0.22, ease: EDITORIAL_EASE }}
+                className="space-y-4"
+              >
                 <h2 className="text-xl font-bold text-[#1A3020]">{t.legalPage.terms.title}</h2>
                 <p className="text-[#5A5A40]/80 text-xs">{t.legalPage.terms.jurisdiction}</p>
 
@@ -171,11 +189,18 @@ export const LegalPages: React.FC<LegalPagesProps> = ({
 
                 <h3 className="text-sm font-bold text-[#1A3020] pt-2">{t.legalPage.terms.s2Title}</h3>
                 <p>{t.legalPage.terms.s2Body}</p>
-              </div>
+              </motion.div>
             )}
 
             {activeLegalTab === 'refund' && (
-              <div className="space-y-4">
+              <motion.div
+                key="legal-refund"
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: prefersReducedMotion ? 0.01 : 0.22, ease: EDITORIAL_EASE }}
+                className="space-y-4"
+              >
                 <h2 className="text-xl font-bold text-[#1A3020]">{t.legalPage.refund.title}</h2>
 
                 <h3 className="text-sm font-bold text-[#1A3020] pt-2">{t.legalPage.refund.s1Title}</h3>
@@ -186,11 +211,18 @@ export const LegalPages: React.FC<LegalPagesProps> = ({
 
                 <h3 className="text-sm font-bold text-[#1A3020] pt-2">{t.legalPage.refund.s3Title}</h3>
                 <p>{t.legalPage.refund.s3Body}</p>
-              </div>
+              </motion.div>
             )}
 
             {activeLegalTab === 'complaints' && (
-              <div className="space-y-4">
+              <motion.div
+                key="legal-complaints"
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: prefersReducedMotion ? 0.01 : 0.22, ease: EDITORIAL_EASE }}
+                className="space-y-4"
+              >
                 <h2 className="text-xl font-bold text-[#1A3020]">
                   {t.legalPage.complaints.title}
                 </h2>
@@ -205,16 +237,24 @@ export const LegalPages: React.FC<LegalPagesProps> = ({
                     </li>
                   ))}
                 </ul>
-              </div>
+              </motion.div>
             )}
 
             {activeLegalTab === 'cookies' && (
-              <div className="space-y-4">
+              <motion.div
+                key="legal-cookies"
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: prefersReducedMotion ? 0.01 : 0.22, ease: EDITORIAL_EASE }}
+                className="space-y-4"
+              >
                 <h2 className="text-xl font-bold text-[#1A3020]">{t.legalPage.cookies.title}</h2>
                 <p>{t.legalPage.cookies.body}</p>
-              </div>
+              </motion.div>
             )}
-          </div>
+            </AnimatePresence>
+          </RevealSection>
         </div>
       </section>
     </div>

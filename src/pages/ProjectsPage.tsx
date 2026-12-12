@@ -9,6 +9,14 @@ import {
 import { Project, CurrencyCode } from '../types';
 import { formatCurrency } from '../lib/storage';
 import { AnimatedProgressBar } from '../components/common/AnimatedProgressBar';
+import {
+  AnimatedCounter,
+  EDITORIAL_EASE,
+  RevealSection,
+  StaggerGrid,
+  StaggerItem
+} from '../components/common/MotionPrimitives';
+import { motion } from 'motion/react';
 import { useI18n } from '../i18n/I18nContext';
 
 interface ProjectsPageProps {
@@ -55,7 +63,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
     <div className="space-y-12 pb-20">
       {/* Hero Banner */}
       <section className="bg-[#1A3020] text-white py-16 sm:py-20 bg-islamic-pattern border-b-4 border-[#F27D26]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-4">
+        <RevealSection className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#24422c] text-[#F27D26] text-xs font-semibold uppercase tracking-wider border border-[#F27D26]/30">
             <Sparkles className="w-3.5 h-3.5" />
             {t.projectsPage.heroBadge}
@@ -66,7 +74,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
           <p className="text-sm sm:text-base text-[#E6E2D3] max-w-2xl mx-auto leading-relaxed font-light">
             {t.projectsPage.heroSubtitle}
           </p>
-        </div>
+        </RevealSection>
       </section>
 
       {/* Main Container */}
@@ -154,13 +162,17 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <StaggerGrid
+            key={`${statusFilter}-${searchTerm}`}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
             {filteredProjects.map((proj) => {
               const pct = Math.min(100, Math.round((proj.amountRaised / (proj.amountRequired || 1)) * 100));
               return (
-                <div
+                <StaggerItem
                   key={proj.id}
-                  className="bg-[#FDFCF8] rounded-3xl overflow-hidden border border-[#E6E2D3] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+                  hoverLift
+                  className="bg-[#FDFCF8] rounded-3xl overflow-hidden border border-[#E6E2D3] shadow-sm hover:shadow-xl transition-shadow duration-300 flex flex-col justify-between"
                 >
                   <div>
                     <div className="relative h-52 overflow-hidden">
@@ -171,7 +183,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                       />
                       <div className="absolute top-3 start-3 flex flex-wrap gap-1.5">
                         {proj.urgentAppeal && (
-                          <span className="px-2.5 py-0.5 rounded-md bg-rose-700 text-white text-[10px] font-extrabold uppercase tracking-wider animate-pulse">
+                          <span className="px-2.5 py-0.5 rounded-md bg-rose-700 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
                             {t.projectsPage.urgentAppealBadge}
                           </span>
                         )}
@@ -197,13 +209,13 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                         <div className="flex items-center justify-between text-xs">
                           <div>
                             <span className="text-[#5A5A40] text-[11px]">{t.projectsPage.raisedLabel} </span>
-                            <strong className="text-[#1A3020] font-bold">
+                            <strong className="text-[#1A3020] font-bold tabular-nums">
                               {formatCurrency(proj.amountRaised, currency)}
                             </strong>
                           </div>
                           <div className="text-end">
                             <span className="text-[#5A5A40] text-[11px]">{t.projectsPage.goalLabel} </span>
-                            <strong className="text-[#5A5A40] font-bold">
+                            <strong className="text-[#5A5A40] font-bold tabular-nums">
                               {formatCurrency(proj.amountRequired, currency)}
                             </strong>
                           </div>
@@ -220,7 +232,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
 
                         <div className="flex items-center justify-between text-[10px] text-[#5A5A40]">
                           <span>
-                            {pct}% {t.projectsPage.fundedSuffix}
+                            <AnimatedCounter value={`${pct}%`} /> {t.projectsPage.fundedSuffix}
                           </span>
                           <span>
                             {proj.verifiedData ? t.projectsPage.verifiedLedger : t.projectsPage.targetLabel}
@@ -240,18 +252,20 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                       <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
                     </button>
 
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={{ scale: 0.95 }}
+                      transition={{ duration: 0.12, ease: EDITORIAL_EASE }}
                       onClick={() => onOpenDonate(proj.title)}
                       className="px-4 py-2 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
                     >
                       {t.common.donate}
-                    </button>
+                    </motion.button>
                   </div>
-                </div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerGrid>
         )}
       </section>
     </div>
