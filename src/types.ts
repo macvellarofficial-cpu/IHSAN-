@@ -77,20 +77,37 @@ export interface RegionLocation {
   status: 'Active Field Operations' | 'Emergency Assessment' | 'Planned Expansion';
 }
 
+export interface ArticleSection {
+  id: string;
+  heading: string;
+  subheading?: string;
+  paragraphs: string[];
+}
+
+export interface SocialExcerpts {
+  facebook: string;
+  linkedin: string;
+  twitter: string;
+  instagram: string;
+}
+
 export interface Story {
   id: string;
   title: string;
   slug: string;
-  category: ProgramCategory;
+  category: ProgramCategory | string;
   location: string;
   date: string;
   author: string;
   featuredImage: string;
+  imageAltText?: string;
   summary: string;
   content: string[];
+  fullStory?: string;
   impactOutcome: string;
   safeguardingNotice: string; // e.g. "Name changed for child protection purposes."
   relatedProjectId?: string;
+  linkedArticleId?: string;
   isPublished: boolean;
 }
 
@@ -102,12 +119,27 @@ export interface BlogPost {
   author: string;
   date: string;
   featuredImage: string;
+  featuredImagePrompt?: string;
+  imageAltText?: string;
+  seoTitle?: string;
+  focusKeywords?: string[];
   metaDescription: string;
   summary: string;
+  featuredQuote?: string;
+  pullQuotes?: string[];
+  sections?: ArticleSection[];
   content: string;
   tags: string[];
   readingTime?: string;
-  isPublished: boolean;
+  relatedArticleIds?: string[];
+  socialExcerpts?: SocialExcerpts;
+  location?: string;
+  donateCategory?: string;
+  ctaHeadline?: string;
+  ctaBody?: string;
+  safeguardingNotice?: string;
+  impactOutcome?: string;
+  isPublished?: boolean;
 }
 
 export interface DonationRecord {
@@ -205,6 +237,23 @@ export interface TeamMember {
   bio: string;
   isPlaceholderBio: boolean;
   photo: string;
+}
+
+export type TransparencyRecordType = 'policy' | 'audit' | 'allocation';
+
+export interface TransparencyReport {
+  id: string;
+  recordType: TransparencyRecordType;
+  title: string;
+  category: string;
+  summary: string;
+  fullText?: string;
+  fiscalYear?: string;
+  allocationPercent?: number;
+  documentUrl?: string;
+  displayOrder: number;
+  isPublished: boolean;
+  updatedAt?: string;
 }
 
 export interface PolicyDocument {

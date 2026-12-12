@@ -58,8 +58,8 @@ export const HomePage: React.FC<HomePageProps> = ({
 }) => {
   const featuredAppeal = projects.find(p => p.urgentAppeal) || projects[0];
   const activeProjectsList = projects.slice(0, 3);
-  const featuredStories = stories.slice(0, 2);
-  const recentPosts = posts.slice(0, 3);
+  const featuredStories = stories.filter(s => s.isPublished !== false).slice(0, 2);
+  const recentPosts = posts.filter(p => p.isPublished !== false).slice(0, 3);
 
   return (
     <div className="space-y-0">
@@ -253,9 +253,9 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className="lg:col-span-5 relative">
               <div className="relative rounded-3xl overflow-hidden shadow-xl border border-[#E6E2D3]">
                 <img
-                  src="https://images.unsplash.com/photo-1542810634-71277d95dcbb?auto=format&fit=crop&w=900&q=80"
-                  alt="Compassionate community support in Uganda"
-                  className="w-full h-96 object-cover"
+                  src="/assets/aistudio/who_we_are_84661448.png"
+                  alt="Albernath Children's Foundation co-founders in the Lubowa, Kampala office"
+                  className="w-full h-96 object-cover object-top"
                 />
               </div>
               <div className="absolute -bottom-6 -right-6 hidden sm:block bg-[#1A3020] text-white p-5 rounded-2xl shadow-xl max-w-xs border border-[#2C4D35]">
@@ -789,12 +789,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="bg-white rounded-3xl overflow-hidden border border-[#E6E2D3] shadow-xs hover:shadow-md transition-all p-6 sm:p-8 flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs text-[#5A5A40]">
-                    <span className="font-semibold text-[#F27D26] bg-[#F27D26]/10 px-2.5 py-0.5 rounded-full">
-                      {story.category.replace('_', ' ')}
+                  <p className="text-xs text-[#5A5A40]">
+                    <span className="font-bold uppercase tracking-wider text-[#F27D26]">
+                      {String(story.category).replace(/_/g, ' ')}
                     </span>
+                    {' · '}
                     <span>{story.location}</span>
-                  </div>
+                  </p>
 
                   <h3 className="text-xl font-bold text-[#1A3020] leading-snug">
                     {story.title}
@@ -1039,20 +1040,24 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="bg-white rounded-2xl overflow-hidden border border-[#E6E2D3] shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
               >
                 <div>
-                  <div className="h-44 overflow-hidden">
+                  <div className="h-44 overflow-hidden bg-[#F5F2EA]">
                     <img
                       src={post.featuredImage}
-                      alt={post.title}
+                      alt={post.imageAltText || post.title}
+                      referrerPolicy="no-referrer"
                       className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                     />
                   </div>
                   <div className="p-5 space-y-2">
-                    <div className="flex items-center justify-between text-[11px] text-[#5A5A40]">
-                      <span className="font-semibold text-[#F27D26] bg-[#F27D26]/10 px-2 py-0.5 rounded-md">
+                    <p className="text-[11px] text-[#5A5A40]">
+                      <span className="font-bold uppercase tracking-wider text-[#F27D26]">
                         {post.category}
                       </span>
+                      {' · '}
+                      <span>{post.readingTime || '9 min read'}</span>
+                      {' · '}
                       <span>{post.date}</span>
-                    </div>
+                    </p>
                     <h3 className="text-base font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors leading-snug">
                       {post.title}
                     </h3>

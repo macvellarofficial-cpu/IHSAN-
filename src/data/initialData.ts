@@ -10,6 +10,10 @@ import {
   SiteSettings,
   CurrencyConfig 
 } from '../types';
+import {
+  INITIAL_EDITORIAL_POSTS,
+  INITIAL_EDITORIAL_STORIES
+} from './editorialArticles';
 
 export const CURRENCIES: Record<string, CurrencyConfig> = {
   USD: { code: 'USD', symbol: '$', rateFromUSD: 1, label: 'USD ($)' },
@@ -21,13 +25,16 @@ export const CURRENCIES: Record<string, CurrencyConfig> = {
 export const INITIAL_SITE_SETTINGS: SiteSettings = {
   ngoName: "Albernath Children's Foundation",
   headOffice: "Lubowa, Kampala, Uganda",
+  headOfficeAddress: "Lubowa, Kampala, Uganda",
   foundedYear: 2019,
   founders: ["Mr. Ssebandeke Nathan", "Mr. Mawejje Herbert"],
   ngoRegistrationNumber: "80034605161571",
   isRegistrationVerified: true,
   contactPhone: "+256771034023",
+  phonePrimary: "+256771034023",
   whatsappNumber: "+256771034023",
   contactEmail: "info@albernathchildrensfoundation.org",
+  emailGeneral: "info@albernathchildrensfoundation.org",
   officeHours: "Monday – Friday: 8:30 AM – 5:00 PM EAT (East Africa Time)",
   emergencyHotline: "+256771034023 (24/7 Humanitarian Alert)",
   announcementNotice: "Notice: We do not solicit personal financial transfers outside our verified channels. Uganda NGO Registration documentation is available in our Transparency section.",
@@ -473,95 +480,9 @@ export const INITIAL_REGIONS: RegionLocation[] = [
   }
 ];
 
-export const INITIAL_STORIES: Story[] = [
-  {
-    id: 'story-1',
-    title: 'A Dignified Path to the Classroom for Ten-Year-Old Amina',
-    slug: 'amina-path-to-classroom',
-    category: 'education',
-    location: 'Lubowa, Kampala',
-    date: '2024-02-18',
-    author: 'Field Communications Team',
-    featuredImage: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80',
-    summary: 'How basic scholastic tools and a tuition bridge restored hope and classroom attendance to a young aspiring teacher.',
-    content: [
-      'In early 2024, our community outreach team met ten-year-old Amina in Lubowa. Following the passing of her father, her grandmother was struggling to balance basic rent with the cost of required school exercise books, uniform shoes, and stationery.',
-      'Amina had already missed two months of primary class. Despite the setbacks, her desire to read and learn remained undiminished.',
-      'Through our Education Support program, Amina received a full scholastic package comprising durable textbooks, writing books, pens, and a safe sturdy backpack. In addition, our team coordinated with her local school administration to facilitate her smooth re-entry.',
-      'Today, Amina is back in class, participating actively and inspiring her peers. Her story reflects why we believe every child deserves access to education without economic humiliation.'
-    ],
-    impactOutcome: 'Full academic year school attendance secured with ongoing mentorship check-ins.',
-    safeguardingNotice: 'Child Safeguarding Note: Name and identifying details changed to protect the privacy and dignity of the child in accordance with our Safeguarding Charter.',
-    relatedProjectId: 'proj-2',
-    isPublished: true
-  },
-  {
-    id: 'story-2',
-    title: 'Restoring Clean Water and Health to 250 Village Families',
-    slug: 'restoring-clean-water-rural-wakiso',
-    category: 'clean_water',
-    location: 'Rural Wakiso Outskirts',
-    date: '2024-01-28',
-    author: 'Humanitarian WASH Officer',
-    featuredImage: 'https://images.unsplash.com/photo-1538300342682-cf57afb97285?auto=format&fit=crop&w=800&q=80',
-    summary: 'Replacing contaminated pond water with a reliable, community-managed clean water source for children and mothers.',
-    content: [
-      'For over four years, school-aged children in this rural neighborhood woke up at 5:30 AM to walk steep paths down to an open pond. The water was frequently cloudy and shared with livestock, leading to repeated bouts of waterborne illness.',
-      'Through generous contributions to our Clean Water campaign, we were able to conduct a hydrogeological survey and drill a dedicated deep borehole.',
-      'The new water point is clean, certified, and fully accessible within minutes. The local community has formed a 7-member Water User Committee, of which 4 members are women, to steward the tap point.',
-      'Mothers in the village report that children no longer miss morning classes due to water-fetching duties, and clinic visits for stomach ailments have significantly decreased.'
-    ],
-    impactOutcome: '250+ households have permanent, tested clean water within 200 meters of their homes.',
-    safeguardingNotice: 'Verified community project report documented with community leadership consent.',
-    relatedProjectId: 'proj-3',
-    isPublished: true
-  }
-];
+export const INITIAL_STORIES: Story[] = INITIAL_EDITORIAL_STORIES;
 
-export const INITIAL_BLOG_POSTS: BlogPost[] = [
-  {
-    id: 'post-1',
-    title: 'The Spirit of Albernath: Excellence, Compassion, and Humanity in Action',
-    slug: 'spirit-of-albernath-humanitarian-action',
-    category: 'Foundation News',
-    author: 'Albernath Editorial Team',
-    date: '2024-02-10',
-    featuredImage: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=800&q=80',
-    metaDescription: 'Exploring how foundational compassion and excellence drive ethical, transparent, and dignified humanitarian relief in Uganda.',
-    summary: 'Moral excellence, sincere kindness, and compassionate stewardship define our mission. Here is how our founding values translate into child-centered charity.',
-    content: `When Mr. Ssebandeke Nathan and Mr. Mawejje Herbert established Albernath Children's Foundation in 2019 in Lubowa, Kampala, the foundation was anchored in the timeless principles of compassion, integrity, and excellence.\n\nTrue humanitarian service is defined as performing every good deed with the utmost sincerity, accountability, and respect.\n\nIn our field operations, this is not merely about providing basic relief; it is about treating every orphaned child, refugee mother, and struggling guardian with absolute dignity, reverence, and uncompromised respect.\n\nWe reject sensationalist imagery that exploits the suffering of vulnerable children. Instead, we uphold child safeguarding, verifiable accounting, and community-led solutions that leave recipients empowered rather than pitied.`,
-    tags: ['Albernath Values', 'Compassion', 'Child Dignity', 'Uganda NGO'],
-    isPublished: true
-  },
-  {
-    id: 'post-2',
-    title: 'Strengthening Child Safeguarding in Community Programs: Our 2024 Commitment',
-    slug: 'strengthening-child-safeguarding-2024',
-    category: 'Child Protection',
-    author: 'Safeguarding Officer',
-    date: '2024-01-22',
-    featuredImage: 'https://images.unsplash.com/photo-1542810634-71277d95dcbb?auto=format&fit=crop&w=800&q=80',
-    metaDescription: 'Our zero-tolerance approach to child abuse, exploitation, and improper media usage in humanitarian programs.',
-    summary: 'A detailed overview of our updated Child Safeguarding Protocol, volunteer vetting procedures, and secure reporting channels.',
-    content: `Protecting vulnerable children is the bedrock of everything we do. In 2024, Albernath Children's Foundation has enacted enhanced vetting procedures for all staff, volunteers, and partner field agents.\n\nKey pillars of our Safeguarding Charter include:\n1. Strict background references and child-protection declarations for every volunteer.\n2. Responsible photography guidelines that prohibit identifiable portraits of distressed minors.\n3. Confidential reporting mechanisms accessible to community members and beneficiaries.\n\nWe invite all partners and supporters to review our complete policy documents in our Transparency repository.`,
-    tags: ['Safeguarding', 'Child Protection', 'Accountability', 'Policies'],
-    isPublished: true
-  },
-  {
-    id: 'post-3',
-    title: 'Food Relief Logistics in Karamoja: Overcoming Dry Terrain and Reaching Remote Manyattas',
-    slug: 'food-relief-logistics-karamoja',
-    category: 'Emergency Relief',
-    author: 'Field Operations Coordinator',
-    date: '2024-03-01',
-    featuredImage: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80',
-    metaDescription: 'Field dispatch from our emergency dry ration distribution in Kotido and Moroto districts.',
-    summary: 'A first-hand look at the challenges and triumphs of delivering essential sustenance to drought-affected families in Northern Uganda.',
-    content: `Delivering emergency food parcels in Karamoja requires robust community dialogue, meticulous verification of vulnerable households, and heavy-duty logistics across rugged terrain.\n\nBy partnering closely with local elders, our teams ensured that rations went directly to the most vulnerable—chiefly elderly grandmothers raising orphaned grandchildren.\n\nEvery sack of posho and bean supply is weighed, registered, and signed off under local village leadership oversight.`,
-    tags: ['Karamoja', 'Food Security', 'Field Dispatch', 'Emergency Relief'],
-    isPublished: true
-  }
-];
+export const INITIAL_BLOG_POSTS: BlogPost[] = INITIAL_EDITORIAL_POSTS;
 
 export const INITIAL_TEAM: TeamMember[] = [
   {

@@ -1,31 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Project, 
-  Program, 
-  DonationRecord, 
-  VolunteerApplication, 
-  SafeguardingReport, 
-  PartnershipInquiry, 
-  ContactMessage, 
-  BlogPost, 
-  Story, 
-  SiteSettings, 
-  ImpactMetric, 
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  Project,
+  Program,
+  DonationRecord,
+  VolunteerApplication,
+  SafeguardingReport,
+  PartnershipInquiry,
+  ContactMessage,
+  BlogPost,
+  Story,
+  SiteSettings,
+  ImpactMetric,
   TeamMember,
-  CurrencyCode 
+  TransparencyReport,
+  CurrencyCode
 } from './types';
-import { 
-  getStoredProjects, 
-  getStoredPrograms, 
-  getStoredDonations, 
-  getStoredVolunteers, 
-  getStoredSafeguardingReports, 
-  getStoredPartnerships, 
-  getStoredMessages, 
-  getStoredBlogPosts, 
-  getStoredStories, 
-  getStoredSiteSettings, 
-  getStoredImpactMetrics, 
+import {
+  getStoredSiteSettings,
   getStoredTeamMembers,
   fetchProjects,
   fetchPrograms,
@@ -34,12 +25,22 @@ import {
   fetchPartnerships,
   fetchContactMessages,
   fetchSafeguardingReports,
+  fetchTransparencyReports,
   fetchBlogPosts,
   fetchStories,
   fetchSiteSettings,
   fetchImpactMetrics,
   fetchTeamMembers
 } from './lib/storage';
+import {
+  AuthSessionState,
+  getCurrentAdminSession,
+  getSupabaseHealthStatus,
+  isSupabaseConfigured,
+  mapSafeguardingRow,
+  subscribeToAdminAuthChanges,
+  subscribeToFoundationRealtime
+} from './lib/supabase';
 
 // Common UI Components
 import { Header } from './components/common/Header';
@@ -51,6 +52,7 @@ import { VolunteerModal } from './components/common/VolunteerModal';
 import { ProjectDetailModal } from './components/common/ProjectDetailModal';
 import { FloatingActions } from './components/common/FloatingActions';
 import { ScrollProgressBar } from './components/common/ScrollProgressBar';
+import { ArticleReaderModal } from './components/common/ArticleReaderModal';
 
 // Pages
 import { HomePage } from './pages/HomePage';
@@ -65,19 +67,32 @@ import { SafeguardingPage } from './pages/SafeguardingPage';
 import { ContactPage } from './pages/ContactPage';
 import { LegalPages } from './pages/LegalPages';
 import { AdminDashboard } from './pages/AdminDashboard';
-
-// Modals for Stories & Posts
-import { X, Calendar, MapPin, Share2, Heart, Check, Sparkles } from 'lucide-react';
+import { AlertTriangle, ShieldAlert, X } from 'lucide-react';
 
 export function App() {
-  // Navigation State
   const [activeTab, setActiveTab] = useState<string>('home');
   const [navMeta, setNavMeta] = useState<any>(null);
-
-  // Currency State
   const [currency, setCurrency] = useState<CurrencyCode>('USD');
 
-  // Application Data States
+  // Supabase connection & Auth state
+  const [authSession, setAuthSession] = useState<AuthSessionState | null>(null);
+  const [supabaseHealth, setSupabaseHealth] = useState<{
+    configured: boolean;
+    connected: boolean;
+    message: string;
+    projectUrl: string;
+  }>({
+    configured: isSupabaseConfigured(),
+    connected: false,
+    message: isSupabaseConfigured()
+      ? 'Connecting to live Supabase database...'
+      : 'Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY environment variables.',
+    projectUrl: ''
+  });
+  const [setupBannerDismissed, setSetupBannerDismissed] = useState(false);
+  const [liveSafeguardingAlert, setLiveSafeguardingAlert] = useState<SafeguardingReport | null>(null);
+
+  // Live Application Data States (driven by Supabase)
   const [projects, setProjects] = useState<Project[]>([]);
   const [programs, setPrograms] = useState<Program[]>([]);
   const [donations, setDonations] = useState<DonationRecord[]>([]);
@@ -87,9 +102,10 @@ export function App() {
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [stories, setStories] = useState<Story[]>([]);
+  const [transparencyReports, setTransparencyReports] = useState<TransparencyReport[]>([]);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(getStoredSiteSettings());
   const [impactMetrics, setImpactMetrics] = useState<ImpactMetric[]>([]);
-  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>(getStoredTeamMembers());
 
   // Modals
   const [isDonateOpen, setIsDonateOpen] = useState(false);
@@ -101,74 +117,139 @@ export function App() {
   const [selectedStory, setSelectedStory] = useState<Story | null>(null);
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
 
-  // Load Data on Mount (Instant fast-cache + Live Supabase Query)
-  useEffect(() => {
-    // 1. Initial cached render
-    setProjects(getStoredProjects());
-    setPrograms(getStoredPrograms());
-    setDonations(getStoredDonations());
-    setVolunteers(getStoredVolunteers());
-    setSafeguardingReports(getStoredSafeguardingReports());
-    setPartnerships(getStoredPartnerships());
-    setMessages(getStoredMessages());
-    setPosts(getStoredBlogPosts());
-    setStories(getStoredStories());
-    setSiteSettings(getStoredSiteSettings());
-    setImpactMetrics(getStoredImpactMetrics());
-    setTeamMembers(getStoredTeamMembers());
+  const loadPublicData = useCallback(async () => {
+    const [
+      remoteProjects,
+      remotePrograms,
+      remotePosts,
+      remoteStories,
+      remoteTransparency,
+      remoteSettings,
+      remoteMetrics,
+      remoteTeam
+    ] = await Promise.allSettled([
+      fetchProjects(),
+      fetchPrograms(),
+      fetchBlogPosts(),
+      fetchStories(),
+      fetchTransparencyReports(),
+      fetchSiteSettings(),
+      fetchImpactMetrics(),
+      fetchTeamMembers()
+    ]);
 
-    // 2. Fetch live data from Supabase asynchronously
-    const loadFromSupabase = async () => {
-      try {
-        const [
-          remoteProjects,
-          remotePrograms,
-          remoteDonations,
-          remoteVolunteers,
-          remoteSafeguarding,
-          remotePartnerships,
-          remoteMessages,
-          remotePosts,
-          remoteStories,
-          remoteSettings,
-          remoteMetrics,
-          remoteTeam
-        ] = await Promise.allSettled([
-          fetchProjects(),
-          fetchPrograms(),
-          fetchDonations(),
-          fetchVolunteers(),
-          fetchSafeguardingReports(),
-          fetchPartnerships(),
-          fetchContactMessages(),
-          fetchBlogPosts(),
-          fetchStories(),
-          fetchSiteSettings(),
-          fetchImpactMetrics(),
-          fetchTeamMembers()
-        ]);
-
-        if (remoteProjects.status === 'fulfilled' && remoteProjects.value) setProjects(remoteProjects.value);
-        if (remotePrograms.status === 'fulfilled' && remotePrograms.value) setPrograms(remotePrograms.value);
-        if (remoteDonations.status === 'fulfilled' && remoteDonations.value) setDonations(remoteDonations.value);
-        if (remoteVolunteers.status === 'fulfilled' && remoteVolunteers.value) setVolunteers(remoteVolunteers.value);
-        if (remoteSafeguarding.status === 'fulfilled' && remoteSafeguarding.value) setSafeguardingReports(remoteSafeguarding.value);
-        if (remotePartnerships.status === 'fulfilled' && remotePartnerships.value) setPartnerships(remotePartnerships.value);
-        if (remoteMessages.status === 'fulfilled' && remoteMessages.value) setMessages(remoteMessages.value);
-        if (remotePosts.status === 'fulfilled' && remotePosts.value) setPosts(remotePosts.value);
-        if (remoteStories.status === 'fulfilled' && remoteStories.value) setStories(remoteStories.value);
-        if (remoteSettings.status === 'fulfilled' && remoteSettings.value) setSiteSettings(remoteSettings.value);
-        if (remoteMetrics.status === 'fulfilled' && remoteMetrics.value) setImpactMetrics(remoteMetrics.value);
-        if (remoteTeam.status === 'fulfilled' && remoteTeam.value) setTeamMembers(remoteTeam.value);
-      } catch (err) {
-        console.warn('Supabase initial fetch note:', err);
-      }
-    };
-
-    loadFromSupabase();
+    if (remoteProjects.status === 'fulfilled') setProjects(remoteProjects.value);
+    if (remotePrograms.status === 'fulfilled') setPrograms(remotePrograms.value);
+    if (remotePosts.status === 'fulfilled') setPosts(remotePosts.value);
+    if (remoteStories.status === 'fulfilled') setStories(remoteStories.value);
+    if (remoteTransparency.status === 'fulfilled') setTransparencyReports(remoteTransparency.value);
+    if (remoteSettings.status === 'fulfilled') setSiteSettings(remoteSettings.value);
+    if (remoteMetrics.status === 'fulfilled') setImpactMetrics(remoteMetrics.value);
+    if (remoteTeam.status === 'fulfilled') setTeamMembers(remoteTeam.value);
   }, []);
 
-  // Scroll to top on navigation
+  const loadProtectedAdminData = useCallback(async () => {
+    const [
+      remoteDonations,
+      remoteVolunteers,
+      remoteSafeguarding,
+      remotePartnerships,
+      remoteMessages
+    ] = await Promise.allSettled([
+      fetchDonations(),
+      fetchVolunteers(),
+      fetchSafeguardingReports(),
+      fetchPartnerships(),
+      fetchContactMessages()
+    ]);
+
+    if (remoteDonations.status === 'fulfilled') setDonations(remoteDonations.value);
+    if (remoteVolunteers.status === 'fulfilled') setVolunteers(remoteVolunteers.value);
+    if (remoteSafeguarding.status === 'fulfilled') setSafeguardingReports(remoteSafeguarding.value);
+    if (remotePartnerships.status === 'fulfilled') setPartnerships(remotePartnerships.value);
+    if (remoteMessages.status === 'fulfilled') setMessages(remoteMessages.value);
+  }, []);
+
+  // Initial health check, auth listener, and public fetch
+  useEffect(() => {
+    getSupabaseHealthStatus().then(setSupabaseHealth).catch(() => {});
+    getCurrentAdminSession().then(setAuthSession).catch(() => {});
+    loadPublicData().catch(() => {});
+
+    const unsubscribeAuth = subscribeToAdminAuthChanges((session) => {
+      setAuthSession(session);
+    });
+
+    return () => {
+      unsubscribeAuth();
+    };
+  }, [loadPublicData]);
+
+  // Fetch or clear protected Admin tables based on live Auth session
+  useEffect(() => {
+    if (authSession?.isAuthenticated) {
+      loadProtectedAdminData().catch(() => {});
+    } else {
+      setDonations([]);
+      setVolunteers([]);
+      setSafeguardingReports([]);
+      setPartnerships([]);
+      setMessages([]);
+      setLiveSafeguardingAlert(null);
+    }
+  }, [authSession?.isAuthenticated, loadProtectedAdminData]);
+
+  // Live Supabase Realtime subscriptions across public and admin tables
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+
+    const unsubscribeRealtime = subscribeToFoundationRealtime({
+      onProjectsChange: () => {
+        fetchProjects().then(setProjects).catch(() => {});
+      },
+      onProgramsChange: () => {
+        fetchPrograms().then(setPrograms).catch(() => {});
+      },
+      onPostsChange: () => {
+        fetchBlogPosts().then(setPosts).catch(() => {});
+      },
+      onStoriesChange: () => {
+        fetchStories().then(setStories).catch(() => {});
+      },
+      onTransparencyChange: () => {
+        fetchTransparencyReports().then(setTransparencyReports).catch(() => {});
+      },
+      onSettingsChange: () => {
+        fetchSiteSettings().then(setSiteSettings).catch(() => {});
+      },
+      onMetricsChange: () => {
+        fetchImpactMetrics().then(setImpactMetrics).catch(() => {});
+      },
+      onDonationsChange: () => {
+        if (authSession?.isAuthenticated) {
+          fetchDonations().then(setDonations).catch(() => {});
+        }
+      },
+      onVolunteersChange: () => {
+        if (authSession?.isAuthenticated) {
+          fetchVolunteers().then(setVolunteers).catch(() => {});
+        }
+      },
+      onSafeguardingChange: (eventType, newRow) => {
+        if (authSession?.isAuthenticated) {
+          fetchSafeguardingReports().then(setSafeguardingReports).catch(() => {});
+          if (eventType === 'INSERT' && newRow) {
+            setLiveSafeguardingAlert(mapSafeguardingRow(newRow));
+          }
+        }
+      }
+    });
+
+    return () => {
+      unsubscribeRealtime();
+    };
+  }, [authSession?.isAuthenticated]);
+
   const handleNavigate = (tab: string, meta?: any) => {
     setActiveTab(tab);
     setNavMeta(meta || null);
@@ -181,17 +262,93 @@ export function App() {
   };
 
   const handleDonationComplete = (receipt: DonationRecord) => {
-    // Refresh donations from storage
-    setDonations(getStoredDonations());
-    setProjects(getStoredProjects());
     setActiveReceipt(receipt);
+    if (authSession?.isAuthenticated) {
+      fetchDonations().then(setDonations).catch(() => {});
+    }
+    fetchProjects().then(setProjects).catch(() => {});
+  };
+
+  const refreshAllLiveData = async () => {
+    const health = await getSupabaseHealthStatus();
+    setSupabaseHealth(health);
+    await loadPublicData();
+    if (authSession?.isAuthenticated) {
+      await loadProtectedAdminData();
+    }
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-800 font-sans selection:bg-amber-500 selection:text-slate-950">
       <ScrollProgressBar />
-      
-      {/* Global Header (Hidden only in admin console if preferred, or always accessible) */}
+
+      {/* Missing Supabase Env Setup Notice */}
+      {!supabaseHealth.configured && !setupBannerDismissed && activeTab !== 'admin' && (
+        <div className="bg-amber-950 text-[#FDFCF8] border-b border-amber-700 px-4 py-2.5 text-xs">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-[#F27D26] shrink-0" />
+              <span>
+                <strong>Supabase Database Setup Required:</strong> Configure{' '}
+                <code className="font-mono text-amber-200">VITE_SUPABASE_URL</code> and{' '}
+                <code className="font-mono text-amber-200">VITE_SUPABASE_ANON_KEY</code> to stream live projects, articles, transparency records, and donations.
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleNavigate('admin', { adminTab: 'database' })}
+                className="px-3 py-1 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold rounded-lg cursor-pointer"
+              >
+                Open Setup &amp; SQL Guide
+              </button>
+              <button
+                type="button"
+                onClick={() => setSetupBannerDismissed(true)}
+                aria-label="Dismiss setup notice"
+                className="text-amber-200 hover:text-white p-1 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Live Realtime Safeguarding Alert for Authenticated Admins */}
+      {authSession?.isAuthenticated && liveSafeguardingAlert && activeTab !== 'admin' && (
+        <div className="bg-rose-900 text-white border-b border-rose-700 px-4 py-2.5 text-xs">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 text-amber-300 shrink-0" />
+              <span>
+                <strong>New Safeguarding Report Logged ({liveSafeguardingAlert.referenceNumber}):</strong>{' '}
+                {liveSafeguardingAlert.incidentLocation} ·{' '}
+                <span className="uppercase font-bold">{liveSafeguardingAlert.urgencyLevel} Urgency</span>
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleNavigate('admin', { adminTab: 'safeguarding' })}
+                className="px-3 py-1 bg-white text-rose-950 font-bold rounded-lg cursor-pointer"
+              >
+                Review in Triage Desk
+              </button>
+              <button
+                type="button"
+                onClick={() => setLiveSafeguardingAlert(null)}
+                aria-label="Dismiss safeguarding alert"
+                className="text-rose-200 hover:text-white p-1 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Global Header */}
       {activeTab !== 'admin' && (
         <Header
           activeTab={activeTab}
@@ -287,20 +444,17 @@ export function App() {
           <TransparencyPage
             onNavigate={handleNavigate}
             siteSettings={siteSettings}
+            transparencyReports={transparencyReports}
+            isSupabaseConfigured={supabaseHealth.configured}
           />
         )}
 
         {activeTab === 'safeguarding' && (
-          <SafeguardingPage
-            onOpenSafeguardingModal={() => setIsSafeguardingOpen(true)}
-          />
+          <SafeguardingPage onOpenSafeguardingModal={() => setIsSafeguardingOpen(true)} />
         )}
 
         {activeTab === 'contact' && (
-          <ContactPage
-            siteSettings={siteSettings}
-            initialSubject={navMeta?.subject}
-          />
+          <ContactPage siteSettings={siteSettings} initialSubject={navMeta?.subject} />
         )}
 
         {activeTab === 'legal' && (
@@ -313,6 +467,7 @@ export function App() {
         {activeTab === 'admin' && (
           <AdminDashboard
             onNavigate={handleNavigate}
+            initialAdminTab={navMeta?.adminTab}
             projects={projects}
             setProjects={setProjects}
             programs={programs}
@@ -328,14 +483,22 @@ export function App() {
             setPosts={setPosts}
             stories={stories}
             setStories={setStories}
+            transparencyReports={transparencyReports}
+            setTransparencyReports={setTransparencyReports}
             siteSettings={siteSettings}
             setSiteSettings={setSiteSettings}
             currency={currency}
+            authSession={authSession}
+            setAuthSession={setAuthSession}
+            supabaseHealth={supabaseHealth}
+            liveSafeguardingAlert={liveSafeguardingAlert}
+            onDismissSafeguardingAlert={() => setLiveSafeguardingAlert(null)}
+            onRefreshAllData={refreshAllLiveData}
           />
         )}
       </main>
 
-      {/* Global Footer (Rendered on all client pages) */}
+      {/* Global Footer */}
       {activeTab !== 'admin' && (
         <Footer
           onNavigate={handleNavigate}
@@ -355,39 +518,25 @@ export function App() {
         />
       )}
 
-      {/* =========================================================
-          GLOBAL MODALS
-          ========================================================= */}
-      
-      {/* 1. Donation Gateway Modal */}
+      {/* GLOBAL MODALS */}
       <DonationModal
         isOpen={isDonateOpen}
         onClose={() => setIsDonateOpen(false)}
-        defaultCurrency={currency}
         initialFundCategory={donateInitialFund}
-        onDonationSuccess={handleDonationComplete}
-        projects={projects}
+        currency={currency}
+        onCurrencyChange={setCurrency}
+        onShowReceipt={handleDonationComplete}
       />
 
-      {/* 2. Official Charitable Receipt Modal */}
-      <ReceiptModal
-        receipt={activeReceipt}
-        onClose={() => setActiveReceipt(null)}
-      />
+      <ReceiptModal receipt={activeReceipt} onClose={() => setActiveReceipt(null)} />
 
-      {/* 3. Child Safeguarding Incident Report Modal */}
       <SafeguardingModal
         isOpen={isSafeguardingOpen}
         onClose={() => setIsSafeguardingOpen(false)}
       />
 
-      {/* 4. Volunteer Application Modal */}
-      <VolunteerModal
-        isOpen={isVolunteerOpen}
-        onClose={() => setIsVolunteerOpen(false)}
-      />
+      <VolunteerModal isOpen={isVolunteerOpen} onClose={() => setIsVolunteerOpen(false)} />
 
-      {/* 5. Project Deep-Dive Story & Budget Modal */}
       <ProjectDetailModal
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
@@ -395,116 +544,48 @@ export function App() {
         onOpenDonateForProject={handleOpenDonate}
       />
 
-      {/* 6. Story of Hope Detail Modal */}
-      {selectedStory && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 animate-in fade-in">
-          <div className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden relative max-h-[85vh] flex flex-col">
-            <div className="bg-[#0F2E22] text-white p-6 relative">
-              <button
-                onClick={() => setSelectedStory(null)}
-                className="absolute top-4 right-4 text-emerald-300 hover:text-white p-1 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-              <span className="text-xs text-amber-400 font-bold uppercase">{selectedStory.category.replace('_', ' ')} • {selectedStory.location}</span>
-              <h2 className="text-xl sm:text-2xl font-bold mt-1 text-white">{selectedStory.title}</h2>
-            </div>
-
-            <div className="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              <p className="font-semibold text-slate-900 bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-xs">
-                {selectedStory.summary}
-              </p>
-              
-              <div className="space-y-2 whitespace-pre-line">
-                {selectedStory.fullStory}
-              </div>
-
-              <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-950">
-                <strong>Documented Outcome: </strong> {selectedStory.impactOutcome}
-              </div>
-
-              <p className="text-[11px] text-slate-400 italic">
-                {selectedStory.safeguardingNotice}
-              </p>
-            </div>
-
-            <div className="p-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
-              <button
-                onClick={() => setSelectedStory(null)}
-                className="px-4 py-2 bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl"
-              >
-                Close
-              </button>
-
-              <button
-                onClick={() => {
-                  setSelectedStory(null);
-                  handleOpenDonate(selectedStory.category);
-                }}
-                className="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold rounded-xl shadow-xs"
-              >
-                Support Similar Causes
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 7. Blog / News Post Modal */}
-      {selectedPost && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 animate-in fade-in">
-          <div className="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden relative max-h-[90vh] flex flex-col">
-            
-            <div className="relative h-60 shrink-0">
-              <img
-                src={selectedPost.featuredImage}
-                alt={selectedPost.title}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
-              <button
-                onClick={() => setSelectedPost(null)}
-                className="absolute top-4 right-4 bg-black/50 text-white p-2 rounded-full hover:bg-black/80"
-              >
-                <X className="w-5 h-5" />
-              </button>
-              <div className="absolute bottom-4 left-4 right-4 text-white">
-                <span className="text-xs font-bold text-amber-300 uppercase">{selectedPost.category} • {selectedPost.date}</span>
-                <h2 className="text-xl sm:text-2xl font-bold leading-tight mt-1">{selectedPost.title}</h2>
-              </div>
-            </div>
-
-            <div className="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              <div className="flex items-center justify-between text-xs text-slate-500 border-b border-slate-100 pb-2">
-                <span>Author: <strong>{selectedPost.author}</strong></span>
-                <span>{selectedPost.readingTime}</span>
-              </div>
-
-              <div className="whitespace-pre-line space-y-3">
-                {selectedPost.content}
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 pt-4 border-t border-slate-100">
-                {selectedPost.tags.map((t, idx) => (
-                  <span key={idx} className="text-[11px] bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg">
-                    #{t}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
-              <button
-                onClick={() => setSelectedPost(null)}
-                className="px-5 py-2 bg-[#0F2E22] text-white text-xs font-bold rounded-xl"
-              >
-                Close Article
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
+      <ArticleReaderModal
+        post={
+          selectedPost ||
+          (selectedStory
+            ? posts.find(
+                (p) =>
+                  (selectedStory.linkedArticleId && p.id === selectedStory.linkedArticleId) ||
+                  p.slug === selectedStory.slug
+              ) || {
+                id: selectedStory.id,
+                title: selectedStory.title,
+                slug: selectedStory.slug,
+                category: String(selectedStory.category),
+                author: selectedStory.author,
+                date: selectedStory.date,
+                featuredImage: selectedStory.featuredImage,
+                imageAltText: selectedStory.imageAltText || selectedStory.title,
+                metaDescription: selectedStory.summary,
+                summary: selectedStory.summary,
+                content: selectedStory.fullStory || selectedStory.content.join('\n\n'),
+                tags: [String(selectedStory.category)],
+                readingTime: '9 min read',
+                location: selectedStory.location,
+                donateCategory: String(selectedStory.category),
+                safeguardingNotice: selectedStory.safeguardingNotice,
+                impactOutcome: selectedStory.impactOutcome,
+                isPublished: selectedStory.isPublished
+              }
+            : null)
+        }
+        allPosts={posts}
+        onClose={() => {
+          setSelectedPost(null);
+          setSelectedStory(null);
+        }}
+        onSelectPost={(nextPost) => {
+          setSelectedStory(null);
+          setSelectedPost(nextPost);
+        }}
+        onOpenDonate={handleOpenDonate}
+        onOpenVolunteer={() => setIsVolunteerOpen(true)}
+      />
     </div>
   );
 }

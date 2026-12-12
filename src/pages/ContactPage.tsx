@@ -47,8 +47,16 @@ export const ContactPage: React.FC<ContactPageProps> = ({
     }, 700);
   };
 
+  const resolvedAddress =
+    siteSettings.headOfficeAddress || siteSettings.headOffice || 'Lubowa, Kampala, Uganda';
+  const resolvedPrimaryPhone =
+    siteSettings.phonePrimary || siteSettings.contactPhone || '+256771034023';
+  const resolvedWhatsapp = siteSettings.whatsappNumber || '+256771034023';
+  const resolvedEmail =
+    siteSettings.emailGeneral || siteSettings.contactEmail || 'info@albernathchildrensfoundation.org';
+
   const handleWhatsApp = () => {
-    const rawNum = siteSettings.whatsappNumber.replace(/[^0-9]/g, '');
+    const rawNum = resolvedWhatsapp.replace(/[^0-9]/g, '');
     const msg = encodeURIComponent("Hello Albernath Children's Foundation. I would like to get in touch regarding your work in Uganda.");
     window.open(`https://wa.me/${rawNum}?text=${msg}`, '_blank');
   };
@@ -93,7 +101,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   <div>
                     <h3 className="text-xs font-bold text-[#1A3020] uppercase">Physical Address</h3>
                     <p className="text-xs sm:text-sm text-[#5A5A40] mt-0.5 font-medium">
-                      {siteSettings.headOfficeAddress}
+                      {resolvedAddress}
                     </p>
                     <p className="text-[11px] text-[#5A5A40]/70">Lubowa • Kampala, Uganda</p>
                   </div>
@@ -105,8 +113,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   </div>
                   <div>
                     <h3 className="text-xs font-bold text-[#1A3020] uppercase">Primary Office Phone</h3>
-                    <a href={`tel:${siteSettings.phonePrimary.replace(/\s+/g, '')}`} className="text-xs sm:text-sm text-[#1A3020] hover:text-[#F27D26] font-bold mt-0.5 block">
-                      {siteSettings.phonePrimary}
+                    <a href={`tel:${resolvedPrimaryPhone.replace(/\s+/g, '')}`} className="text-xs sm:text-sm text-[#1A3020] hover:text-[#F27D26] font-bold mt-0.5 block">
+                      {resolvedPrimaryPhone}
                     </a>
                     <p className="text-[11px] text-[#5A5A40]/70">Monday – Friday (8:30 AM – 5:30 PM EAT)</p>
                   </div>
@@ -122,7 +130,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                       onClick={handleWhatsApp}
                       className="text-xs sm:text-sm text-[#1EBE5D] hover:underline font-bold mt-0.5 block text-left cursor-pointer"
                     >
-                      {siteSettings.whatsappNumber} (Click to Chat)
+                      {resolvedWhatsapp} (Click to Chat)
                     </button>
                     <p className="text-[11px] text-[#5A5A40]/70">Fast field response & donor inquiries</p>
                   </div>
@@ -134,8 +142,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   </div>
                   <div>
                     <h3 className="text-xs font-bold text-[#1A3020] uppercase">Official Email Inquiries</h3>
-                    <a href={`mailto:${siteSettings.emailGeneral}`} className="text-xs sm:text-sm text-[#1A3020] hover:text-[#F27D26] font-bold mt-0.5 block">
-                      {siteSettings.emailGeneral}
+                    <a href={`mailto:${resolvedEmail}`} className="text-xs sm:text-sm text-[#1A3020] hover:text-[#F27D26] font-bold mt-0.5 block">
+                      {resolvedEmail}
                     </a>
                     <p className="text-[11px] text-[#5A5A40]/70">Media: media@albernathchildrensfoundation.org</p>
                   </div>

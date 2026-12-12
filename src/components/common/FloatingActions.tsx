@@ -16,7 +16,7 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({
   siteSettings,
 }) => {
   const handleWhatsAppClick = () => {
-    const rawNum = siteSettings.whatsappNumber.replace(/[^0-9]/g, '');
+    const rawNum = (siteSettings.whatsappNumber || '+256771034023').replace(/[^0-9]/g, '');
     const defaultMsg = encodeURIComponent("Hello Albernath Children's Foundation. I would like to inquire about your humanitarian programs and support options.");
     window.open(`https://wa.me/${rawNum}?text=${defaultMsg}`, '_blank');
   };

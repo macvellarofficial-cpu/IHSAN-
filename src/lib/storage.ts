@@ -1,33 +1,30 @@
-import { 
-  Project, 
-  Program, 
-  Story, 
-  BlogPost, 
-  DonationRecord, 
-  VolunteerApplication, 
-  PartnershipInquiry, 
-  ContactMessage, 
-  SafeguardingReport, 
-  SiteSettings, 
-  ImpactMetric, 
-  TeamMember, 
-  PolicyDocument, 
-  CurrencyCode,
-  AdminRole
+import {
+  Project,
+  Program,
+  Story,
+  BlogPost,
+  DonationRecord,
+  VolunteerApplication,
+  PartnershipInquiry,
+  ContactMessage,
+  SafeguardingReport,
+  SiteSettings,
+  ImpactMetric,
+  TeamMember,
+  TransparencyReport,
+  CurrencyCode
 } from '../types';
-import { 
-  INITIAL_PROJECTS, 
-  INITIAL_PROGRAMS, 
-  INITIAL_STORIES, 
-  INITIAL_BLOG_POSTS, 
-  INITIAL_SITE_SETTINGS, 
-  INITIAL_IMPACT_METRICS, 
-  INITIAL_TEAM, 
-  INITIAL_DOCUMENTS,
-  CURRENCIES 
+import {
+  INITIAL_PROJECTS,
+  INITIAL_PROGRAMS,
+  INITIAL_STORIES,
+  INITIAL_BLOG_POSTS,
+  INITIAL_SITE_SETTINGS,
+  INITIAL_IMPACT_METRICS,
+  INITIAL_TEAM,
+  CURRENCIES
 } from '../data/initialData';
 import {
-  supabase,
   fetchProjectsFromSupabase,
   fetchProgramsFromSupabase,
   fetchDonationsFromSupabase,
@@ -35,352 +32,310 @@ import {
   fetchPartnershipsFromSupabase,
   fetchContactMessagesFromSupabase,
   fetchSafeguardingReportsFromSupabase,
+  fetchTransparencyReportsFromSupabase,
   fetchBlogPostsFromSupabase,
   fetchStoriesFromSupabase,
   fetchSiteSettingsFromSupabase,
   fetchImpactMetricsFromSupabase,
   fetchTeamMembersFromSupabase,
+  upsertProjectToSupabase,
+  deleteProjectFromSupabase,
+  upsertTransparencyReportToSupabase,
+  deleteTransparencyReportFromSupabase,
+  syncSiteSettingsToSupabase,
   syncDonationToSupabase,
   syncVolunteerToSupabase,
   syncPartnershipToSupabase,
   syncContactMessageToSupabase,
   syncSafeguardingReportToSupabase,
   syncNewsletterSubscriberToSupabase,
+  syncBlogPostsToSupabase,
+  replaceLegacyEditorialInSupabase,
   updateVolunteerStatusInSupabase,
-  updateSafeguardingStatusInSupabase
+  updateSafeguardingStatusInSupabase,
+  seedInitialDataToSupabase
 } from './supabase';
 
-const STORAGE_KEYS = {
-  PROJECTS: 'acf_projects_v1',
-  PROGRAMS: 'acf_programs_v1',
-  STORIES: 'acf_stories_v1',
-  BLOG_POSTS: 'acf_blog_posts_v1',
-  DONATIONS: 'acf_donations_v1',
-  VOLUNTEERS: 'acf_volunteers_v1',
-  PARTNERSHIPS: 'acf_partnerships_v1',
-  CONTACTS: 'acf_contacts_v1',
-  SAFEGUARDING: 'acf_safeguarding_v1',
-  SETTINGS: 'acf_settings_v1',
-  METRICS: 'acf_metrics_v1',
-  TEAM: 'acf_team_v1',
-  DOCUMENTS: 'acf_documents_v1',
-  NEWSLETTER: 'acf_newsletter_v1',
-  ADMIN_ROLE: 'acf_active_role_v1',
-  IS_ADMIN_AUTH: 'acf_admin_auth_v1',
-};
+export const INITIAL_TRANSPARENCY_SEED: Omit<TransparencyReport, 'id'>[] = [
+  {
+    recordType: 'allocation',
+    title: 'Direct Field Programs',
+    category: 'Program Delivery',
+    summary:
+      'Scholastic materials, food parcels, clean water boreholes, safe homes, and medical outreach directly serving children.',
+    fiscalYear: '2026',
+    allocationPercent: 88,
+    displayOrder: 1,
+    isPublished: true
+  },
+  {
+    recordType: 'allocation',
+    title: 'Field Logistics & Safeguarding',
+    category: 'Operations & Vetting',
+    summary:
+      'Community transport, local warehouse stewardship, volunteer background screening, and safeguarding oversight.',
+    fiscalYear: '2026',
+    allocationPercent: 7,
+    displayOrder: 2,
+    isPublished: true
+  },
+  {
+    recordType: 'allocation',
+    title: 'Administration & Audits',
+    category: 'Governance',
+    summary:
+      'Secretariat utilities, Uganda NGO Bureau regulatory compliance, bank transaction fees, and independent external audits.',
+    fiscalYear: '2026',
+    allocationPercent: 5,
+    displayOrder: 3,
+    isPublished: true
+  },
+  {
+    recordType: 'audit',
+    title: 'Uganda NGO Bureau Registration & Compliance Dossier',
+    category: 'Regulatory Filing',
+    summary:
+      'Active NGO Bureau compliance standing under Registration Number 80034605161571 for Lubowa, Kampala operations.',
+    fullText: `ALBERNATH CHILDREN'S FOUNDATION - REGULATORY COMPLIANCE SUMMARY
 
-// Initial simulated donations for realism
-const INITIAL_DONATIONS: DonationRecord[] = [
-  {
-    id: 'don-1',
-    donorName: 'Dr. Tariq & Family',
-    donorEmail: 'tariq.fam@example.com',
-    donorPhone: '+256701234567',
-    amountUSD: 500,
-    currency: 'USD',
-    originalAmount: 500,
-    frequency: 'one_time',
-    fundCategory: 'Food Security',
-    paymentMethod: 'card',
-    status: 'completed',
-    transactionReference: 'TXN-UG-99824',
-    receiptNumber: 'ACF-REC-2024-0811',
-    isAnonymous: false,
-    notes: 'For Karamoja emergency food relief and child nutrition.',
-    createdAt: '2024-03-01T14:32:00Z'
+Entity Name: Albernath Children's Foundation
+Registration No: 80034605161571
+Headquarters: Lubowa, Kampala, Uganda
+Year Established: 2019
+Founding Trustees: Mr. Ssebandeke Nathan & Mr. Mawejje Herbert
+
+All statutory filings, safeguarding audits, and beneficiary reconciliation logs are maintained on file for partner and donor review.`,
+    fiscalYear: '2025-2026',
+    displayOrder: 4,
+    isPublished: true
   },
   {
-    id: 'don-2',
-    donorName: 'Anonymous Donor',
-    donorEmail: 'supporter@community.org',
-    amountUSD: 250,
-    currency: 'GBP',
-    originalAmount: 195,
-    frequency: 'monthly',
-    fundCategory: 'Clean Water',
-    paymentMethod: 'paypal',
-    status: 'completed',
-    transactionReference: 'TXN-PAYPAL-44129',
-    receiptNumber: 'ACF-REC-2024-0812',
-    isAnonymous: true,
-    notes: 'Monthly commitment for village borehole project.',
-    createdAt: '2024-03-03T09:15:00Z'
+    recordType: 'audit',
+    title: 'Annual Program & Financial Stewardship Audit Review',
+    category: 'Independent Audit',
+    summary:
+      'Verified reconciliation of project disbursements across Karamoja, Wakiso, Kampala, and Western Uganda relief appeals.',
+    fullText: `ANNUAL STEWARDSHIP AUDIT SUMMARY (2025 FISCAL YEAR)
+
+1. Restricted Fund Integrity: 100% of ring-fenced appeals (clean water, school bags, nutrition relief) reconciled against signed community handover receipts.
+2. Dual-Signatory Controls: Every procurement disbursement above threshold verified with dual Secretariat signatures.
+3. Safeguarding Compliance: Zero unresolved child protection compliance exceptions.`,
+    fiscalYear: '2025',
+    displayOrder: 5,
+    isPublished: true
   },
   {
-    id: 'don-3',
-    donorName: 'Sarah K. Nabatanzi',
-    donorEmail: 'sarah.nab@example.ug',
-    donorPhone: '+256771122334',
-    amountUSD: 100,
-    currency: 'UGX',
-    originalAmount: 385000,
-    frequency: 'one_time',
-    fundCategory: 'Education',
-    paymentMethod: 'mtn_momo',
-    status: 'completed',
-    transactionReference: 'MOMO-REF-771629',
-    receiptNumber: 'ACF-REC-2024-0813',
-    isAnonymous: false,
-    notes: 'School supplies support for Lubowa primary pupils.',
-    createdAt: '2024-03-04T16:45:00Z'
+    recordType: 'policy',
+    title: 'Child Protection & Safeguarding Policy',
+    category: 'Child Welfare & Protection',
+    summary:
+      'Mandatory zero-tolerance procedures governing child safety, staff/volunteer background screening, dignified photography, and 24-hour incident escalation.',
+    fullText: `ALBERNATH CHILDREN'S FOUNDATION - CHILD SAFEGUARDING CHARTER
+
+1. Core Mandate: Every child has an inherent right to protection from abuse, exploitation, neglect, and violence.
+2. Mandatory Vetting: All staff, volunteers, drivers, and visitors undergo reference checks and sign our enforceable protection charter.
+3. Dignified Storytelling: Identifiable real names of vulnerable minors and exact household locations are never published publicly.
+4. Confidential Escalation: Reports reach our Designated Safeguarding Officer immediately for 24-hour triage.`,
+    fiscalYear: '2026',
+    displayOrder: 6,
+    isPublished: true
+  },
+  {
+    recordType: 'policy',
+    title: 'Anti-Fraud, Bribery & Corruption Policy',
+    category: 'Financial Governance',
+    summary:
+      'Zero-tolerance financial governance enforcing dual-signatory procurement, spot field verification, and protected whistleblowing.',
+    fullText: `ANTI-FRAUD & INTEGRITY FRAMEWORK
+
+1. Fiduciary Stewardship: Every contribution is tracked from receipt number to beneficiary handover.
+2. Procurement Separation: Field coordinators cannot single-handedly authorize payments to vendors.
+3. Spot Audits: Unannounced distribution inspections across rural partner schools and water sites.`,
+    fiscalYear: '2026',
+    displayOrder: 7,
+    isPublished: true
+  },
+  {
+    recordType: 'policy',
+    title: 'Conflict of Interest & Governance Charter',
+    category: 'Board & Trustee Oversight',
+    summary:
+      'Annual disclosure and recusal mandates preventing self-dealing or vendor bias across trustees and staff.',
+    fullText: `CONFLICT OF INTEREST CODE
+
+1. Annual Declarations: All trustees and executives submit annual conflict disclosures.
+2. Mandatory Recusal: Any officer with familial or financial ties to a vendor recuses from evaluation.`,
+    fiscalYear: '2026',
+    displayOrder: 8,
+    isPublished: true
+  },
+  {
+    recordType: 'policy',
+    title: 'Complaints, Feedback & Whistleblower Procedure',
+    category: 'Community Accountability',
+    summary:
+      'Retaliation-free grievance mechanism guaranteeing 48-hour acknowledgment and 14-day resolution reviews.',
+    fullText: `COMPLAINTS & WHISTLEBLOWER PROCEDURE
+
+1. Community Access: Confidential feedback channels at Lubowa Secretariat and field hubs.
+2. SLA: Written acknowledgment within 48 hours and independent investigation within 14 business days.`,
+    fiscalYear: '2026',
+    displayOrder: 9,
+    isPublished: true
+  },
+  {
+    recordType: 'policy',
+    title: 'Donation Acceptance & Ethical Fundraising Policy',
+    category: 'Fundraising Integrity',
+    summary:
+      'Guarantees ring-fenced appeal integrity and principled refusal of illicit or coercive funding.',
+    fullText: `DONATION ACCEPTANCE POLICY
+
+1. Designated Appeals: Gifts designated to specific projects remain strictly ring-fenced.
+2. Ethical Screening: Contributions incompatible with child dignity are declined.`,
+    fiscalYear: '2026',
+    displayOrder: 10,
+    isPublished: true
   }
 ];
 
 // ============================================================================
-// ASYNCHRONOUS SUPABASE DATA FETCHING QUERIES (Primary Real-Data Interface)
+// LIVE SUPABASE FETCH QUERIES (Zero mock fallbacks on live business tables)
 // ============================================================================
 
-/**
- * Fetch projects asynchronously from Supabase, caching in localStorage
- */
 export const fetchProjects = async (): Promise<Project[]> => {
   const remote = await fetchProjectsFromSupabase();
-  if (remote && remote.length > 0) {
-    localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(remote));
-    return remote;
-  }
-  return getProjects();
+  return remote ?? [];
 };
 
-/**
- * Fetch programs asynchronously from Supabase
- */
 export const fetchPrograms = async (): Promise<Program[]> => {
   const remote = await fetchProgramsFromSupabase();
-  if (remote && remote.length > 0) {
-    localStorage.setItem(STORAGE_KEYS.PROGRAMS, JSON.stringify(remote));
-    return remote;
-  }
-  return getPrograms();
+  return remote ?? [];
 };
 
-/**
- * Fetch stories asynchronously from Supabase
- */
 export const fetchStories = async (): Promise<Story[]> => {
   const remote = await fetchStoriesFromSupabase();
-  if (remote && remote.length > 0) {
-    localStorage.setItem(STORAGE_KEYS.STORIES, JSON.stringify(remote));
-    return remote;
-  }
-  return getStories();
+  return remote ?? [];
 };
 
-/**
- * Fetch blog posts asynchronously from Supabase
- */
 export const fetchBlogPosts = async (): Promise<BlogPost[]> => {
   const remote = await fetchBlogPostsFromSupabase();
-  if (remote && remote.length > 0) {
-    localStorage.setItem(STORAGE_KEYS.BLOG_POSTS, JSON.stringify(remote));
-    return remote;
-  }
-  return getBlogPosts();
+  return remote ?? [];
 };
 
-/**
- * Fetch donations asynchronously from Supabase
- */
+export const fetchTransparencyReports = async (): Promise<TransparencyReport[]> => {
+  const remote = await fetchTransparencyReportsFromSupabase();
+  return remote ?? [];
+};
+
 export const fetchDonations = async (): Promise<DonationRecord[]> => {
   const remote = await fetchDonationsFromSupabase();
-  if (remote && remote.length > 0) {
-    localStorage.setItem(STORAGE_KEYS.DONATIONS, JSON.stringify(remote));
-    return remote;
-  }
-  return getDonations();
+  return remote ?? [];
 };
 
-/**
- * Fetch volunteer applications asynchronously from Supabase
- */
 export const fetchVolunteers = async (): Promise<VolunteerApplication[]> => {
   const remote = await fetchVolunteersFromSupabase();
-  if (remote && remote.length > 0) {
-    localStorage.setItem(STORAGE_KEYS.VOLUNTEERS, JSON.stringify(remote));
-    return remote;
-  }
-  return getVolunteers();
+  return remote ?? [];
 };
 
-/**
- * Fetch partnership inquiries asynchronously from Supabase
- */
 export const fetchPartnerships = async (): Promise<PartnershipInquiry[]> => {
   const remote = await fetchPartnershipsFromSupabase();
-  if (remote && remote.length > 0) {
-    localStorage.setItem(STORAGE_KEYS.PARTNERSHIPS, JSON.stringify(remote));
-    return remote;
-  }
-  return getPartnerships();
+  return remote ?? [];
 };
 
-/**
- * Fetch contact messages asynchronously from Supabase
- */
 export const fetchContactMessages = async (): Promise<ContactMessage[]> => {
   const remote = await fetchContactMessagesFromSupabase();
-  if (remote && remote.length > 0) {
-    localStorage.setItem(STORAGE_KEYS.CONTACTS, JSON.stringify(remote));
-    return remote;
-  }
-  return getContactMessages();
+  return remote ?? [];
 };
 
-/**
- * Fetch safeguarding reports asynchronously from Supabase
- */
 export const fetchSafeguardingReports = async (): Promise<SafeguardingReport[]> => {
   const remote = await fetchSafeguardingReportsFromSupabase();
-  if (remote && remote.length > 0) {
-    localStorage.setItem(STORAGE_KEYS.SAFEGUARDING, JSON.stringify(remote));
-    return remote;
-  }
-  return getSafeguardingReports();
+  return remote ?? [];
 };
 
-/**
- * Fetch site settings asynchronously from Supabase
- */
 export const fetchSiteSettings = async (): Promise<SiteSettings> => {
   const remote = await fetchSiteSettingsFromSupabase();
-  if (remote) {
-    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(remote));
-    return remote;
-  }
-  return getSiteSettings();
+  return remote ?? INITIAL_SITE_SETTINGS;
 };
 
-/**
- * Fetch impact metrics asynchronously from Supabase
- */
 export const fetchImpactMetrics = async (): Promise<ImpactMetric[]> => {
   const remote = await fetchImpactMetricsFromSupabase();
-  if (remote && remote.length > 0) {
-    localStorage.setItem(STORAGE_KEYS.METRICS, JSON.stringify(remote));
-    return remote;
-  }
-  return getImpactMetrics();
+  return remote ?? [];
 };
 
-/**
- * Fetch team members asynchronously from Supabase
- */
 export const fetchTeamMembers = async (): Promise<TeamMember[]> => {
   const remote = await fetchTeamMembersFromSupabase();
-  if (remote && remote.length > 0) {
-    localStorage.setItem(STORAGE_KEYS.TEAM, JSON.stringify(remote));
-    return remote;
-  }
-  return getTeamMembers();
+  return remote && remote.length > 0 ? remote : INITIAL_TEAM;
 };
 
 // ============================================================================
-// CACHED / SYNCHRONOUS ACCESSORS (For immediate first-paint rendering)
+// LIVE SUPABASE MUTATION WRAPPERS
 // ============================================================================
 
-export const getProjects = (): Project[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.PROJECTS);
-    return raw ? JSON.parse(raw) : INITIAL_PROJECTS;
-  } catch {
-    return INITIAL_PROJECTS;
+export const saveProject = async (project: Project): Promise<{ ok: boolean; error?: string }> => {
+  return upsertProjectToSupabase(project);
+};
+
+export const saveProjects = async (projects: Project[]): Promise<{ ok: boolean; error?: string }> => {
+  for (const p of projects) {
+    const res = await upsertProjectToSupabase(p);
+    if (!res.ok) return res;
   }
+  return { ok: true };
 };
 
-export const saveProjects = async (projects: Project[]) => {
-  localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
-  // In addition, update Supabase if configured
-  try {
-    for (const p of projects) {
-      await supabase.from('projects').upsert({
-        id: p.id,
-        title: p.title,
-        slug: p.slug,
-        category: p.category,
-        status: p.status,
-        location: p.location,
-        country: p.country,
-        region: p.region,
-        hero_image: p.heroImage,
-        gallery_images: p.galleryImages,
-        situation: p.situation,
-        objective: p.objective,
-        planned_activities: p.plannedActivities,
-        target_beneficiaries: p.targetBeneficiaries,
-        amount_required: p.amountRequired,
-        amount_raised: p.amountRaised,
-        featured: p.featured,
-        urgent_appeal: p.urgentAppeal,
-        verified_data: p.verifiedData,
-        start_date: p.startDate,
-        completion_date: p.completionDate || null,
-        updates: p.updates,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'id' });
-    }
-  } catch (e) {
-    console.warn('Supabase projects upsert notice:', e);
-  }
+export const deleteProject = async (id: string): Promise<{ ok: boolean; error?: string }> => {
+  return deleteProjectFromSupabase(id);
 };
 
-export const saveStories = (stories: Story[]) => {
-  localStorage.setItem(STORAGE_KEYS.STORIES, JSON.stringify(stories));
+export const saveTransparencyReport = async (
+  report: Omit<TransparencyReport, 'id'> & { id?: string }
+): Promise<{ ok: boolean; error?: string }> => {
+  return upsertTransparencyReportToSupabase(report);
 };
 
-export const updateSafeguardingStatus = (id: string, status: SafeguardingReport['status'], adminNotes?: string): SafeguardingReport[] => {
-  const current = getSafeguardingReports();
-  const updated = current.map(s => s.id === id ? { ...s, status, adminNotes: adminNotes || s.adminNotes } : s);
-  localStorage.setItem(STORAGE_KEYS.SAFEGUARDING, JSON.stringify(updated));
-  updateSafeguardingStatusInSupabase(id, status, adminNotes).catch(() => {});
-  return updated;
+export const deleteTransparencyReport = async (
+  id: string
+): Promise<{ ok: boolean; error?: string }> => {
+  return deleteTransparencyReportFromSupabase(id);
 };
 
-export const getPrograms = (): Program[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.PROGRAMS);
-    return raw ? JSON.parse(raw) : INITIAL_PROGRAMS;
-  } catch {
-    return INITIAL_PROGRAMS;
-  }
+export const saveBlogPosts = async (posts: BlogPost[]) => {
+  return syncBlogPostsToSupabase(posts);
 };
 
-export const savePrograms = (programs: Program[]) => {
-  localStorage.setItem(STORAGE_KEYS.PROGRAMS, JSON.stringify(programs));
+export const saveStories = async (stories: Story[], currentPosts: BlogPost[] = INITIAL_BLOG_POSTS) => {
+  return replaceLegacyEditorialInSupabase(currentPosts, stories);
 };
 
-export const getStories = (): Story[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.STORIES);
-    return raw ? JSON.parse(raw) : INITIAL_STORIES;
-  } catch {
-    return INITIAL_STORIES;
-  }
+export const ensureEditorialSyncedToSupabase = async (): Promise<{
+  ok: boolean;
+  synced: number;
+  message: string;
+}> => {
+  return replaceLegacyEditorialInSupabase(INITIAL_BLOG_POSTS, INITIAL_STORIES);
 };
 
-export const getBlogPosts = (): BlogPost[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.BLOG_POSTS);
-    return raw ? JSON.parse(raw) : INITIAL_BLOG_POSTS;
-  } catch {
-    return INITIAL_BLOG_POSTS;
-  }
+export const seedAllFoundationData = async (): Promise<{ ok: boolean; message: string }> => {
+  return seedInitialDataToSupabase({
+    projects: INITIAL_PROJECTS,
+    programs: INITIAL_PROGRAMS,
+    posts: INITIAL_BLOG_POSTS,
+    stories: INITIAL_STORIES,
+    transparencyReports: INITIAL_TRANSPARENCY_SEED,
+    siteSettings: INITIAL_SITE_SETTINGS
+  });
 };
 
-export const saveBlogPosts = (posts: BlogPost[]) => {
-  localStorage.setItem(STORAGE_KEYS.BLOG_POSTS, JSON.stringify(posts));
+export const saveSiteSettings = async (
+  settings: SiteSettings
+): Promise<{ ok: boolean; error?: string }> => {
+  return syncSiteSettingsToSupabase(settings);
 };
 
-export const getDonations = (): DonationRecord[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.DONATIONS);
-    return raw ? JSON.parse(raw) : INITIAL_DONATIONS;
-  } catch {
-    return INITIAL_DONATIONS;
-  }
-};
-
-export const recordDonation = (donation: Omit<DonationRecord, 'id' | 'receiptNumber' | 'transactionReference' | 'createdAt'>): DonationRecord => {
-  const current = getDonations();
+export const recordDonation = (
+  donation: Omit<DonationRecord, 'id' | 'receiptNumber' | 'transactionReference' | 'createdAt'>
+): DonationRecord => {
   const randNum = Math.floor(1000 + Math.random() * 9000);
   const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const receiptNumber = `ACF-REC-${dateStr}-${randNum}`;
@@ -391,101 +346,56 @@ export const recordDonation = (donation: Omit<DonationRecord, 'id' | 'receiptNum
     id: `don-${Date.now()}`,
     receiptNumber,
     transactionReference,
-    createdAt: new Date().toISOString(),
+    createdAt: new Date().toISOString()
   };
 
-  const updated = [newRecord, ...current];
-  localStorage.setItem(STORAGE_KEYS.DONATIONS, JSON.stringify(updated));
-
-  // Sync to Supabase in background
   syncDonationToSupabase(newRecord).catch(() => {});
-
-  // If donation target matches a project, update project amount raised
-  if (donation.fundCategory) {
-    const projects = getProjects();
-    const targetProject = projects.find(p => 
-      p.title.toLowerCase().includes(donation.fundCategory.toLowerCase()) ||
-      p.category.toLowerCase().includes(donation.fundCategory.toLowerCase())
-    );
-    if (targetProject) {
-      targetProject.amountRaised += donation.amountUSD;
-      saveProjects(projects);
-    }
-  }
-
   return newRecord;
 };
 
-export const getVolunteers = (): VolunteerApplication[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.VOLUNTEERS);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-};
-
-export const submitVolunteerApplication = (app: Omit<VolunteerApplication, 'id' | 'submittedAt' | 'status'>): VolunteerApplication => {
-  const current = getVolunteers();
+export const submitVolunteerApplication = (
+  app: Omit<VolunteerApplication, 'id' | 'submittedAt' | 'status'>
+): VolunteerApplication => {
   const newApp: VolunteerApplication = {
     ...app,
     id: `vol-${Date.now()}`,
     status: 'new',
     submittedAt: new Date().toISOString()
   };
-  const updated = [newApp, ...current];
-  localStorage.setItem(STORAGE_KEYS.VOLUNTEERS, JSON.stringify(updated));
 
-  // Sync to Supabase in background
   syncVolunteerToSupabase(newApp).catch(() => {});
-
   return newApp;
 };
 
-export const updateVolunteerStatus = (id: string, status: VolunteerApplication['status'], adminNotes?: string) => {
-  const current = getVolunteers();
-  const updated = current.map(v => v.id === id ? { ...v, status, adminNotes: adminNotes || v.adminNotes } : v);
-  localStorage.setItem(STORAGE_KEYS.VOLUNTEERS, JSON.stringify(updated));
-  updateVolunteerStatusInSupabase(id, status, adminNotes).catch(() => {});
+export const updateVolunteerStatus = async (
+  id: string,
+  status: VolunteerApplication['status'],
+  currentList: VolunteerApplication[] = [],
+  adminNotes?: string
+): Promise<VolunteerApplication[]> => {
+  await updateVolunteerStatusInSupabase(id, status, adminNotes);
+  return currentList.map((v) =>
+    v.id === id ? { ...v, status, adminNotes: adminNotes || v.adminNotes } : v
+  );
 };
 
-export const getPartnerships = (): PartnershipInquiry[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.PARTNERSHIPS);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-};
-
-export const submitPartnershipInquiry = (inquiry: Omit<PartnershipInquiry, 'id' | 'submittedAt' | 'status'>): PartnershipInquiry => {
-  const current = getPartnerships();
+export const submitPartnershipInquiry = (
+  inquiry: Omit<PartnershipInquiry, 'id' | 'submittedAt' | 'status'>
+): PartnershipInquiry => {
   const newInquiry: PartnershipInquiry = {
     ...inquiry,
     id: `part-${Date.now()}`,
     status: 'new',
     submittedAt: new Date().toISOString()
   };
-  const updated = [newInquiry, ...current];
-  localStorage.setItem(STORAGE_KEYS.PARTNERSHIPS, JSON.stringify(updated));
 
-  // Sync to Supabase in background
   syncPartnershipToSupabase(newInquiry).catch(() => {});
-
   return newInquiry;
 };
 
-export const getContactMessages = (): ContactMessage[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.CONTACTS);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-};
-
-export const submitContactMessage = (msg: Omit<ContactMessage, 'id' | 'submittedAt' | 'isRead' | 'isReplied'>): ContactMessage => {
-  const current = getContactMessages();
+export const submitContactMessage = (
+  msg: Omit<ContactMessage, 'id' | 'submittedAt' | 'isRead' | 'isReplied'>
+): ContactMessage => {
   const newMsg: ContactMessage = {
     ...msg,
     id: `msg-${Date.now()}`,
@@ -493,26 +403,14 @@ export const submitContactMessage = (msg: Omit<ContactMessage, 'id' | 'submitted
     isRead: false,
     isReplied: false
   };
-  const updated = [newMsg, ...current];
-  localStorage.setItem(STORAGE_KEYS.CONTACTS, JSON.stringify(updated));
 
-  // Sync to Supabase in background
   syncContactMessageToSupabase(newMsg).catch(() => {});
-
   return newMsg;
 };
 
-export const getSafeguardingReports = (): SafeguardingReport[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.SAFEGUARDING);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-};
-
-export const submitSafeguardingReport = (report: Omit<SafeguardingReport, 'id' | 'referenceNumber' | 'submittedAt' | 'status'>): SafeguardingReport => {
-  const current = getSafeguardingReports();
+export const submitSafeguardingReport = (
+  report: Omit<SafeguardingReport, 'id' | 'referenceNumber' | 'submittedAt' | 'status'>
+): SafeguardingReport => {
   const rand = Math.floor(1000 + Math.random() * 9000);
   const ref = `SAFE-${new Date().getFullYear()}-${rand}`;
   const newReport: SafeguardingReport = {
@@ -522,148 +420,52 @@ export const submitSafeguardingReport = (report: Omit<SafeguardingReport, 'id' |
     status: 'received',
     submittedAt: new Date().toISOString()
   };
-  const updated = [newReport, ...current];
-  localStorage.setItem(STORAGE_KEYS.SAFEGUARDING, JSON.stringify(updated));
 
-  // Sync to Supabase in background
   syncSafeguardingReportToSupabase(newReport).catch(() => {});
-
   return newReport;
 };
 
-export const getSiteSettings = (): SiteSettings => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-    if (!raw) return INITIAL_SITE_SETTINGS;
-    const parsed: SiteSettings = JSON.parse(raw);
-    if (!parsed.ngoRegistrationNumber || /ADD VERIFIED REGISTRATION/i.test(parsed.ngoRegistrationNumber)) {
-      return {
-        ...parsed,
-        ngoRegistrationNumber: INITIAL_SITE_SETTINGS.ngoRegistrationNumber,
-        isRegistrationVerified: true,
-      };
-    }
-    return parsed;
-  } catch {
-    return INITIAL_SITE_SETTINGS;
-  }
-};
-
-export const saveSiteSettings = (settings: SiteSettings) => {
-  localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
-  (async () => {
-    try {
-      await supabase.from('site_settings').upsert({
-        ngo_name: settings.ngoName,
-        head_office: settings.headOffice,
-        founded_year: settings.foundedYear,
-        ngo_registration_number: settings.ngoRegistrationNumber,
-        is_registration_verified: settings.isRegistrationVerified,
-        contact_phone: settings.contactPhone,
-        whatsapp_number: settings.whatsappNumber,
-        contact_email: settings.contactEmail,
-        office_hours: settings.officeHours,
-        announcement_notice: settings.announcementNotice,
-        show_announcement: settings.showAnnouncement,
-        updated_at: new Date().toISOString()
-      });
-    } catch {
-      // ignore
-    }
-  })();
-};
-
-export const getImpactMetrics = (): ImpactMetric[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.METRICS);
-    return raw ? JSON.parse(raw) : INITIAL_IMPACT_METRICS;
-  } catch {
-    return INITIAL_IMPACT_METRICS;
-  }
-};
-
-export const saveImpactMetrics = (metrics: ImpactMetric[]) => {
-  localStorage.setItem(STORAGE_KEYS.METRICS, JSON.stringify(metrics));
-};
-
-export const getTeamMembers = (): TeamMember[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.TEAM);
-    return raw ? JSON.parse(raw) : INITIAL_TEAM;
-  } catch {
-    return INITIAL_TEAM;
-  }
-};
-
-export const getPolicyDocuments = (): PolicyDocument[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.DOCUMENTS);
-    return raw ? JSON.parse(raw) : INITIAL_DOCUMENTS;
-  } catch {
-    return INITIAL_DOCUMENTS;
-  }
+export const updateSafeguardingStatus = async (
+  id: string,
+  status: SafeguardingReport['status'],
+  currentList: SafeguardingReport[] = [],
+  adminNotes?: string
+): Promise<SafeguardingReport[]> => {
+  await updateSafeguardingStatusInSupabase(id, status, adminNotes);
+  return currentList.map((s) =>
+    s.id === id ? { ...s, status, adminNotes: adminNotes || s.adminNotes } : s
+  );
 };
 
 export const subscribeNewsletter = (email: string): boolean => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.NEWSLETTER);
-    const list: string[] = raw ? JSON.parse(raw) : [];
-    if (!list.includes(email)) {
-      list.push(email);
-      localStorage.setItem(STORAGE_KEYS.NEWSLETTER, JSON.stringify(list));
-    }
-    syncNewsletterSubscriberToSupabase(email).catch(() => {});
-    return true;
-  } catch {
-    return true;
-  }
+  syncNewsletterSubscriberToSupabase(email).catch(() => {});
+  return true;
 };
 
-export const getAdminAuth = (): { isAuthenticated: boolean; role: AdminRole; email: string } => {
-  try {
-    const isAuth = localStorage.getItem(STORAGE_KEYS.IS_ADMIN_AUTH) === 'true';
-    const role = (localStorage.getItem(STORAGE_KEYS.ADMIN_ROLE) as AdminRole) || 'super_admin';
-    return {
-      isAuthenticated: isAuth,
-      role,
-      email: isAuth ? 'admin@albernathchildrensfoundation.org' : ''
-    };
-  } catch {
-    return { isAuthenticated: false, role: 'super_admin', email: '' };
-  }
-};
-
-export const setAdminAuth = (isAuth: boolean, role: AdminRole = 'super_admin') => {
-  localStorage.setItem(STORAGE_KEYS.IS_ADMIN_AUTH, isAuth ? 'true' : 'false');
-  localStorage.setItem(STORAGE_KEYS.ADMIN_ROLE, role);
-};
+// Static brand defaults while initial async query runs
+export const getSiteSettings = (): SiteSettings => INITIAL_SITE_SETTINGS;
+export const getStoredSiteSettings = getSiteSettings;
+export const getStoredImpactMetrics = (): ImpactMetric[] => INITIAL_IMPACT_METRICS;
+export const getStoredTeamMembers = (): TeamMember[] => INITIAL_TEAM;
 
 // Multi-currency formatter helper
 export const formatCurrency = (amountUSD: number, targetCurrency: CurrencyCode = 'USD'): string => {
   const conf = CURRENCIES[targetCurrency] || CURRENCIES.USD;
   const converted = amountUSD * conf.rateFromUSD;
-  
+
   if (targetCurrency === 'UGX') {
     return `${conf.symbol}${Math.round(converted).toLocaleString('en-US')}`;
   }
-  return `${conf.symbol}${converted.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+  return `${conf.symbol}${converted.toLocaleString('en-US', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  })}`;
 };
 
-export const convertFromCurrency = (amountInTarget: number, sourceCurrency: CurrencyCode = 'USD'): number => {
+export const convertFromCurrency = (
+  amountInTarget: number,
+  sourceCurrency: CurrencyCode = 'USD'
+): number => {
   const conf = CURRENCIES[sourceCurrency] || CURRENCIES.USD;
   return amountInTarget / conf.rateFromUSD;
 };
-
-// Backwards compatibility aliases mapped to async & fast accessors
-export const getStoredProjects = getProjects;
-export const getStoredPrograms = getPrograms;
-export const getStoredStories = getStories;
-export const getStoredBlogPosts = getBlogPosts;
-export const getStoredDonations = getDonations;
-export const getStoredVolunteers = getVolunteers;
-export const getStoredPartnerships = getPartnerships;
-export const getStoredMessages = getContactMessages;
-export const getStoredSafeguardingReports = getSafeguardingReports;
-export const getStoredSiteSettings = getSiteSettings;
-export const getStoredImpactMetrics = getImpactMetrics;
-export const getStoredTeamMembers = getTeamMembers;
