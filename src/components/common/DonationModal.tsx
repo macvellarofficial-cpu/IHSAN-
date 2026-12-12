@@ -100,7 +100,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
     setTimeout(() => {
       const newRec = recordDonation({
         donorName: isAnonymous ? 'Anonymous Supporter' : (donorName || 'Generous Donor'),
-        donorEmail: donorEmail || 'supporter@ihsanchildrensfoundation.org',
+        donorEmail: donorEmail || 'supporter@albernathchildrensfoundation.org',
         donorPhone: donorPhone || undefined,
         amountUSD: Math.round(currentTotalUSD * 100) / 100,
         currency: currency,
@@ -158,7 +158,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
             Your Kindness Changes Lives
           </h2>
           <p className="text-xs text-[#E6E2D3] mt-1 font-light">
-            Ihsan Children's Foundation • Mutundwe, Kampala, Uganda
+            Albernath Children's Foundation • Lubowa, Kampala, Uganda
           </p>
 
           {/* Progress Steps */}
@@ -601,7 +601,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
                     className="w-full px-3 py-2 text-xs bg-[#FDFCF8] border border-[#E6E2D3] rounded-xl text-[#1A3020] focus:ring-2 focus:ring-[#F27D26] focus:outline-hidden"
                   />
                   <p className="text-[10px] text-[#5A5A40] italic">
-                    Merchant Name: <span className="font-semibold text-[#1A3020]">Ihsan Children's Foundation</span>
+                    Merchant Name: <span className="font-semibold text-[#1A3020]">Albernath Children's Foundation</span>
                   </p>
                 </div>
               )}
@@ -609,7 +609,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
               {paymentMethod === 'bank_transfer' && (
                 <div className="p-3.5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-1.5 text-xs text-[#5A5A40]">
                   <p className="font-semibold text-[#1A3020]">Official Charitable Account Details:</p>
-                  <p className="text-[11px]"><strong className="text-[#1A3020]">Account Name:</strong> Ihsan Children's Foundation</p>
+                  <p className="text-[11px]"><strong className="text-[#1A3020]">Account Name:</strong> Albernath Children's Foundation</p>
                   <p className="text-[11px]"><strong className="text-[#1A3020]">Bank:</strong> Standard Chartered Bank / Stanbic Uganda (Kampala Branch)</p>
                   <p className="text-[11px]"><strong className="text-[#1A3020]">Account No:</strong> [Available upon verified administrative dispatch / Contact office]</p>
                   <p className="text-[10px] text-[#F27D26] font-medium">Please include your name or receipt reference when initiating transfer.</p>
@@ -619,7 +619,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
               <div className="p-3 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] text-xs text-[#1A3020] flex items-center gap-2">
                 <Lock className="w-4 h-4 text-[#F27D26] shrink-0" />
                 <span className="text-[#5A5A40]">
-                  All donations are recorded directly into the Ihsan Children's Foundation humanitarian ledger with instant digital receipting.
+                  All donations are recorded directly into the Albernath Children's Foundation humanitarian ledger with instant digital receipting.
                 </span>
               </div>
 

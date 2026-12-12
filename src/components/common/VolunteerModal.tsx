@@ -111,7 +111,7 @@ export const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose 
             Volunteer Application
           </h2>
           <p className="text-xs text-[#E6E2D3] mt-1 font-light">
-            Ihsan Children's Foundation • Kampala, Karamoja & Regional Field Hubs
+            Albernath Children's Foundation • Kampala, Karamoja & Regional Field Hubs
           </p>
         </div>
 
@@ -123,7 +123,7 @@ export const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose 
               <div className="p-3.5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] text-xs text-[#1A3020]">
                 <p className="font-semibold text-[#1A3020]">Serve with Purpose & Dignity</p>
                 <p className="text-[11px] text-[#5A5A40]">
-                  Volunteers are the heart of Ihsan. Whether assisting in school supply distributions in Kampala or community relief in Karamoja, your skills make a tangible difference.
+                  Volunteers are the heart of Albernath. Whether assisting in school supply distributions in Kampala or community relief in Karamoja, your skills make a tangible difference.
                 </p>
               </div>
 
@@ -138,7 +138,7 @@ export const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose 
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Jeremiah Mukasa"
+                    placeholder="e.g. Samuel Mukasa"
                     className="w-full px-3 py-2 text-xs bg-[#F5F2EA] border border-[#E6E2D3] text-[#1A3020] placeholder-[#5A5A40]/70 rounded-xl focus:ring-2 focus:ring-[#F27D26] focus:outline-hidden"
                   />
                 </div>
@@ -281,7 +281,7 @@ export const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose 
               {/* Motivation */}
               <div>
                 <label className="block text-xs font-semibold text-[#1A3020] mb-1">
-                  Why do you wish to volunteer with Ihsan Children's Foundation? *
+                  Why do you wish to volunteer with Albernath Children's Foundation? *
                 </label>
                 <textarea
                   rows={3}
@@ -304,7 +304,7 @@ export const VolunteerModal: React.FC<VolunteerModalProps> = ({ isOpen, onClose 
                   className="mt-0.5 w-4 h-4 text-[#F27D26] rounded-sm focus:ring-[#F27D26]"
                 />
                 <label htmlFor="child-protection-consent-check" className="text-xs text-[#1A3020]">
-                  <strong>Child Safeguarding Pledge:</strong> I confirm that I have never been convicted of any child abuse, exploitation, or violent offense, and I agree to uphold the Ihsan Children's Foundation Child Safeguarding Charter.
+                  <strong>Child Safeguarding Pledge:</strong> I confirm that I have never been convicted of any child abuse, exploitation, or violent offense, and I agree to uphold the Albernath Children's Foundation Child Safeguarding Charter.
                 </label>
               </div>
 

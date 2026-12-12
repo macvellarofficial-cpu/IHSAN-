@@ -44,19 +44,19 @@ export const Footer: React.FC<FooterProps> = ({
     <footer className="bg-[#1A3020] text-[#E6E2D3] pt-16 pb-8 border-t-4 border-[#F27D26] bg-islamic-pattern">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         
-        {/* Top Trust & Islamic Value Banner */}
+        {/* Top Trust & Value Banner */}
         <div className="bg-[#2C4D35] rounded-3xl p-6 sm:p-8 mb-12 border border-[#E6E2D3]/20 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center lg:text-left max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1A3020] text-[#F27D26] text-xs font-bold uppercase tracking-wider border border-[#E6E2D3]/20">
               <Heart className="w-3.5 h-3.5 fill-[#F27D26]" />
-              The Spirit of Ihsan (إحسان)
+              The Spirit of Albernath
             </div>
             <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
               Excellence in Kindness. Dignity in Humanitarian Relief.
             </h3>
             <p className="text-sm text-[#E6E2D3]/90 leading-relaxed">
-              "Doing what is beautiful and striving for moral excellence." Founded in Mutundwe, Kampala in 2019, 
-              Ihsan Children's Foundation defends vulnerable children, orphans, and displaced families with absolute accountability.
+              "Doing what is compassionate and striving for moral excellence." Founded in Lubowa, Kampala in 2019, 
+              Albernath Children's Foundation defends vulnerable children, orphans, and displaced families with absolute accountability.
             </p>
           </div>
 
@@ -66,7 +66,7 @@ export const Footer: React.FC<FooterProps> = ({
               onClick={onOpenDonate}
               className="px-6 py-3 bg-[#F27D26] hover:bg-[#d86c1e] text-white font-bold text-xs uppercase tracking-wider rounded-full shadow-md transition-all transform hover:-translate-y-0.5"
             >
-              Donate to Ihsan
+              Donate to Albernath
             </button>
             <button
               id="footer-safeguarding-quick-btn"
@@ -85,15 +85,19 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Col 1: Foundation Info & Registration */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#F27D26] flex items-center justify-center text-white font-bold">
-                <Heart className="w-5 h-5 fill-white text-white" />
+              <div className="w-11 h-11 rounded-xl bg-white p-1 flex items-center justify-center overflow-hidden shadow-xs shrink-0">
+                <img
+                  src="/assets/aistudio/albernath_photo_4434a759.png"
+                  alt="Albernath Children's Foundation Logo"
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <h4 className="font-bold text-lg text-white leading-none">
-                  Ihsan Children's Foundation
+                  Albernath Children's Foundation
                 </h4>
                 <p className="text-xs text-[#F27D26] mt-1 font-semibold uppercase tracking-wider">
-                  Mutundwe • Kampala • Uganda
+                  Lubowa • Kampala • Uganda
                 </p>
               </div>
             </div>
@@ -112,7 +116,7 @@ export const Footer: React.FC<FooterProps> = ({
                 Registration No: <span className="text-[#F27D26] font-semibold">{siteSettings.ngoRegistrationNumber}</span>
               </p>
               <p className="text-[10px] text-[#E6E2D3]/70">
-                Founded: 2019 by Mr Hakimu & Jeremiah in Mutundwe, Kampala. Complete audited filings & charter available in Transparency.
+                Founded: 2019 by Mr. Ssebandeke Nathan & Mr. Mawejje Herbert in Lubowa, Kampala. Complete audited filings & charter available in Transparency.
               </p>
             </div>
           </div>
@@ -248,18 +252,18 @@ export const Footer: React.FC<FooterProps> = ({
             <div className="space-y-2 text-xs">
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-[#F27D26] shrink-0 mt-0.5" />
-                <span className="text-[#E6E2D3]/90">Mutundwe, Kampala, Uganda</span>
+                <span className="text-[#E6E2D3]/90">Lubowa, Kampala, Uganda</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#F27D26] shrink-0" />
-                <a href="tel:+256741799231" className="hover:text-white text-[#E6E2D3]/90 transition-colors">
-                  +256 741 799 231
+                <a href="tel:+256771034023" className="hover:text-white text-[#E6E2D3]/90 transition-colors">
+                  +256771034023
                 </a>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#F27D26] shrink-0" />
-                <a href="mailto:info@ihsanchildrensfoundation.org" className="hover:text-white text-[#E6E2D3]/90 transition-colors truncate">
-                  info@ihsanchildrensfoundation.org
+                <a href="mailto:info@albernathchildrensfoundation.org" className="hover:text-white text-[#E6E2D3]/90 transition-colors truncate">
+                  info@albernathchildrensfoundation.org
                 </a>
               </div>
             </div>
@@ -300,7 +304,7 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#E6E2D3]/70">
           <div>
             <p>
-              © {new Date().getFullYear()} Ihsan Children's Foundation • All rights reserved • Kampala, Uganda
+              © {new Date().getFullYear()} Albernath Children's Foundation • All rights reserved • Kampala, Uganda
             </p>
             <p className="text-[10px] text-[#E6E2D3]/50 mt-0.5">
               Strict safeguarding policy: Photographs published solely with informed consent; child identities protected.

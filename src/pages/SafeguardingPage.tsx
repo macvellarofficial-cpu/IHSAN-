@@ -32,7 +32,7 @@ export const SafeguardingPage: React.FC<SafeguardingPageProps> = ({
             Child Protection & Safeguarding Policy
           </h1>
           <p className="text-sm sm:text-base text-[#E6E2D3] max-w-2xl mx-auto leading-relaxed font-light">
-            Protecting the safety, dignity, and wellbeing of every child is the foundational duty of Ihsan Children's Foundation.
+            Protecting the safety, dignity, and wellbeing of every child is the foundational duty of Albernath Children's Foundation.
           </p>
         </div>
       </section>
@@ -104,7 +104,7 @@ export const SafeguardingPage: React.FC<SafeguardingPageProps> = ({
             Code of Conduct for Staff, Volunteers & Visitors
           </h2>
           <p className="text-xs sm:text-sm text-[#5A5A40]">
-            All personnel representing Ihsan Children's Foundation must strictly comply with the following mandatory rules:
+            All personnel representing Albernath Children's Foundation must strictly comply with the following mandatory rules:
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -135,11 +135,11 @@ export const SafeguardingPage: React.FC<SafeguardingPageProps> = ({
           <div className="flex flex-wrap gap-4 text-xs pt-2">
             <div className="flex items-center gap-2 bg-[#24422c] px-4 py-2 rounded-xl border border-[#F27D26]/30">
               <Phone className="w-4 h-4 text-[#F27D26]" />
-              <span>Safeguarding Hotline: <strong>+256 702 570 802</strong></span>
+              <span>Safeguarding Hotline: <strong>+256771034023</strong></span>
             </div>
             <div className="flex items-center gap-2 bg-[#24422c] px-4 py-2 rounded-xl border border-[#F27D26]/30">
               <Mail className="w-4 h-4 text-[#F27D26]" />
-              <span>Direct Email: <strong>safeguarding@ihsanchildrensfoundation.org</strong></span>
+              <span>Direct Email: <strong>safeguarding@albernathchildrensfoundation.org</strong></span>
             </div>
           </div>
         </div>

@@ -17,7 +17,7 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({
 }) => {
   const handleWhatsAppClick = () => {
     const rawNum = siteSettings.whatsappNumber.replace(/[^0-9]/g, '');
-    const defaultMsg = encodeURIComponent("Hello Ihsan Children's Foundation. I would like to inquire about your humanitarian programs and support options.");
+    const defaultMsg = encodeURIComponent("Hello Albernath Children's Foundation. I would like to inquire about your humanitarian programs and support options.");
     window.open(`https://wa.me/${rawNum}?text=${defaultMsg}`, '_blank');
   };
 
@@ -29,7 +29,7 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({
         id="floating-volunteer-btn"
         onClick={onOpenVolunteer}
         className="group flex items-center gap-2 bg-[#1A3020] hover:bg-[#2C4D35] text-[#E6E2D3] hover:text-white px-3.5 py-2 rounded-full shadow-lg border border-[#E6E2D3]/40 transition-all duration-300 transform hover:scale-105"
-        title="Volunteer with Ihsan"
+        title="Volunteer with Albernath"
       >
         <HeartHandshake className="w-4 h-4 text-[#F27D26]" />
         <span className="max-w-0 overflow-hidden whitespace-nowrap group-hover:max-w-xs transition-all duration-300 text-xs font-semibold text-white">
@@ -55,7 +55,7 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({
         id="floating-donate-btn"
         onClick={onOpenDonate}
         className="flex items-center gap-2 bg-[#F27D26] hover:bg-[#d86c1e] text-white px-5 py-3 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-105 ring-4 ring-[#F27D26]/30"
-        title="Donate to Ihsan Children's Foundation"
+        title="Donate to Albernath Children's Foundation"
       >
         <Heart className="w-5 h-5 fill-white" />
         <span className="text-xs font-extrabold tracking-wider uppercase">

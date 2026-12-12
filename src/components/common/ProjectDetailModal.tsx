@@ -37,7 +37,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
 
   const handleShare = (platform: 'whatsapp' | 'twitter' | 'copy') => {
     const shareUrl = window.location.href;
-    const text = `Support ${project.title} with Ihsan Children's Foundation in Uganda: ${shareUrl}`;
+    const text = `Support ${project.title} with Albernath Children's Foundation in Uganda: ${shareUrl}`;
 
     if (platform === 'whatsapp') {
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
@@ -191,7 +191,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                 <span>Safeguarding & Verification</span>
               </div>
               <p className="text-[11px] text-[#5A5A40] leading-tight">
-                All distributions managed directly by Ihsan field personnel with local community leader verification.
+                All distributions managed directly by Albernath field personnel with local community leader verification.
               </p>
             </div>
           </div>

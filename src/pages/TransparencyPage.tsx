@@ -31,7 +31,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
       title: 'Child Protection & Safeguarding Policy',
       category: 'Child Welfare & Protection',
       summary: 'Comprehensive mandatory procedures governing child safety, behavioral codes, consent, photo protocols, and confidential reporting across all operations.',
-      fullText: `IHSAN CHILDREN'S FOUNDATION - CHILD SAFEGUARDING CHARTER
+      fullText: `ALBERNATH CHILDREN'S FOUNDATION - CHILD SAFEGUARDING CHARTER
 1. Core Mandate: Every child has an inherent right to protection from abuse, exploitation, neglect, and violence regardless of race, religion, gender, or nationality.
 2. Code of Conduct: All employees, volunteers, contractors, and visitors must undergo background verification and sign a zero-tolerance pledge before interacting with children.
 3. Media & Photography: No photography that exploits poverty, exhibits distress, or compromises dignity. Real names and exact vulnerable home locations are strictly protected.
@@ -43,7 +43,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
       category: 'Financial Governance',
       summary: 'Zero-tolerance governance for financial misappropriation, double-receipting, procurement conflicts, and unauthorized handling of donor funds.',
       fullText: `ANTI-FRAUD & INTEGRITY FRAMEWORK
-1. Principle of Ihsan: Total moral and fiduciary stewardship of every charitable contribution.
+1. Principle of Integrity: Total moral and fiduciary stewardship of every charitable contribution.
 2. Multi-Signatory Procurement: All project disbursements exceed preset thresholds require dual authorization by Finance Office and Trustees.
 3. Random Field Audits: Surprise spot-checks on commodity distributions (food grain, scholastic packs, borehole hardware) to verify direct handover to intended beneficiaries.
 4. Whistleblower Protection: Safe, retaliation-free reporting avenues for any suspected corruption.`,
@@ -63,7 +63,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
       category: 'Community Accountability',
       summary: 'Formal mechanism ensuring community members, donors, and volunteers can submit complaints with guaranteed investigation and resolution timelines.',
       fullText: `COMPLAINTS & WHISTLEBLOWER PROCEDURE
-1. Accessibility: Feedback boxes placed in Mutundwe HQ and accessible online reporting desks.
+1. Accessibility: Feedback boxes placed in Lubowa HQ and accessible online reporting desks.
 2. Resolution SLA: Acknowledgment within 48 hours; full investigative findings presented within 14 business days.`,
     },
     {
@@ -73,7 +73,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
       summary: 'Standards guiding the refusal of illicit or coercive funding and guaranteeing 100% fund designation compliance.',
       fullText: `DONATION ACCEPTANCE POLICY
 1. Designated Giving: Donations ear-marked for specific appeals (e.g. Karamoja Drought, Water Wells) are held strictly in restricted project ledger accounts.
-2. Refusal of Tainted Funds: Ihsan refuses contributions derived from illegal activities, weapon manufacturing, or entities that contradict human dignity.`,
+2. Refusal of Tainted Funds: Albernath refuses contributions derived from illegal activities, weapon manufacturing, or entities that contradict human dignity.`,
     },
   ];
 
@@ -125,9 +125,9 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
 
             <div className="p-5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-2">
               <span className="text-xs font-bold text-[#5A5A40] uppercase tracking-wider">Head Office Secretariat</span>
-              <p className="text-sm font-bold text-[#1A3020]">Mutundwe, Kampala, Uganda</p>
+              <p className="text-sm font-bold text-[#1A3020]">Lubowa, Kampala, Uganda</p>
               <p className="text-[11px] text-[#5A5A40] leading-normal">
-                P.O. Box Mutundwe • Rubaga Division
+                Lubowa Secretariat • Kampala, Uganda
               </p>
             </div>
 
@@ -135,7 +135,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
               <span className="text-xs font-bold text-[#5A5A40] uppercase tracking-wider">Founding Year & Leadership</span>
               <p className="text-sm font-bold text-[#1A3020]">Founded 2019</p>
               <p className="text-[11px] text-[#5A5A40] leading-normal">
-                Co-Founders: Mr Hakimu & Jeremiah
+                Co-Founders: Mr. Ssebandeke Nathan & Mr. Mawejje Herbert
               </p>
             </div>
 
@@ -146,7 +146,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
             <Lock className="w-5 h-5 text-[#F27D26] shrink-0 mt-0.5" />
             <div>
               <strong className="text-[#1A3020]">Truth in Public Communication: </strong>
-              Ihsan Children's Foundation adheres strictly to verifiable public reporting. We never exaggerate beneficiary metrics, fabricate partner endorsements, or misrepresent financial statements.
+              Albernath Children's Foundation adheres strictly to verifiable public reporting. We never exaggerate beneficiary metrics, fabricate partner endorsements, or misrepresent financial statements.
             </div>
           </div>
         </div>
@@ -240,7 +240,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
                   <span>View Policy Details</span>
                 </button>
                 <button
-                  onClick={() => alert(`Official Policy Document (${p.title}) is on file at Mutundwe Secretariat.`)}
+                  onClick={() => alert(`Official Policy Document (${p.title}) is on file at Lubowa Secretariat.`)}
                   className="text-xs font-semibold text-[#5A5A40] hover:text-[#1A3020] flex items-center gap-1 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />

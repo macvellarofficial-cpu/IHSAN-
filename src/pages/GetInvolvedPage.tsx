@@ -65,7 +65,7 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({
             Humanitarian Collaboration
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#FDFCF8]">
-            Get Involved With Ihsan
+            Get Involved With Albernath
           </h1>
           <p className="text-sm sm:text-base text-[#E6E2D3] max-w-2xl mx-auto leading-relaxed font-light">
             There are many meaningful ways to uplift vulnerable children in Uganda. Join hands with our field team.
@@ -147,7 +147,7 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({
             Mosque, Community & Faith-Based Collaboration
           </h2>
           <p className="text-xs sm:text-sm text-[#E6E2D3] leading-relaxed max-w-3xl font-light">
-            Ihsan Children's Foundation facilitates 100% compliant Zakat distribution, Ramadan Iftar food pack drives, Qurbani/Udhiyah livestock programs, and Sadaqah Jariyah clean water boreholes for Muslim communities and partner congregations worldwide.
+            Albernath Children's Foundation facilitates 100% compliant Zakat distribution, Ramadan Iftar food pack drives, Qurbani/Udhiyah livestock programs, and Sadaqah Jariyah clean water boreholes for Muslim communities and partner congregations worldwide.
           </p>
           <div className="pt-2 flex flex-wrap gap-3">
             <button
@@ -314,7 +314,7 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({
                 Partnership Inquiry Submitted
               </h3>
               <p className="text-xs sm:text-sm text-[#5A5A40] max-w-md mx-auto leading-relaxed">
-                Thank you, <strong>{contactName}</strong> ({orgName}). Our partnership office in Mutundwe, Kampala will review your proposal and initiate contact at <strong>{email}</strong>.
+                Thank you, <strong>{contactName}</strong> ({orgName}). Our partnership office in Lubowa, Kampala will review your proposal and initiate contact at <strong>{email}</strong>.
               </p>
               <button
                 onClick={() => { setSubmitted(false); setOrgName(''); setContactName(''); setEmail(''); setPhone(''); setProposalDetails(''); }}

@@ -81,7 +81,7 @@ export const SafeguardingModal: React.FC<SafeguardingModalProps> = ({ isOpen, on
             Report a Child Safeguarding Concern
           </h2>
           <p className="text-xs text-[#E6E2D3] mt-1 font-light">
-            Ihsan Children's Foundation Child Protection & Integrity Committee
+            Albernath Children's Foundation Child Protection & Integrity Committee
           </p>
         </div>
 
@@ -182,7 +182,7 @@ export const SafeguardingModal: React.FC<SafeguardingModalProps> = ({ isOpen, on
                     required
                     value={incidentLocation}
                     onChange={(e) => setIncidentLocation(e.target.value)}
-                    placeholder="e.g. Mutundwe, Karamoja field site, or partner school"
+                    placeholder="e.g. Lubowa, Karamoja field site, or partner school"
                     className="w-full px-3 py-2 text-xs bg-[#F5F2EA] border border-[#E6E2D3] text-[#1A3020] placeholder-[#5A5A40]/70 rounded-xl focus:ring-2 focus:ring-[#F27D26] focus:outline-hidden"
                   />
                 </div>
@@ -259,8 +259,8 @@ export const SafeguardingModal: React.FC<SafeguardingModalProps> = ({ isOpen, on
               {/* Emergency Hotline Notice */}
               <div className="p-3.5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] text-[11px] text-[#5A5A40]">
                 <span className="font-semibold text-[#1A3020]">Direct Urgent Safeguarding Hotline: </span>
-                <a href="tel:+256702570802" className="text-[#F27D26] font-bold hover:underline">
-                  +256 702 570 802
+                <a href="tel:+256771034023" className="text-[#F27D26] font-bold hover:underline">
+                  +256771034023
                 </a> (24/7 Response Desk)
               </div>
 

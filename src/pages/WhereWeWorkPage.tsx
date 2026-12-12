@@ -33,15 +33,15 @@ export const WhereWeWorkPage: React.FC<WhereWeWorkPageProps> = ({
       name: 'Kampala & Greater Central Uganda',
       tag: 'Headquarters & Urban Relief Hub',
       coords: { x: '50%', y: '68%' },
-      location: 'Mutundwe, Rubaga Division, Kampala',
+      location: 'Lubowa, Kampala, Uganda',
       overview: 'Our primary operational secretariat and urban child welfare desks. We conduct regular scholastic kit distributions, orphan and street-connected youth rehabilitation, and emergency nutritional hampers for vulnerable child-headed households.',
       keyActivities: [
         'Urban child protection & legal aid referrals',
         'Direct scholastic supply packaging & delivery',
         'Emergency food hampers for single mothers & orphans',
-        'Mutundwe community training & youth skills center'
+        'Lubowa community training & youth skills center'
       ],
-      activeProjectsCount: projects.filter(p => p.location.includes('Kampala') || p.location.includes('Mutundwe')).length || 2,
+      activeProjectsCount: projects.filter(p => p.location.includes('Kampala') || p.location.includes('Lubowa')).length || 2,
     },
     {
       id: 'karamoja',
@@ -49,7 +49,7 @@ export const WhereWeWorkPage: React.FC<WhereWeWorkPageProps> = ({
       tag: 'Drought & Malnutrition Response',
       coords: { x: '72%', y: '28%' },
       location: 'Kotido, Moroto & Kaabong Districts',
-      overview: 'Arid and severely food-insecure communities facing cyclical drought, livestock loss, and chronic childhood malnutrition. Ihsan operates emergency mobile feeding drives and community clean water borehole assessments.',
+      overview: 'Arid and severely food-insecure communities facing cyclical drought, livestock loss, and chronic childhood malnutrition. Albernath operates emergency mobile feeding drives and community clean water borehole assessments.',
       keyActivities: [
         'Therapeutic fortified porridge distribution in manyattas',
         'Clean water point assessment & rehabilitation',
@@ -105,7 +105,7 @@ export const WhereWeWorkPage: React.FC<WhereWeWorkPageProps> = ({
             Where We Work in Uganda & Beyond
           </h1>
           <p className="text-sm sm:text-base text-[#E6E2D3] max-w-2xl mx-auto leading-relaxed font-light">
-            From our head office in Mutundwe, Kampala to the most remote drought-impacted communities in Karamoja and refugee host settlements.
+            From our head office in Lubowa, Kampala to the most remote drought-impacted communities in Karamoja and refugee host settlements.
           </p>
         </div>
       </section>
@@ -250,7 +250,7 @@ export const WhereWeWorkPage: React.FC<WhereWeWorkPageProps> = ({
             Cross-Border Refugee Corridors & Future Expansion
           </h2>
           <p className="text-xs sm:text-sm text-[#E6E2D3] leading-relaxed max-w-3xl font-light">
-            While rooted in Uganda, Ihsan Children's Foundation monitors emergency displacement across the Horn of Africa and Great Lakes corridors. We establish humanitarian partnerships to ensure refugee children crossing borders retain access to clean water, food, and protective safe spaces.
+            While rooted in Uganda, Albernath Children's Foundation monitors emergency displacement across the Horn of Africa and Great Lakes corridors. We establish humanitarian partnerships to ensure refugee children crossing borders retain access to clean water, food, and protective safe spaces.
           </p>
           <div className="pt-2 flex gap-3">
             <button

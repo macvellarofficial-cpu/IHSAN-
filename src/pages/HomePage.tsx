@@ -86,7 +86,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               {/* Location Badge */}
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2C4D35] border border-[#E6E2D3]/20 text-[#F27D26] text-xs font-bold uppercase tracking-wider shadow-xs">
                 <MapPin className="w-3.5 h-3.5" />
-                <span>Mutundwe • Kampala • Uganda</span>
+                <span>Lubowa • Kampala • Uganda</span>
               </div>
 
               {/* Main Headline */}
@@ -99,7 +99,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
               {/* Supporting Description */}
               <p className="text-base sm:text-lg text-[#E6E2D3]/90 max-w-2xl leading-relaxed mx-auto lg:mx-0">
-                Ihsan Children's Foundation works to protect vulnerable children and support underserved communities through education, food security, healthcare, clean water and humanitarian relief.
+                Albernath Children's Foundation works to protect vulnerable children and support underserved communities through education, food security, healthcare, clean water and humanitarian relief.
               </p>
 
               {/* Action Buttons */}
@@ -159,8 +159,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             >
               <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-[#2C4D35] bg-[#142619]">
                 <img
-                  src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1000&q=80"
-                  alt="Ugandan children learning and community support"
+                  src="/assets/aistudio/header_1_03cb16b9.png"
+                  alt="Albernath Children's Foundation team and children in Lubowa, Kampala"
                   className="w-full h-80 sm:h-96 object-cover object-center"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#142619] via-transparent to-transparent"></div>
@@ -203,7 +203,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className="text-center p-2">
               <span className="text-xs uppercase font-bold text-[#5A5A40] tracking-wider">Established</span>
               <p className="text-base sm:text-lg font-bold text-[#1A3020]">Founded in 2019</p>
-              <p className="text-[11px] text-[#5A5A40]">Mutundwe, Kampala</p>
+              <p className="text-[11px] text-[#5A5A40]">Lubowa, Kampala</p>
             </div>
 
             <div className="text-center p-2 border-l border-[#E6E2D3]">
@@ -263,7 +263,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   Co-Founders (2019)
                 </p>
                 <p className="text-sm font-semibold leading-tight text-[#E6E2D3]">
-                  Established by Mr Hakimu and Jeremiah to uplift vulnerable children.
+                  Established by Mr. Ssebandeke Nathan and Mr. Mawejje Herbert to uplift vulnerable children.
                 </p>
               </div>
             </div>
@@ -280,16 +280,16 @@ export const HomePage: React.FC<HomePageProps> = ({
               </h2>
 
               <p className="text-base text-[#5A5A40] leading-relaxed">
-                Ihsan Children's Foundation was established in 2019 by <strong className="text-[#1A3020]">Mr Hakimu and Jeremiah</strong> with the goal of improving the lives of children and disadvantaged communities across Uganda and refugee-hosting areas.
+                Albernath Children's Foundation was established in 2019 by <strong className="text-[#1A3020]">Mr. Ssebandeke Nathan and Mr. Mawejje Herbert</strong> with the goal of improving the lives of children and disadvantaged communities across Uganda and refugee-hosting areas.
               </p>
 
               <div className="p-5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-2">
                 <h4 className="text-sm font-bold text-[#1A3020] flex items-center gap-2">
-                  <span className="text-[#F27D26] font-extrabold text-base">إحسان</span>
-                  The Foundation of "Ihsan"
+                  <Heart className="w-4 h-4 text-[#F27D26] fill-[#F27D26]" />
+                  The Spirit of Albernath
                 </h4>
                 <p className="text-xs sm:text-sm text-[#5A5A40] leading-relaxed">
-                  In classical tradition, <em>Ihsan</em> signifies the spiritual principle of <strong>excellence, sincere kindness, and doing what is beautiful</strong>. 
+                  Our work is guided by the core commitment to <strong>excellence, sincere kindness, and compassionate service</strong>. 
                   In our humanitarian practice, it means serving every child with pristine accountability, dignified protection, and unconditional love.
                 </p>
               </div>
@@ -518,7 +518,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               Where We Work
             </h2>
             <p className="text-sm sm:text-base text-[#5A5A40] leading-relaxed">
-              Operating directly from our headquarters in Mutundwe, Kampala to Northern Uganda, refugee-hosting communities, and cross-border corridors.
+              Operating directly from our headquarters in Lubowa, Kampala to Northern Uganda, refugee-hosting communities, and cross-border corridors.
             </p>
           </div>
 
@@ -534,7 +534,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               </span>
               <h3 className="text-lg font-bold text-[#1A3020]">Kampala & Suburbs</h3>
               <p className="text-xs text-[#5A5A40] leading-relaxed">
-                Mutundwe head office coordinating urban child protection desks, vulnerable school kits, and community food parcel distribution across Rubaga and greater Kampala.
+                Lubowa head office coordinating urban child protection desks, vulnerable school kits, and community food parcel distribution across Makindye-Ssabagabo and greater Kampala.
               </p>
               <div className="text-xs text-[#1A3020] font-bold pt-2 border-t border-[#E6E2D3]">
                 Active Projects: School Supplies & Family Nutrition
@@ -909,7 +909,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               Partnership & Volunteering
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A3020] tracking-tight">
-              Get Involved With Ihsan
+              Get Involved With Albernath
             </h2>
             <p className="text-sm text-[#5A5A40] leading-relaxed">
               We welcome individuals, community groups, schools, NGOs, and partners to join hands in humanitarian service.
@@ -1123,7 +1123,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           <p className="text-xs text-[#E6E2D3]/70 pt-4">
-            Headquartered in Mutundwe, Kampala, Uganda • Est. 2019
+            Headquartered in Lubowa, Kampala, Uganda • Est. 2019
           </p>
 
         </div>

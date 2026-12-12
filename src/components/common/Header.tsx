@@ -64,7 +64,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center flex-wrap justify-center sm:justify-start gap-3 sm:gap-6 text-[#E6E2D3]">
             <span className="inline-flex items-center gap-1.5 font-medium text-white">
               <MapPin className="w-3.5 h-3.5 text-[#F27D26]" />
-              <span>Mutundwe • Kampala • Uganda</span>
+              <span>Lubowa • Kampala • Uganda</span>
             </span>
             <span className="hidden md:inline-block text-[#E6E2D3]/40">•</span>
             <span className="hidden md:inline-flex items-center gap-1 text-[#E6E2D3]/90">
@@ -73,12 +73,12 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
             <span className="hidden lg:inline-block text-[#E6E2D3]/40">•</span>
             <a 
-              href="tel:+256741799231" 
+              href="tel:+256771034023" 
               className="inline-flex items-center gap-1 hover:text-[#F27D26] transition-colors"
               title="Official Phone Contact"
             >
               <Phone className="w-3 h-3 text-[#F27D26]" />
-              <span>+256 741 799 231</span>
+              <span>+256771034023</span>
             </a>
           </div>
 
@@ -158,14 +158,18 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={() => handleNavClick('home')}
           className="flex items-center gap-3 text-left group focus:outline-hidden"
         >
-          {/* Logo Mark: Terracotta Orange icon matching Natural Tones header */}
-          <div className="w-10 h-10 bg-[#F27D26] rounded-xl flex items-center justify-center shadow-xs group-hover:bg-[#d86c1e] transition-colors">
-            <Heart className="w-5 h-5 fill-white text-white" />
+          {/* Official Company Logo Mark */}
+          <div className="w-11 h-11 bg-white rounded-xl p-1 border border-[#E6E2D3] flex items-center justify-center shadow-xs group-hover:border-[#F27D26] transition-colors overflow-hidden shrink-0">
+            <img
+              src="/assets/aistudio/albernath_photo_4434a759.png"
+              alt="Albernath Children's Foundation Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
 
           <div className="flex flex-col">
             <span className="font-extrabold text-xl tracking-tight leading-none text-[#1A3020] uppercase">
-              Ihsan
+              Albernath
             </span>
             <span className="text-[10px] uppercase tracking-widest font-semibold text-[#5A5A40] mt-0.5">
               Children's Foundation
@@ -232,7 +236,7 @@ export const Header: React.FC<HeaderProps> = ({
       {mobileMenuOpen && (
         <div className="xl:hidden bg-[#FDFCF8] border-b border-[#E6E2D3] shadow-xl px-4 pt-2 pb-6 space-y-1 animate-in fade-in duration-200">
           <div className="p-3 bg-[#F5F2EA] rounded-xl mb-3 flex items-center justify-between border border-[#E6E2D3]">
-            <span className="text-xs font-semibold text-[#1A3020]">Headquarters: Mutundwe, Kampala</span>
+            <span className="text-xs font-semibold text-[#1A3020]">Headquarters: Lubowa, Kampala</span>
             <span className="text-[10px] text-[#F27D26] font-bold bg-white px-2.5 py-0.5 rounded-full border border-[#E6E2D3]">Founded 2019</span>
           </div>
 

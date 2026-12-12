@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Printer, Download, Heart, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { X, Printer, Download, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { DonationRecord } from '../../types';
 
 interface ReceiptModalProps {
@@ -53,18 +53,22 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ receipt, onClose }) 
           {/* Header */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b-2 border-[#1A3020]">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#1A3020] text-[#F27D26] flex items-center justify-center font-bold">
-                <Heart className="w-6 h-6 fill-[#F27D26]" />
+              <div className="w-12 h-12 rounded-2xl bg-white border border-[#E6E2D3] p-1 flex items-center justify-center overflow-hidden shrink-0">
+                <img
+                  src="/assets/aistudio/albernath_photo_4434a759.png"
+                  alt="Albernath Children's Foundation Logo"
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <h1 className="text-xl font-extrabold text-[#1A3020] tracking-tight uppercase">
-                  Ihsan Children's Foundation
+                  Albernath Children's Foundation
                 </h1>
                 <p className="text-xs text-[#5A5A40] font-medium">
-                  Mutundwe, Kampala, Uganda • Founded 2019
+                  Lubowa, Kampala, Uganda • Founded 2019
                 </p>
                 <p className="text-[11px] text-[#5A5A40]/80">
-                  info@ihsanchildrensfoundation.org • +256 741 799 231
+                  info@albernathchildrensfoundation.org • +256771034023
                 </p>
               </div>
             </div>
@@ -86,7 +90,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ receipt, onClose }) 
               Dear {receipt.donorName},
             </p>
             <p className="text-[#5A5A40]">
-              We gratefully acknowledge receipt of your charitable contribution to <strong>Ihsan Children's Foundation</strong>. 
+              We gratefully acknowledge receipt of your charitable contribution to <strong>Albernath Children's Foundation</strong>. 
               Your generous gift directly advances our humanitarian mission supporting vulnerable children, education, clean water, and emergency food security in Uganda.
             </p>
           </div>
@@ -147,10 +151,10 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ receipt, onClose }) 
             <div>
               <p className="font-semibold text-[#1A3020]">Regulatory & Registration Status:</p>
               <p className="text-[11px] text-[#5A5A40]">
-                Headquartered in Mutundwe, Kampala, Uganda. Founded 2019 by Mr Hakimu and Jeremiah.
+                Headquartered in Lubowa, Kampala, Uganda. Founded 2019 by Mr. Ssebandeke Nathan and Mr. Mawejje Herbert.
               </p>
               <p className="text-[11px] text-[#5A5A40] mt-1">
-                Uganda NGO Registration: <span className="font-mono font-semibold text-[#1A3020]">[In Process / On File]</span>
+                Uganda NGO Registration: <span className="font-mono font-semibold text-[#1A3020]">80034605161571</span>
               </p>
             </div>
           </div>
@@ -158,7 +162,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ receipt, onClose }) 
           {/* Official Sign-off Seal */}
           <div className="pt-4 border-t border-dashed border-[#E6E2D3] flex items-center justify-between">
             <div className="text-[11px] text-[#5A5A40]">
-              <p className="font-bold text-[#1A3020]">Ihsan Children's Foundation Secretariat</p>
+              <p className="font-bold text-[#1A3020]">Albernath Children's Foundation Secretariat</p>
               <p>Finance & Accountability Office, Kampala, Uganda</p>
             </div>
             <div className="w-20 h-20 rounded-full border-2 border-[#1A3020]/40 flex items-center justify-center p-1 text-center text-[9px] font-bold text-[#1A3020] uppercase tracking-tighter">

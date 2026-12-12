@@ -35,7 +35,7 @@ export const LegalPages: React.FC<LegalPagesProps> = ({
             Legal & Compliance Center
           </h1>
           <p className="text-xs sm:text-sm text-[#E6E2D3] max-w-xl mx-auto font-light">
-            Ihsan Children's Foundation operates under strict adherence to Ugandan law and international humanitarian governance.
+            Albernath Children's Foundation operates under strict adherence to Ugandan law and international humanitarian governance.
           </p>
         </div>
       </section>
@@ -65,8 +65,8 @@ export const LegalPages: React.FC<LegalPagesProps> = ({
 
             <div className="bg-[#F5F2EA] p-5 rounded-2xl border border-[#E6E2D3] text-xs text-[#5A5A40] space-y-2">
               <span className="font-bold text-[#1A3020] uppercase text-[11px]">Official Inquiries</span>
-              <p>Legal & compliance desk: <a href="mailto:info@ihsanchildrensfoundation.org" className="text-[#1A3020] hover:text-[#F27D26] font-bold underline">info@ihsanchildrensfoundation.org</a></p>
-              <p>Mutundwe, Kampala, Uganda</p>
+              <p>Legal & compliance desk: <a href="mailto:info@albernathchildrensfoundation.org" className="text-[#1A3020] hover:text-[#F27D26] font-bold underline">info@albernathchildrensfoundation.org</a></p>
+              <p>Lubowa, Kampala, Uganda</p>
             </div>
           </div>
 
@@ -80,7 +80,7 @@ export const LegalPages: React.FC<LegalPagesProps> = ({
 
                 <h3 className="text-sm font-bold text-[#1A3020] pt-2">1. Commitment to Donor & Beneficiary Privacy</h3>
                 <p>
-                  Ihsan Children's Foundation respects your privacy and is committed to protecting your personal information. We never sell, rent, or trade donor or visitor personal data to any third party.
+                  Albernath Children's Foundation respects your privacy and is committed to protecting your personal information. We never sell, rent, or trade donor or visitor personal data to any third party.
                 </p>
 
                 <h3 className="text-sm font-bold text-[#1A3020] pt-2">2. Information We Collect</h3>
@@ -104,12 +104,12 @@ export const LegalPages: React.FC<LegalPagesProps> = ({
 
                 <h3 className="text-sm font-bold text-[#1A3020] pt-2">1. Acceptance of Terms</h3>
                 <p>
-                  By accessing or using the official digital platform of Ihsan Children's Foundation, you agree to comply with and be bound by these terms.
+                  By accessing or using the official digital platform of Albernath Children's Foundation, you agree to comply with and be bound by these terms.
                 </p>
 
                 <h3 className="text-sm font-bold text-[#1A3020] pt-2">2. Charitable Use & Intellectual Property</h3>
                 <p>
-                  All content, branding, photographs, and publications are the property of Ihsan Children's Foundation. Unauthorised commercial use or misrepresentation of our humanitarian work is strictly prohibited.
+                  All content, branding, photographs, and publications are the property of Albernath Children's Foundation. Unauthorised commercial use or misrepresentation of our humanitarian work is strictly prohibited.
                 </p>
               </div>
             )}
@@ -120,7 +120,7 @@ export const LegalPages: React.FC<LegalPagesProps> = ({
                 
                 <h3 className="text-sm font-bold text-[#1A3020] pt-2">1. Dedicated Fund Allocation</h3>
                 <p>
-                  All charitable contributions made to Ihsan Children's Foundation are allocated directly to the humanitarian vertical specified by the donor (e.g. Clean Water, Food Security, School Kits).
+                  All charitable contributions made to Albernath Children's Foundation are allocated directly to the humanitarian vertical specified by the donor (e.g. Clean Water, Food Security, School Kits).
                 </p>
 
                 <h3 className="text-sm font-bold text-[#1A3020] pt-2">2. Official Receipts</h3>
@@ -130,7 +130,7 @@ export const LegalPages: React.FC<LegalPagesProps> = ({
 
                 <h3 className="text-sm font-bold text-[#1A3020] pt-2">3. Error Inquiries & Refunds</h3>
                 <p>
-                  If an error occurred during your payment (such as accidental duplicate debit), please contact our finance desk at <strong>info@ihsanchildrensfoundation.org</strong> with your transaction reference within 14 days for resolution.
+                  If an error occurred during your payment (such as accidental duplicate debit), please contact our finance desk at <strong>info@albernathchildrensfoundation.org</strong> with your transaction reference within 14 days for resolution.
                 </p>
               </div>
             )}
@@ -146,8 +146,8 @@ export const LegalPages: React.FC<LegalPagesProps> = ({
                 <h3 className="text-sm font-bold text-[#1A3020] pt-2">How to Submit a Complaint</h3>
                 <ul className="list-disc pl-5 space-y-1 text-xs">
                   <li><strong>Confidential Child Protection Desk:</strong> Use the Safeguarding reporting tool on this website.</li>
-                  <li><strong>General or Financial Misconduct:</strong> Email direct to the Trustees Oversight Counsel at <code>trustees@ihsanchildrensfoundation.org</code>.</li>
-                  <li><strong>Physical Drop Box:</strong> Located at Mutundwe Secretariat, Kampala.</li>
+                  <li><strong>General or Financial Misconduct:</strong> Email direct to the Trustees Oversight Counsel at <code>trustees@albernathchildrensfoundation.org</code>.</li>
+                  <li><strong>Physical Drop Box:</strong> Located at Lubowa Secretariat, Kampala.</li>
                 </ul>
               </div>
             )}

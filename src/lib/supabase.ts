@@ -187,7 +187,7 @@ export const mapBlogPostRow = (row: any): BlogPost => ({
   title: row.title || '',
   slug: row.slug || '',
   category: row.category || 'News',
-  author: row.author || 'Ihsan Communications Team',
+  author: row.author || 'Albernath Communications Team',
   date: (row.created_at ? new Date(row.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent'),
   readingTime: row.reading_time || row.read_time || '4 min read',
   featuredImage: row.featured_image || 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1000&q=80',
@@ -215,24 +215,52 @@ export const mapStoryRow = (row: any): Story => ({
   isPublished: row.is_published !== false
 });
 
-export const mapSiteSettingsRow = (row: any): SiteSettings => ({
-  ngoName: row.ngo_name || "Ihsan Children's Foundation",
-  headOffice: row.head_office || "Mutundwe, Kampala, Uganda",
-  headOfficeAddress: row.head_office_address || row.head_office || "Mutundwe, Kampala, Uganda",
-  foundedYear: row.founded_year || 2019,
-  founders: Array.isArray(row.founders) ? row.founders : ['Dr. Sulaiman Tariq', 'Hajjat Amina Nakitto'],
-  ngoRegistrationNumber: row.ngo_registration_number || "[ADD VERIFIED REGISTRATION NUMBER]",
-  isRegistrationVerified: Boolean(row.is_registration_verified),
-  contactPhone: row.contact_phone || "+256 741 799 231",
-  phonePrimary: row.phone_primary || row.contact_phone || "+256 741 799 231",
-  whatsappNumber: row.whatsapp_number || "+256 702 570 802",
-  contactEmail: row.contact_email || "info@ihsanchildrensfoundation.org",
-  emailGeneral: row.email_general || row.contact_email || "info@ihsanchildrensfoundation.org",
-  officeHours: row.office_hours || "Mon - Fri: 8:30 AM - 5:00 PM EAT",
-  emergencyHotline: row.emergency_hotline || "+256 702 570 802",
-  announcementNotice: row.announcement_notice || "Emergency Winter & School Relief Campaign Active: Supporting vulnerable children across Karamoja and Eastern Uganda.",
-  showAnnouncement: row.show_announcement !== false
-});
+export const mapSiteSettingsRow = (row: any): SiteSettings => {
+  const isLegacyName = !row.ngo_name || /ihsan/i.test(row.ngo_name);
+  const isLegacyOffice = !row.head_office || /mutundwe/i.test(row.head_office);
+  const isLegacyPhone = !row.contact_phone || /741\s*799\s*231/.test(row.contact_phone);
+  const isLegacyWhatsapp = !row.whatsapp_number || /702\s*570\s*802/.test(row.whatsapp_number);
+  const isLegacyEmail = !row.contact_email || /ihsanchildrensfoundation\.org/i.test(row.contact_email);
+  const isLegacyFounders =
+    !Array.isArray(row.founders) ||
+    row.founders.some((f: string) => /hakimu|jeremiah|sulaiman|amina/i.test(f));
+
+  const isLegacyReg = !row.ngo_registration_number || /ADD VERIFIED REGISTRATION/i.test(row.ngo_registration_number);
+  const resolvedOffice = isLegacyOffice ? "Lubowa, Kampala, Uganda" : row.head_office;
+  const resolvedPhone = isLegacyPhone ? "+256771034023" : row.contact_phone;
+  const resolvedEmail = isLegacyEmail ? "info@albernathchildrensfoundation.org" : row.contact_email;
+
+  return {
+    ngoName: isLegacyName ? "Albernath Children's Foundation" : row.ngo_name,
+    headOffice: resolvedOffice,
+    headOfficeAddress:
+      !row.head_office_address || /mutundwe/i.test(row.head_office_address)
+        ? resolvedOffice
+        : row.head_office_address,
+    foundedYear: row.founded_year || 2019,
+    founders: isLegacyFounders ? ["Mr. Ssebandeke Nathan", "Mr. Mawejje Herbert"] : row.founders,
+    ngoRegistrationNumber: isLegacyReg ? "80034605161571" : row.ngo_registration_number,
+    isRegistrationVerified: isLegacyReg ? true : Boolean(row.is_registration_verified),
+    contactPhone: resolvedPhone,
+    phonePrimary:
+      !row.phone_primary || /741\s*799\s*231/.test(row.phone_primary)
+        ? resolvedPhone
+        : row.phone_primary,
+    whatsappNumber: isLegacyWhatsapp ? "+256771034023" : row.whatsapp_number,
+    contactEmail: resolvedEmail,
+    emailGeneral:
+      !row.email_general || /ihsanchildrensfoundation\.org/i.test(row.email_general)
+        ? resolvedEmail
+        : row.email_general,
+    officeHours: row.office_hours || "Mon - Fri: 8:30 AM - 5:00 PM EAT",
+    emergencyHotline:
+      !row.emergency_hotline || /702\s*570\s*802/.test(row.emergency_hotline)
+        ? "+256771034023"
+        : row.emergency_hotline,
+    announcementNotice: row.announcement_notice || "Emergency Winter & School Relief Campaign Active: Supporting vulnerable children across Karamoja and Eastern Uganda.",
+    showAnnouncement: row.show_announcement !== false
+  };
+};
 
 export const mapImpactMetricRow = (row: any): ImpactMetric => ({
   id: row.id,
@@ -419,7 +447,7 @@ export const fetchTeamMembersFromSupabase = async (): Promise<TeamMember[] | nul
         name: d.full_name || 'Staff Member',
         role: d.role || 'Program Officer',
         category: 'management',
-        bio: 'Dedicated humanitarian professional serving with Ihsan Children\'s Foundation.',
+        bio: 'Dedicated humanitarian professional serving with Albernath Children\'s Foundation.',
         isPlaceholderBio: false,
         photo: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80'
       }));

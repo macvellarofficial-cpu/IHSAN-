@@ -101,8 +101,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Authentication & Role
   const [currentUser, setCurrentUser] = useState<AdminUser>({
     id: 'usr_admin1',
-    name: 'Hakimu & Secretariat Team',
-    email: 'admin@ihsanchildrensfoundation.org',
+    name: 'Ssebandeke, Mawejje & Secretariat Team',
+    email: 'admin@albernathchildrensfoundation.org',
     role: 'super_admin',
     lastLogin: new Date().toISOString(),
   });
@@ -221,8 +221,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-sm font-bold tracking-tight">Ihsan Secretariat Management Console</h1>
-              <p className="text-[11px] text-[#E6E2D3]">Kampala Central Secretariat • Authenticated Portal</p>
+              <h1 className="text-sm font-bold tracking-tight">Albernath Secretariat Management Console</h1>
+              <p className="text-[11px] text-[#E6E2D3]">Lubowa, Kampala Secretariat • Authenticated Portal</p>
             </div>
           </div>
 
@@ -604,7 +604,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       const encodedUri = encodeURI(csvContent);
                       const link = document.createElement("a");
                       link.setAttribute("href", encodedUri);
-                      link.setAttribute("download", `ihsan_ledger_export_${new Date().toISOString().slice(0,10)}.csv`);
+                      link.setAttribute("download", `albernath_ledger_export_${new Date().toISOString().slice(0,10)}.csv`);
                       document.body.appendChild(link);
                       link.click();
                       document.body.removeChild(link);

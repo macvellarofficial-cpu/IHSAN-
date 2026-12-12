@@ -49,7 +49,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
 
   const handleWhatsApp = () => {
     const rawNum = siteSettings.whatsappNumber.replace(/[^0-9]/g, '');
-    const msg = encodeURIComponent("Hello Ihsan Children's Foundation. I would like to get in touch regarding your work in Uganda.");
+    const msg = encodeURIComponent("Hello Albernath Children's Foundation. I would like to get in touch regarding your work in Uganda.");
     window.open(`https://wa.me/${rawNum}?text=${msg}`, '_blank');
   };
 
@@ -61,7 +61,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#24422c] text-[#F27D26] text-xs font-semibold uppercase tracking-wider border border-[#F27D26]/30">
             <MapPin className="w-3.5 h-3.5 text-[#F27D26]" />
-            Kampala Secretariat • Mutundwe
+            Kampala Secretariat • Lubowa
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#FDFCF8]">
             Contact & Visit Us
@@ -95,7 +95,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                     <p className="text-xs sm:text-sm text-[#5A5A40] mt-0.5 font-medium">
                       {siteSettings.headOfficeAddress}
                     </p>
-                    <p className="text-[11px] text-[#5A5A40]/70">Mutundwe • Rubaga Division • Kampala</p>
+                    <p className="text-[11px] text-[#5A5A40]/70">Lubowa • Kampala, Uganda</p>
                   </div>
                 </div>
 
@@ -137,7 +137,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                     <a href={`mailto:${siteSettings.emailGeneral}`} className="text-xs sm:text-sm text-[#1A3020] hover:text-[#F27D26] font-bold mt-0.5 block">
                       {siteSettings.emailGeneral}
                     </a>
-                    <p className="text-[11px] text-[#5A5A40]/70">Media: media@ihsanchildrensfoundation.org</p>
+                    <p className="text-[11px] text-[#5A5A40]/70">Media: media@albernathchildrensfoundation.org</p>
                   </div>
                 </div>
 
@@ -161,9 +161,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({
 
             {/* Quick Map Directions Card */}
             <div className="bg-[#F5F2EA] p-6 rounded-3xl border border-[#E6E2D3] space-y-2">
-              <h3 className="text-xs font-bold text-[#1A3020] uppercase">Directions to Mutundwe Office</h3>
+              <h3 className="text-xs font-bold text-[#1A3020] uppercase">Directions to Lubowa Office</h3>
               <p className="text-xs text-[#5A5A40] leading-relaxed">
-                Located within Mutundwe hill community, accessible via Rubaga Road / Nateete Bypass. Visitors and partners are warmly welcomed by prior appointment.
+                Located within Lubowa community along Entebbe Road corridor, Kampala. Visitors and partners are warmly welcomed by prior appointment.
               </p>
             </div>
 
@@ -241,7 +241,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                       <option value="Volunteer Coordination">Volunteer Coordination</option>
                       <option value="Institutional & Mosque Partnership">Institutional & Mosque Partnership</option>
                       <option value="Media & Press Inquiries">Media & Press Inquiries</option>
-                      <option value="Visit Mutundwe Center">Visit Mutundwe Center</option>
+                      <option value="Visit Lubowa Center">Visit Lubowa Center</option>
                     </select>
                   </div>
                 </div>

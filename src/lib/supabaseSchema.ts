@@ -1,12 +1,12 @@
 /**
- * Ihsan Children's Foundation - Supabase PostgreSQL Schema & Security Blueprint
+ * Albernath Children's Foundation - Supabase PostgreSQL Schema & Security Blueprint
  * Provides complete production-ready DDL, Row Level Security (RLS) policies,
  * triggers, and role-based permissions for Supabase.
  */
 
 export const SUPABASE_SQL_SCHEMA = `-- ==============================================================================
--- IHSAN CHILDREN'S FOUNDATION - SUPABASE SCHEMA
--- Head Office: Mutundwe, Kampala, Uganda | Founded: 2019
+-- ALBERNATH CHILDREN'S FOUNDATION - SUPABASE SCHEMA
+-- Head Office: Lubowa, Kampala, Uganda | Founded: 2019
 -- ==============================================================================
 
 -- Enable UUID extension
@@ -27,14 +27,14 @@ CREATE TABLE IF NOT EXISTS profiles (
 -- 2. SITE SETTINGS
 CREATE TABLE IF NOT EXISTS site_settings (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  ngo_name TEXT NOT NULL DEFAULT 'Ihsan Children''s Foundation',
-  head_office TEXT NOT NULL DEFAULT 'Mutundwe, Kampala, Uganda',
+  ngo_name TEXT NOT NULL DEFAULT 'Albernath Children''s Foundation',
+  head_office TEXT NOT NULL DEFAULT 'Lubowa, Kampala, Uganda',
   founded_year INT DEFAULT 2019,
-  ngo_registration_number TEXT DEFAULT '[ADD VERIFIED REGISTRATION NUMBER]',
-  is_registration_verified BOOLEAN DEFAULT FALSE,
-  contact_phone TEXT DEFAULT '+256 741 799 231',
-  whatsapp_number TEXT DEFAULT '+256 702 570 802',
-  contact_email TEXT DEFAULT 'info@ihsanchildrensfoundation.org',
+  ngo_registration_number TEXT DEFAULT '80034605161571',
+  is_registration_verified BOOLEAN DEFAULT TRUE,
+  contact_phone TEXT DEFAULT '+256771034023',
+  whatsapp_number TEXT DEFAULT '+256771034023',
+  contact_email TEXT DEFAULT 'info@albernathchildrensfoundation.org',
   office_hours TEXT DEFAULT 'Mon - Fri: 8:30 AM - 5:00 PM EAT',
   announcement_notice TEXT,
   show_announcement BOOLEAN DEFAULT TRUE,
@@ -269,6 +269,6 @@ CREATE POLICY "Admin Full Access Subscribers" ON newsletter_subscribers FOR ALL 
 `;
 
 export const SUPABASE_SCHEMA_SQL = SUPABASE_SQL_SCHEMA;
-export const SUPABASE_SEED_SQL = `-- Initial Seed Data for Ihsan Children's Foundation
+export const SUPABASE_SEED_SQL = `-- Initial Seed Data for Albernath Children's Foundation
 `;
 

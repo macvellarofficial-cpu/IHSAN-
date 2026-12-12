@@ -19,17 +19,17 @@ export const CURRENCIES: Record<string, CurrencyConfig> = {
 };
 
 export const INITIAL_SITE_SETTINGS: SiteSettings = {
-  ngoName: "Ihsan Children's Foundation",
-  headOffice: "Mutundwe, Kampala, Uganda",
+  ngoName: "Albernath Children's Foundation",
+  headOffice: "Lubowa, Kampala, Uganda",
   foundedYear: 2019,
-  founders: ["Mr Hakimu", "Jeremiah"],
-  ngoRegistrationNumber: "[ADD VERIFIED REGISTRATION NUMBER]",
-  isRegistrationVerified: false,
-  contactPhone: "+256 741 799 231",
-  whatsappNumber: "+256 702 570 802",
-  contactEmail: "info@ihsanchildrensfoundation.org",
+  founders: ["Mr. Ssebandeke Nathan", "Mr. Mawejje Herbert"],
+  ngoRegistrationNumber: "80034605161571",
+  isRegistrationVerified: true,
+  contactPhone: "+256771034023",
+  whatsappNumber: "+256771034023",
+  contactEmail: "info@albernathchildrensfoundation.org",
   officeHours: "Monday – Friday: 8:30 AM – 5:00 PM EAT (East Africa Time)",
-  emergencyHotline: "+256 702 570 802 (24/7 Humanitarian Alert)",
+  emergencyHotline: "+256771034023 (24/7 Humanitarian Alert)",
   announcementNotice: "Notice: We do not solicit personal financial transfers outside our verified channels. Uganda NGO Registration documentation is available in our Transparency section.",
   showAnnouncement: true,
 };
@@ -266,7 +266,7 @@ export const INITIAL_PROJECTS: Project[] = [
     slug: 'kampala-school-supplies-campaign',
     category: 'education',
     status: 'ongoing',
-    location: 'Mutundwe, Rubaga & Bwaise, Kampala',
+    location: 'Lubowa, Makindye-Ssabagabo & Bwaise, Kampala',
     country: 'Uganda',
     region: 'Central Uganda',
     heroImage: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80',
@@ -292,7 +292,7 @@ export const INITIAL_PROJECTS: Project[] = [
       {
         date: '2024-02-28',
         title: '250 Learning Packs Handed Over',
-        content: 'Children from Mutundwe and surrounding areas received their complete semester books and writing materials.'
+        content: 'Children from Lubowa and surrounding areas received their complete semester books and writing materials.'
       }
     ]
   },
@@ -370,7 +370,7 @@ export const INITIAL_PROJECTS: Project[] = [
     situation: 'During sacred months, destitute households struggle to secure sufficient food for Iftar and Eid celebrations, leaving orphans and low-income families without dignified sustenance.',
     objective: 'Distributed dignified family food hampers containing rice, sugar, cooking oil, dates, flour, and fresh meat packages to vulnerable Muslim and underprivileged families across Kampala.',
     plannedActivities: [
-      'Carefully surveyed needy households across Mutundwe and neighboring informal settlements',
+      'Carefully surveyed needy households across Lubowa and neighboring informal settlements',
       'Packaged high-grade food essentials under strict hygienic standards',
       'Organized orderly, dignified collection centers with home deliveries for disabled elders',
       'Published photographic and financial distribution logs to donors'
@@ -418,13 +418,13 @@ export const INITIAL_PROJECTS: Project[] = [
 export const INITIAL_REGIONS: RegionLocation[] = [
   {
     id: 'reg-kampala',
-    name: 'Kampala (Head Office: Mutundwe)',
+    name: 'Kampala (Head Office: Lubowa)',
     country: 'Uganda',
     coordinates: { x: 52, y: 62 },
     type: 'headquarters',
     description: 'Foundation headquarters, administrative nerve center, urban education support, child protection response, and Kampala community feeding programs.',
     humanitarianContext: 'Focus on informal urban settlements, orphans, school drop-out prevention, and emergency support for destitute urban families.',
-    activeProjects: ['Kampala Urban Vulnerable Children School Kits', 'Ramadan & Eid Food Hampers', 'Mutundwe Community Protection Desks'],
+    activeProjects: ['Kampala Urban Vulnerable Children School Kits', 'Ramadan & Eid Food Hampers', 'Lubowa Community Protection Desks'],
     status: 'Active Field Operations'
   },
   {
@@ -467,7 +467,7 @@ export const INITIAL_REGIONS: RegionLocation[] = [
     coordinates: { x: 80, y: 50 },
     type: 'planned',
     description: 'Future certified humanitarian partner network planned across East Africa pending formal regulatory clearances.',
-    humanitarianContext: 'Planned long-term partnerships with verified local charities to scale Ihsan humanitarian principles regionally.',
+    humanitarianContext: 'Planned long-term partnerships with verified local charities to scale Albernath humanitarian principles regionally.',
     activeProjects: ['[Partner Accreditation in Progress]'],
     status: 'Planned Expansion'
   }
@@ -479,13 +479,13 @@ export const INITIAL_STORIES: Story[] = [
     title: 'A Dignified Path to the Classroom for Ten-Year-Old Amina',
     slug: 'amina-path-to-classroom',
     category: 'education',
-    location: 'Mutundwe, Kampala',
+    location: 'Lubowa, Kampala',
     date: '2024-02-18',
     author: 'Field Communications Team',
     featuredImage: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80',
     summary: 'How basic scholastic tools and a tuition bridge restored hope and classroom attendance to a young aspiring teacher.',
     content: [
-      'In early 2024, our community outreach team met ten-year-old Amina in Mutundwe. Following the passing of her father, her grandmother was struggling to balance basic rent with the cost of required school exercise books, uniform shoes, and stationery.',
+      'In early 2024, our community outreach team met ten-year-old Amina in Lubowa. Following the passing of her father, her grandmother was struggling to balance basic rent with the cost of required school exercise books, uniform shoes, and stationery.',
       'Amina had already missed two months of primary class. Despite the setbacks, her desire to read and learn remained undiminished.',
       'Through our Education Support program, Amina received a full scholastic package comprising durable textbooks, writing books, pens, and a safe sturdy backpack. In addition, our team coordinated with her local school administration to facilitate her smooth re-entry.',
       'Today, Amina is back in class, participating actively and inspiring her peers. Her story reflects why we believe every child deserves access to education without economic humiliation.'
@@ -521,16 +521,16 @@ export const INITIAL_STORIES: Story[] = [
 export const INITIAL_BLOG_POSTS: BlogPost[] = [
   {
     id: 'post-1',
-    title: 'The Meaning of Ihsan: Excellence, Compassion, and Humanity in Action',
-    slug: 'meaning-of-ihsan-humanitarian-action',
+    title: 'The Spirit of Albernath: Excellence, Compassion, and Humanity in Action',
+    slug: 'spirit-of-albernath-humanitarian-action',
     category: 'Foundation News',
-    author: 'Ihsan Editorial Team',
+    author: 'Albernath Editorial Team',
     date: '2024-02-10',
     featuredImage: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=800&q=80',
-    metaDescription: 'Exploring how the foundational concept of Ihsan drives ethical, transparent, and dignified humanitarian relief in Uganda.',
-    summary: 'In Arabic, "Ihsan" represents the highest tier of moral conduct: doing what is beautiful, extending sincere kindness, and striving for excellence. Here is how that spiritual principle translates into child-centered charity.',
-    content: `When Mr Hakimu and Jeremiah established Ihsan Children's Foundation in 2019 in Mutundwe, Kampala, the foundation was anchored in the timeless concept of Ihsan.\n\nIn classical traditions, Ihsan is defined as performing every good deed with the utmost integrity, sincerity, and perfection—as though you are in direct presence of the Divine.\n\nIn the realm of humanitarian work, Ihsan is not merely about giving leftovers; it is about treating every orphaned child, refugee mother, and struggling guardian with absolute dignity, reverence, and uncompromised respect.\n\nWe reject sensationalist imagery that exploits the suffering of vulnerable children. Instead, we uphold child safeguarding, verifiable accounting, and community-led solutions that leave recipients empowered rather than pitied.`,
-    tags: ['Ihsan Principle', 'Values', 'Child Dignity', 'Uganda NGO'],
+    metaDescription: 'Exploring how foundational compassion and excellence drive ethical, transparent, and dignified humanitarian relief in Uganda.',
+    summary: 'Moral excellence, sincere kindness, and compassionate stewardship define our mission. Here is how our founding values translate into child-centered charity.',
+    content: `When Mr. Ssebandeke Nathan and Mr. Mawejje Herbert established Albernath Children's Foundation in 2019 in Lubowa, Kampala, the foundation was anchored in the timeless principles of compassion, integrity, and excellence.\n\nTrue humanitarian service is defined as performing every good deed with the utmost sincerity, accountability, and respect.\n\nIn our field operations, this is not merely about providing basic relief; it is about treating every orphaned child, refugee mother, and struggling guardian with absolute dignity, reverence, and uncompromised respect.\n\nWe reject sensationalist imagery that exploits the suffering of vulnerable children. Instead, we uphold child safeguarding, verifiable accounting, and community-led solutions that leave recipients empowered rather than pitied.`,
+    tags: ['Albernath Values', 'Compassion', 'Child Dignity', 'Uganda NGO'],
     isPublished: true
   },
   {
@@ -543,7 +543,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     featuredImage: 'https://images.unsplash.com/photo-1542810634-71277d95dcbb?auto=format&fit=crop&w=800&q=80',
     metaDescription: 'Our zero-tolerance approach to child abuse, exploitation, and improper media usage in humanitarian programs.',
     summary: 'A detailed overview of our updated Child Safeguarding Protocol, volunteer vetting procedures, and secure reporting channels.',
-    content: `Protecting vulnerable children is the bedrock of everything we do. In 2024, Ihsan Children's Foundation has enacted enhanced vetting procedures for all staff, volunteers, and partner field agents.\n\nKey pillars of our Safeguarding Charter include:\n1. Strict background references and child-protection declarations for every volunteer.\n2. Responsible photography guidelines that prohibit identifiable portraits of distressed minors.\n3. Confidential reporting mechanisms accessible to community members and beneficiaries.\n\nWe invite all partners and supporters to review our complete policy documents in our Transparency repository.`,
+    content: `Protecting vulnerable children is the bedrock of everything we do. In 2024, Albernath Children's Foundation has enacted enhanced vetting procedures for all staff, volunteers, and partner field agents.\n\nKey pillars of our Safeguarding Charter include:\n1. Strict background references and child-protection declarations for every volunteer.\n2. Responsible photography guidelines that prohibit identifiable portraits of distressed minors.\n3. Confidential reporting mechanisms accessible to community members and beneficiaries.\n\nWe invite all partners and supporters to review our complete policy documents in our Transparency repository.`,
     tags: ['Safeguarding', 'Child Protection', 'Accountability', 'Policies'],
     isPublished: true
   },
@@ -566,19 +566,19 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
 export const INITIAL_TEAM: TeamMember[] = [
   {
     id: 'team-1',
-    name: 'Mr Hakimu',
+    name: 'Mr. Ssebandeke Nathan',
     role: 'Co-Founder',
     category: 'founders',
-    bio: '[Verified Biography and full profile details to be updated by authorized administration. Co-founded Ihsan Children\'s Foundation in 2019 in Mutundwe, Kampala, committed to child protection and community welfare.]',
+    bio: '[Verified Biography and full profile details to be updated by authorized administration. Co-founded Albernath Children\'s Foundation in 2019 in Lubowa, Kampala, committed to child protection and community welfare.]',
     isPlaceholderBio: true,
     photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80'
   },
   {
     id: 'team-2',
-    name: 'Jeremiah',
+    name: 'Mr. Mawejje Herbert',
     role: 'Co-Founder',
     category: 'founders',
-    bio: '[Verified Biography and full profile details to be updated by authorized administration. Co-founded Ihsan Children\'s Foundation in 2019 with a passion for grassroots humanitarian intervention and youth education.]',
+    bio: '[Verified Biography and full profile details to be updated by authorized administration. Co-founded Albernath Children\'s Foundation in 2019 with a passion for grassroots humanitarian intervention and youth education.]',
     isPlaceholderBio: true,
     photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80'
   },
@@ -652,10 +652,10 @@ export const INITIAL_DOCUMENTS: PolicyDocument[] = [
     id: 'doc-6',
     title: 'Uganda NGO Registration & Compliance Dossier',
     category: 'governance',
-    fileSize: 'Pending Official Verification',
-    lastUpdated: '2024 Dossier',
-    summary: 'Official regulatory documentation and compliance filings with the Uganda NGO Bureau. [Placeholder awaiting final verified administrative certificate upload].',
-    isVerifiedUpload: false
+    fileSize: 'Reg. No. 80034605161571',
+    lastUpdated: 'Verified Dossier',
+    summary: 'Official regulatory documentation and compliance filings with the Uganda NGO Bureau under Registration No. 80034605161571.',
+    isVerifiedUpload: true
   }
 ];
 

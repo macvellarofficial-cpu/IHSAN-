@@ -53,10 +53,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#24422c] text-[#F27D26] text-xs font-semibold uppercase tracking-wider border border-[#F27D26]/30">
             <Heart className="w-3.5 h-3.5 fill-[#F27D26]" />
-            Founded in 2019 • Mutundwe, Kampala
+            Founded in 2019 • Lubowa, Kampala
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#FDFCF8]">
-            About Ihsan Children's Foundation
+            About Albernath Children's Foundation
           </h1>
           <p className="text-sm sm:text-base text-[#E6E2D3] max-w-2xl mx-auto leading-relaxed font-light">
             A child-focused, community-rooted humanitarian organisation dedicated to transforming vulnerable lives across Uganda and underserved regions.
@@ -64,7 +64,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </div>
       </section>
 
-      {/* 1. Our Story & The Meaning of Ihsan */}
+      {/* 1. Our Story & Core Principle */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           
@@ -73,20 +73,20 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               Our Genesis
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1A3020] tracking-tight">
-              Rooted in Faith, Driven by Humanity
+              Rooted in Compassion, Driven by Humanity
             </h2>
             <p className="text-sm sm:text-base text-[#5A5A40] leading-relaxed">
-              Ihsan Children's Foundation was established in <strong className="text-[#1A3020]">2019 in Mutundwe, Kampala, Uganda</strong> by <strong className="text-[#1A3020]">Mr Hakimu and Jeremiah</strong>. Witnessing first-hand the severe hardships faced by orphans, street-connected youth, and families in informal settlements and crisis areas, they came together to build a structured, transparent vehicle for relief and empowerment.
+              Albernath Children's Foundation was established in <strong className="text-[#1A3020]">2019 in Lubowa, Kampala, Uganda</strong> by <strong className="text-[#1A3020]">Mr. Ssebandeke Nathan and Mr. Mawejje Herbert</strong>. Witnessing first-hand the severe hardships faced by orphans, street-connected youth, and families in informal settlements and crisis areas, they came together to build a structured, transparent vehicle for relief and empowerment.
             </p>
             
-            {/* The Spirit of Ihsan Callout */}
+            {/* Core Ethos Callout */}
             <div className="p-5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-2">
               <h3 className="text-sm font-bold text-[#1A3020] flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-[#F27D26]" />
-                The Core Principle of "Ihsan" (إحسان)
+                The Core Principle of "Albernath"
               </h3>
               <p className="text-xs sm:text-sm text-[#1A3020] leading-relaxed">
-                In classical Arabic and Islamic ethical thought, <em>Ihsan</em> denotes the highest state of virtue: <strong>doing what is beautiful, extending sincere goodness, and striving for absolute excellence</strong>.
+                Our founding mandate reflects the highest standards of moral service: <strong>doing what is compassionate, extending sincere goodness, and striving for absolute excellence</strong>.
               </p>
               <p className="text-xs text-[#5A5A40] leading-relaxed">
                 For our humanitarian mission, this means every bag of food, every school pack, every clean water well, and every child-protection intervention is executed with the greatest possible care, respect, and dignity.
@@ -97,13 +97,13 @@ export const AboutPage: React.FC<AboutPageProps> = ({
           <div className="lg:col-span-6">
             <div className="relative rounded-3xl overflow-hidden shadow-xl border border-[#E6E2D3]">
               <img
-                src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=900&q=80"
-                alt="Ihsan Children's Foundation field work"
-                className="w-full h-96 object-cover"
+                src="/assets/aistudio/header_1_03cb16b9.png"
+                alt="Albernath Children's Foundation field team and children in Lubowa, Kampala"
+                className="w-full h-96 object-cover object-center"
               />
               <div className="absolute bottom-4 left-4 right-4 bg-[#FDFCF8]/95 backdrop-blur-md p-4 rounded-2xl border border-[#E6E2D3] text-xs">
                 <p className="font-bold text-[#1A3020]">Kampala Headquarters & Regional Outreaches</p>
-                <p className="text-[#5A5A40]">Mutundwe • Karamoja • West Nile Refugee Hubs</p>
+                <p className="text-[#5A5A40]">Lubowa • Karamoja • West Nile Refugee Hubs</p>
               </div>
             </div>
           </div>
@@ -184,7 +184,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               Our Founders
             </h2>
             <p className="text-sm text-[#5A5A40]">
-              Co-founded in 2019 in Mutundwe, Kampala by Mr Hakimu and Jeremiah.
+              Co-founded in 2019 in Lubowa, Kampala by Mr. Ssebandeke Nathan and Mr. Mawejje Herbert.
             </p>
           </div>
 

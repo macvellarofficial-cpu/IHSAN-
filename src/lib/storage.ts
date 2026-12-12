@@ -51,22 +51,22 @@ import {
 } from './supabase';
 
 const STORAGE_KEYS = {
-  PROJECTS: 'icf_projects_v1',
-  PROGRAMS: 'icf_programs_v1',
-  STORIES: 'icf_stories_v1',
-  BLOG_POSTS: 'icf_blog_posts_v1',
-  DONATIONS: 'icf_donations_v1',
-  VOLUNTEERS: 'icf_volunteers_v1',
-  PARTNERSHIPS: 'icf_partnerships_v1',
-  CONTACTS: 'icf_contacts_v1',
-  SAFEGUARDING: 'icf_safeguarding_v1',
-  SETTINGS: 'icf_settings_v1',
-  METRICS: 'icf_metrics_v1',
-  TEAM: 'icf_team_v1',
-  DOCUMENTS: 'icf_documents_v1',
-  NEWSLETTER: 'icf_newsletter_v1',
-  ADMIN_ROLE: 'icf_active_role_v1',
-  IS_ADMIN_AUTH: 'icf_admin_auth_v1',
+  PROJECTS: 'acf_projects_v1',
+  PROGRAMS: 'acf_programs_v1',
+  STORIES: 'acf_stories_v1',
+  BLOG_POSTS: 'acf_blog_posts_v1',
+  DONATIONS: 'acf_donations_v1',
+  VOLUNTEERS: 'acf_volunteers_v1',
+  PARTNERSHIPS: 'acf_partnerships_v1',
+  CONTACTS: 'acf_contacts_v1',
+  SAFEGUARDING: 'acf_safeguarding_v1',
+  SETTINGS: 'acf_settings_v1',
+  METRICS: 'acf_metrics_v1',
+  TEAM: 'acf_team_v1',
+  DOCUMENTS: 'acf_documents_v1',
+  NEWSLETTER: 'acf_newsletter_v1',
+  ADMIN_ROLE: 'acf_active_role_v1',
+  IS_ADMIN_AUTH: 'acf_admin_auth_v1',
 };
 
 // Initial simulated donations for realism
@@ -84,7 +84,7 @@ const INITIAL_DONATIONS: DonationRecord[] = [
     paymentMethod: 'card',
     status: 'completed',
     transactionReference: 'TXN-UG-99824',
-    receiptNumber: 'ICF-REC-2024-0811',
+    receiptNumber: 'ACF-REC-2024-0811',
     isAnonymous: false,
     notes: 'For Karamoja emergency food relief and child nutrition.',
     createdAt: '2024-03-01T14:32:00Z'
@@ -101,7 +101,7 @@ const INITIAL_DONATIONS: DonationRecord[] = [
     paymentMethod: 'paypal',
     status: 'completed',
     transactionReference: 'TXN-PAYPAL-44129',
-    receiptNumber: 'ICF-REC-2024-0812',
+    receiptNumber: 'ACF-REC-2024-0812',
     isAnonymous: true,
     notes: 'Monthly commitment for village borehole project.',
     createdAt: '2024-03-03T09:15:00Z'
@@ -110,7 +110,7 @@ const INITIAL_DONATIONS: DonationRecord[] = [
     id: 'don-3',
     donorName: 'Sarah K. Nabatanzi',
     donorEmail: 'sarah.nab@example.ug',
-    donorPhone: '+256741122334',
+    donorPhone: '+256771122334',
     amountUSD: 100,
     currency: 'UGX',
     originalAmount: 385000,
@@ -119,9 +119,9 @@ const INITIAL_DONATIONS: DonationRecord[] = [
     paymentMethod: 'mtn_momo',
     status: 'completed',
     transactionReference: 'MOMO-REF-771629',
-    receiptNumber: 'ICF-REC-2024-0813',
+    receiptNumber: 'ACF-REC-2024-0813',
     isAnonymous: false,
-    notes: 'School supplies support for Mutundwe primary pupils.',
+    notes: 'School supplies support for Lubowa primary pupils.',
     createdAt: '2024-03-04T16:45:00Z'
   }
 ];
@@ -383,7 +383,7 @@ export const recordDonation = (donation: Omit<DonationRecord, 'id' | 'receiptNum
   const current = getDonations();
   const randNum = Math.floor(1000 + Math.random() * 9000);
   const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  const receiptNumber = `ICF-REC-${dateStr}-${randNum}`;
+  const receiptNumber = `ACF-REC-${dateStr}-${randNum}`;
   const transactionReference = `TXN-${donation.paymentMethod.toUpperCase()}-${Date.now().toString().slice(-6)}`;
 
   const newRecord: DonationRecord = {
@@ -534,7 +534,16 @@ export const submitSafeguardingReport = (report: Omit<SafeguardingReport, 'id' |
 export const getSiteSettings = (): SiteSettings => {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-    return raw ? JSON.parse(raw) : INITIAL_SITE_SETTINGS;
+    if (!raw) return INITIAL_SITE_SETTINGS;
+    const parsed: SiteSettings = JSON.parse(raw);
+    if (!parsed.ngoRegistrationNumber || /ADD VERIFIED REGISTRATION/i.test(parsed.ngoRegistrationNumber)) {
+      return {
+        ...parsed,
+        ngoRegistrationNumber: INITIAL_SITE_SETTINGS.ngoRegistrationNumber,
+        isRegistrationVerified: true,
+      };
+    }
+    return parsed;
   } catch {
     return INITIAL_SITE_SETTINGS;
   }
@@ -617,7 +626,7 @@ export const getAdminAuth = (): { isAuthenticated: boolean; role: AdminRole; ema
     return {
       isAuthenticated: isAuth,
       role,
-      email: isAuth ? 'admin@ihsanchildrensfoundation.org' : ''
+      email: isAuth ? 'admin@albernathchildrensfoundation.org' : ''
     };
   } catch {
     return { isAuthenticated: false, role: 'super_admin', email: '' };
