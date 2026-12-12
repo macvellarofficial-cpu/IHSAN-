@@ -21,6 +21,7 @@ import {
   generateBlogPostingSchema,
   resolveRelatedPosts
 } from '../../lib/articleFormats';
+import { useI18n } from '../../i18n/I18nContext';
 
 interface ArticleReaderModalProps {
   post: BlogPost | null;
@@ -39,23 +40,15 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   onOpenDonate,
   onOpenVolunteer
 }) => {
+  const { t, locale, getHrefForRoute } = useI18n();
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [readProgress, setReadProgress] = useState(0);
   const [copiedPlatform, setCopiedPlatform] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  // Dynamic <head> SEO & Schema.org BlogPosting JSON-LD while reading
+  // Schema.org BlogPosting JSON-LD injection + scroll reset (head title/meta/hreflang managed by I18nContext)
   useEffect(() => {
     if (!post) return;
-
-    const prevTitle = document.title;
-    const metaDescEl = document.querySelector('meta[name="description"]');
-    const prevDesc = metaDescEl?.getAttribute('content') || '';
-
-    document.title = post.seoTitle || `${post.title} | Albernath Children's Foundation`;
-    if (metaDescEl && post.metaDescription) {
-      metaDescEl.setAttribute('content', post.metaDescription);
-    }
 
     const existingJsonLd = document.getElementById('acf-article-jsonld');
     if (existingJsonLd) existingJsonLd.remove();
@@ -66,17 +59,12 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
     script.text = generateBlogPostingSchema(post);
     document.head.appendChild(script);
 
-    // Reset scroll position when switching related articles
     if (scrollRef.current) {
       scrollRef.current.scrollTop = 0;
       setReadProgress(0);
     }
 
     return () => {
-      document.title = prevTitle;
-      if (metaDescEl && prevDesc) {
-        metaDescEl.setAttribute('content', prevDesc);
-      }
       const added = document.getElementById('acf-article-jsonld');
       if (added) added.remove();
     };
@@ -116,8 +104,9 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   };
 
   const handleCopyShareLink = () => {
-    const canonical = `https://albernathchildrensfoundation.org/news-stories/${post.slug}`;
-    navigator.clipboard.writeText(canonical);
+    const localizedPath = getHrefForRoute('news-stories', locale, { articleSlug: post.slug });
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://albernathchildrensfoundation.org';
+    navigator.clipboard.writeText(`${origin}${localizedPath}`);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2200);
   };
@@ -135,7 +124,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
           <div className="flex items-center gap-3 min-w-0">
             <img
               src="/assets/aistudio/albernath_photo_4434a759.png"
-              alt="Albernath Children's Foundation logo"
+              alt={t.header.logoAlt}
               className="w-7 h-7 rounded-md bg-white p-0.5 object-contain shrink-0"
             />
             <div className="min-w-0">
@@ -143,7 +132,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                 {post.category}
               </p>
               <p className="text-[11px] text-[#E6E2D3]/85 truncate">
-                Albernath Field Dispatch · {wordCount.toLocaleString()} words · {post.readingTime || '9 min read'}
+                {t.modals.projectDetail.fieldDispatch} · {wordCount.toLocaleString(locale)} {t.modals.articleReader.wordsLabel} · {post.readingTime || '9 min'}
               </p>
             </div>
           </div>
@@ -152,14 +141,14 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             <button
               onClick={handleCopyShareLink}
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#24422c] hover:bg-[#2f5439] text-[#E6E2D3] text-[11px] font-semibold transition-colors cursor-pointer"
-              title="Copy canonical article URL"
+              title={t.modals.articleReader.shareTitle}
             >
               {copiedLink ? <Check className="w-3.5 h-3.5 text-[#F27D26]" /> : <Share2 className="w-3.5 h-3.5" />}
-              <span>{copiedLink ? 'Link Copied' : 'Share'}</span>
+              <span>{copiedLink ? t.modals.projectDetail.linkCopied : t.modals.articleReader.share}</span>
             </button>
             <button
               onClick={onClose}
-              aria-label="Close article reader"
+              aria-label={t.modals.articleReader.closeAria}
               className="p-2 rounded-lg bg-[#24422c] hover:bg-[#F27D26] text-white transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -195,7 +184,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5 text-[#5A5A40]" />
-                {post.readingTime || '9 min read'}
+                {post.readingTime || '9 min'}
               </span>
               {post.location && (
                 <>
@@ -222,7 +211,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             <div className="flex items-center gap-2.5 pt-2 border-t border-[#E6E2D3] text-xs text-[#5A5A40]">
               <User className="w-3.5 h-3.5 text-[#1A3020]" />
               <span>
-                By <strong className="text-[#1A3020] font-semibold">{post.author}</strong>
+                {t.modals.articleReader.byPrefix} <strong className="text-[#1A3020] font-semibold">{post.author}</strong>
               </span>
             </div>
           </header>
@@ -242,7 +231,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             </figcaption>
           </figure>
 
-          {/* Featured Quote (Hairline editorial frame, no left accent bar) */}
+          {/* Featured Quote */}
           {post.featuredQuote && (
             <blockquote className="max-w-2xl mx-auto border-y border-[#E6E2D3] py-6 px-2 text-center space-y-2">
               <p
@@ -252,7 +241,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                 “{post.featuredQuote}”
               </p>
               <cite className="block not-italic text-[11px] uppercase tracking-wider text-[#5A5A40] font-semibold">
-                Albernath Children&apos;s Foundation · {post.location || 'Uganda'}
+                {t.common.brandFull} · {post.location || t.common.uganda}
               </cite>
             </blockquote>
           )}
@@ -260,12 +249,12 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
           {/* Table of Contents */}
           {sections.length > 0 && (
             <nav
-              aria-label="Article table of contents"
+              aria-label={t.modals.articleReader.tocTitle}
               className="max-w-2xl mx-auto bg-[#F5F2EA] border border-[#E6E2D3] rounded-xl p-5 space-y-3"
             >
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1A3020]">
                 <BookOpen className="w-4 h-4 text-[#F27D26]" />
-                <span>In This Field Report</span>
+                <span>{t.modals.articleReader.tocTitle}</span>
               </div>
               <ol className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
                 {sections.map((sec, idx) => (
@@ -273,7 +262,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                     <button
                       type="button"
                       onClick={() => scrollToSection(sec.id)}
-                      className="text-left text-[#1A3020] hover:text-[#F27D26] font-medium transition-colors flex items-baseline gap-2 cursor-pointer"
+                      className="text-start text-[#1A3020] hover:text-[#F27D26] font-medium transition-colors flex items-baseline gap-2 cursor-pointer"
                     >
                       <span className="font-mono text-[11px] text-[#5A5A40]">
                         {String(idx + 1).padStart(2, '0')}.
@@ -311,7 +300,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                         key={pIdx}
                         className={
                           idx === 0 && pIdx === 0
-                            ? 'first-letter:text-5xl first-letter:font-serif first-letter:font-semibold first-letter:float-left first-letter:mr-3 first-letter:leading-[0.88] first-letter:text-[#1A3020]'
+                            ? 'first-letter:text-5xl first-letter:font-serif first-letter:font-semibold first-letter:float-start first-letter:me-3 first-letter:leading-[0.88] first-letter:text-[#1A3020]'
                             : ''
                         }
                       >
@@ -320,7 +309,6 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                     ))}
                   </div>
 
-                  {/* Pull quote placed tastefully after alternating early sections */}
                   {pullQuotes[idx] && (
                     <blockquote className="border-y border-[#E6E2D3] py-5 my-6 text-center">
                       <p
@@ -346,7 +334,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                   <div className="flex items-start gap-2.5 text-xs sm:text-sm text-[#1A3020]">
                     <CheckCircle2 className="w-4 h-4 text-[#F27D26] shrink-0 mt-0.5" />
                     <div>
-                      <strong className="font-semibold">Verified Field Outcome: </strong>
+                      <strong className="font-semibold">{t.modals.articleReader.verifiedOutcome} </strong>
                       <span className="text-[#5A5A40]">{post.impactOutcome}</span>
                     </div>
                   </div>
@@ -363,17 +351,16 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             {/* Direct Donation & Action CTA */}
             <aside className="bg-[#1A3020] text-[#FDFCF8] rounded-2xl p-6 sm:p-8 space-y-4">
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#F27D26]">
-                Turn Compassion Into Tangible Action
+                {t.modals.articleReader.ctaBadge}
               </p>
               <h2
                 className="text-xl sm:text-2xl font-semibold text-white leading-snug"
                 style={{ fontFamily: 'var(--font-serif)' }}
               >
-                {post.ctaHeadline || 'Support Children & Families Across Uganda'}
+                {post.ctaHeadline || t.modals.articleReader.ctaFallbackHeadline}
               </h2>
               <p className="text-xs sm:text-sm text-[#E6E2D3]/90 leading-relaxed">
-                {post.ctaBody ||
-                  "Every verified contribution goes directly toward frontline child protection, classrooms, safe water, nutrition, and dignified family support across Uganda (Reg. No. 80034605161571)."}
+                {post.ctaBody || t.modals.articleReader.ctaFallbackBody}
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
@@ -384,7 +371,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                   className="px-6 py-3 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs uppercase tracking-wider rounded-full transition-colors inline-flex items-center gap-2 cursor-pointer"
                 >
                   <Heart className="w-4 h-4 fill-white" />
-                  <span>Donate to {post.donateCategory || post.category}</span>
+                  <span>{t.modals.articleReader.donateToPrefix} {post.donateCategory || post.category}</span>
                 </button>
                 <button
                   onClick={() => {
@@ -394,16 +381,16 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                   className="px-5 py-3 bg-[#24422c] hover:bg-[#2d5338] text-[#FDFCF8] font-semibold text-xs uppercase tracking-wider rounded-full border border-[#E6E2D3]/25 transition-colors inline-flex items-center gap-2 cursor-pointer"
                 >
                   <HeartHandshake className="w-4 h-4 text-[#F27D26]" />
-                  <span>Volunteer With Us</span>
+                  <span>{t.footer.orgLinks.volunteerApp}</span>
                 </button>
               </div>
             </aside>
 
-            {/* Social Media Excerpts for Supporters & Partners */}
+            {/* Social Media Excerpts */}
             {post.socialExcerpts && (
               <section className="space-y-3 pt-2">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#5A5A40]">
-                  Share This Story With Your Community
+                  {t.modals.articleReader.shareCommunityTitle}
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {(
@@ -431,12 +418,12 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                             {copiedPlatform === key ? (
                               <>
                                 <Check className="w-3 h-3" />
-                                <span>Copied</span>
+                                <span>{t.modals.articleReader.copied}</span>
                               </>
                             ) : (
                               <>
                                 <Copy className="w-3 h-3" />
-                                <span>Copy Post</span>
+                                <span>{t.modals.articleReader.copyPost}</span>
                               </>
                             )}
                           </button>
@@ -459,7 +446,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                 className="text-lg font-semibold text-[#1A3020]"
                 style={{ fontFamily: 'var(--font-serif)' }}
               >
-                Continue Reading
+                {t.modals.articleReader.continueReading}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {relatedPosts.map((rel) => (
@@ -467,7 +454,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                     key={rel.id}
                     type="button"
                     onClick={() => onSelectPost(rel)}
-                    className="text-left bg-[#F5F2EA] hover:bg-[#EFECE1] border border-[#E6E2D3] rounded-xl overflow-hidden transition-colors flex flex-col justify-between cursor-pointer group"
+                    className="text-start bg-[#F5F2EA] hover:bg-[#EFECE1] border border-[#E6E2D3] rounded-xl overflow-hidden transition-colors flex flex-col justify-between cursor-pointer group"
                   >
                     <div>
                       <div className="aspect-[16/10] w-full overflow-hidden bg-[#E6E2D3]">
@@ -488,8 +475,8 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                       </div>
                     </div>
                     <div className="px-3.5 pb-3 text-[11px] font-semibold text-[#1A3020] flex items-center gap-1">
-                      <span>Read Report</span>
-                      <ChevronRight className="w-3 h-3 text-[#F27D26]" />
+                      <span>{t.common.readFullReport}</span>
+                      <ChevronRight className="w-3 h-3 text-[#F27D26] rtl:rotate-180" />
                     </div>
                   </button>
                 ))}
@@ -501,3 +488,4 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
     </div>
   );
 };
+

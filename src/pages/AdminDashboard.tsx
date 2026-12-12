@@ -25,11 +25,14 @@ import {
   AlertCircle,
   Scale,
   RefreshCw,
-  KeyRound
+  KeyRound,
+  Upload,
+  Image as ImageIcon
 } from 'lucide-react';
 import {
   Project,
   Program,
+  ProgramCategory,
   DonationRecord,
   VolunteerApplication,
   SafeguardingReport,
@@ -47,13 +50,14 @@ import {
   deleteProject,
   saveTransparencyReport,
   deleteTransparencyReport,
-  saveBlogPosts,
-  saveStories,
+  saveBlogPost,
+  deleteBlogPost,
   saveSiteSettings,
   updateVolunteerStatus,
   updateSafeguardingStatus,
   ensureEditorialSyncedToSupabase,
-  seedAllFoundationData
+  seedAllFoundationData,
+  uploadProjectOrArticleImage
 } from '../lib/storage';
 import { SUPABASE_SQL_SCHEMA } from '../lib/supabaseSchema';
 import {
@@ -72,6 +76,7 @@ import {
   generateRankMathSeo
 } from '../lib/articleFormats';
 import { ArticleReaderModal } from '../components/common/ArticleReaderModal';
+import { SeoArticleComposer } from '../components/admin/SeoArticleComposer';
 
 type AdminTabId =
   | 'overview'
@@ -185,6 +190,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     message?: string;
     ok?: boolean;
   }>({ busy: false });
+  const [isComposingArticle, setIsComposingArticle] = useState(false);
+  const [editingArticle, setEditingArticle] = useState<BlogPost | null>(null);
+  const [confirmDeleteArticleId, setConfirmDeleteArticleId] = useState<string | null>(null);
 
   // New Project Form State
   const [isAddingProject, setIsAddingProject] = useState(false);
@@ -194,9 +202,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [newProjectSituation, setNewProjectSituation] = useState('');
   const [newProjectObjective, setNewProjectObjective] = useState('');
   const [newProjectAmountReq, setNewProjectAmountReq] = useState(5000);
-  const [newProjectCategory, setNewProjectCategory] = useState('education');
+  const [newProjectCategory, setNewProjectCategory] = useState<ProgramCategory>('education');
   const [newProjectUrgent, setNewProjectUrgent] = useState(false);
   const [newProjectImage, setNewProjectImage] = useState(ARTICLE_IMAGES.lubowaCommunity);
+  const [uploadingProjectPhoto, setUploadingProjectPhoto] = useState(false);
+  const [projectPhotoNotice, setProjectPhotoNotice] = useState<string | null>(null);
+  const [projectPhotoError, setProjectPhotoError] = useState<string | null>(null);
 
   // Transparency CMS Form State
   const [isEditingTransparency, setIsEditingTransparency] = useState(false);
@@ -296,12 +307,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
+  const handleProjectPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setProjectPhotoError(null);
+    setProjectPhotoNotice(null);
+    setUploadingProjectPhoto(true);
+    const res = await uploadProjectOrArticleImage(file, 'projects');
+    setUploadingProjectPhoto(false);
+    if (!res.ok || !res.url) {
+      setProjectPhotoError(res.error || 'Unable to upload project photograph.');
+      return;
+    }
+    setNewProjectImage(res.url);
+    setProjectPhotoNotice(res.notice || 'Project photograph attached.');
+  };
+
   const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanHero = newProjectImage.trim() || ARTICLE_IMAGES.lubowaCommunity;
+    const cleanProjectSlug =
+      newProjectTitle
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || `appeal-${Date.now()}`;
     const newProj: Project = {
       id: `proj_${Date.now()}`,
       title: newProjectTitle,
-      slug: newProjectTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      slug: cleanProjectSlug,
       situation: newProjectSituation,
       objective: newProjectObjective,
       location: newProjectLocation,
@@ -315,8 +348,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       status: newProjectUrgent ? 'urgent' : 'ongoing',
       verifiedData: true,
       targetBeneficiaries: 'Vulnerable children in community',
-      heroImage: newProjectImage || ARTICLE_IMAGES.lubowaCommunity,
-      galleryImages: [newProjectImage || ARTICLE_IMAGES.lubowaCommunity],
+      heroImage: cleanHero,
+      galleryImages: [cleanHero],
       plannedActivities: [
         'Community outreach',
         'Distribution of supplies',
@@ -336,6 +369,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setNewProjectTitle('');
     setNewProjectSituation('');
     setNewProjectObjective('');
+    setNewProjectImage(ARTICLE_IMAGES.lubowaCommunity);
+    setProjectPhotoNotice(null);
+    setProjectPhotoError(null);
     notify(true, `Published "${newProj.title}" to live Supabase projects.`);
   };
 
@@ -468,20 +504,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   });
 
   const handleTogglePostPublish = async (postId: string) => {
-    const updatedPosts = posts.map((p) =>
-      p.id === postId ? { ...p, isPublished: p.isPublished === false } : p
-    );
-    const target = updatedPosts.find((p) => p.id === postId);
-    const updatedStories = stories.map((s) =>
-      s.linkedArticleId === postId || (target && s.slug === target.slug)
-        ? { ...s, isPublished: target ? target.isPublished : s.isPublished }
-        : s
-    );
-    setPosts(updatedPosts);
-    setStories(updatedStories);
-    await saveBlogPosts(updatedPosts);
-    await saveStories(updatedStories, updatedPosts);
+    const target = posts.find((p) => p.id === postId);
+    if (!target) return;
+    const updatedTarget: BlogPost = {
+      ...target,
+      isPublished: target.isPublished === false
+    };
+    const res = await saveBlogPost(updatedTarget);
+    if (!res.ok) {
+      notify(false, res.error || 'Could not update article visibility in Supabase.');
+      return;
+    }
+    setPosts((prev) => prev.map((p) => (p.id === postId ? updatedTarget : p)));
     notify(true, 'Article publication visibility synced with Supabase.');
+  };
+
+  const handleDeleteArticle = async (postId: string) => {
+    const res = await deleteBlogPost(postId);
+    setConfirmDeleteArticleId(null);
+    if (!res.ok) {
+      notify(false, res.error || 'Could not delete article from Supabase.');
+      return;
+    }
+    setPosts((prev) => prev.filter((p) => p.id !== postId));
+    if (selectedArticleId === postId) {
+      const remaining = posts.filter((p) => p.id !== postId);
+      setSelectedArticleId(remaining[0]?.id || '');
+    }
+    notify(true, 'Article deleted from Supabase.');
   };
 
   const handleSyncEditorialToSupabase = async () => {
@@ -1123,7 +1173,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </label>
                         <select
                           value={newProjectCategory}
-                          onChange={(e) => setNewProjectCategory(e.target.value)}
+                          onChange={(e) => setNewProjectCategory(e.target.value as ProgramCategory)}
                           className="w-full px-3 py-2 text-xs bg-[#FDFCF8] border border-[#E6E2D3] text-[#1A3020] rounded-xl focus:ring-2 focus:ring-[#F27D26] focus:outline-hidden"
                         >
                           <option value="clean_water">Clean Water (WASH)</option>
@@ -1148,16 +1198,73 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </div>
                     </div>
 
-                    <div>
-                      <label className="block text-xs font-semibold text-[#1A3020] mb-1">
-                        Hero Image URL / Asset Path
-                      </label>
-                      <input
-                        type="text"
-                        value={newProjectImage}
-                        onChange={(e) => setNewProjectImage(e.target.value)}
-                        className="w-full px-3 py-2 text-xs bg-[#FDFCF8] border border-[#E6E2D3] text-[#1A3020] rounded-xl focus:ring-2 focus:ring-[#F27D26] focus:outline-hidden"
-                      />
+                    {/* Project Photograph Upload & Preview */}
+                    <div className="bg-[#FDFCF8] p-4 rounded-xl border border-[#E6E2D3] space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <label className="text-xs font-bold text-[#1A3020] flex items-center gap-1.5">
+                            <ImageIcon className="w-4 h-4 text-[#F27D26]" />
+                            <span>Project Field Photograph *</span>
+                          </label>
+                          <p className="text-[11px] text-[#5A5A40]">
+                            Upload a JPG, PNG, or WebP photo directly from your device (max 8 MB) or provide an asset URL below.
+                          </p>
+                        </div>
+
+                        <label className="px-3.5 py-2 bg-[#1A3020] hover:bg-[#24422c] text-[#FDFCF8] text-xs font-bold rounded-xl inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
+                          <Upload className="w-3.5 h-3.5 text-[#F27D26]" />
+                          <span>{uploadingProjectPhoto ? 'Uploading...' : 'Upload Project Photo'}</span>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={handleProjectPhotoUpload}
+                            disabled={uploadingProjectPhoto}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+
+                      {projectPhotoError && (
+                        <p className="text-xs font-semibold text-rose-700">{projectPhotoError}</p>
+                      )}
+                      {projectPhotoNotice && (
+                        <p className="text-[11px] font-medium text-[#1A3020]">{projectPhotoNotice}</p>
+                      )}
+
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                        <div className="sm:col-span-4 aspect-[16/10] rounded-xl overflow-hidden border border-[#E6E2D3] bg-[#F5F2EA]">
+                          <img
+                            src={newProjectImage || ARTICLE_IMAGES.lubowaCommunity}
+                            alt={newProjectTitle || 'Humanitarian appeal preview'}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="sm:col-span-8 space-y-2">
+                          <label className="block text-[11px] font-semibold text-[#5A5A40]">
+                            Photo URL / Uploaded Source
+                          </label>
+                          <input
+                            type="text"
+                            value={newProjectImage}
+                            onChange={(e) => setNewProjectImage(e.target.value)}
+                            placeholder="/assets/aistudio/... or https://..."
+                            className="w-full px-3 py-2 text-xs font-mono bg-[#F5F2EA] border border-[#E6E2D3] text-[#1A3020] rounded-xl focus:ring-2 focus:ring-[#F27D26] focus:outline-hidden"
+                          />
+                          {newProjectImage !== ARTICLE_IMAGES.lubowaCommunity && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setNewProjectImage(ARTICLE_IMAGES.lubowaCommunity);
+                                setProjectPhotoNotice(null);
+                                setProjectPhotoError(null);
+                              }}
+                              className="text-[11px] font-semibold text-[#5A5A40] hover:text-[#1A3020] cursor-pointer"
+                            >
+                              Reset to default foundation photo
+                            </button>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
                     <div>
@@ -1191,16 +1298,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div className="flex justify-end gap-2 pt-2">
                       <button
                         type="button"
-                        onClick={() => setIsAddingProject(false)}
+                        onClick={() => {
+                          setIsAddingProject(false);
+                          setProjectPhotoError(null);
+                          setProjectPhotoNotice(null);
+                        }}
                         className="px-4 py-2 bg-[#E6E2D3] hover:bg-[#d8d3c2] text-[#1A3020] text-xs font-semibold rounded-xl cursor-pointer"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
-                        className="px-5 py-2 bg-[#1A3020] hover:bg-[#24422c] text-[#FDFCF8] text-xs font-bold rounded-xl cursor-pointer"
+                        disabled={uploadingProjectPhoto}
+                        className="px-5 py-2 bg-[#1A3020] hover:bg-[#24422c] disabled:opacity-60 text-[#FDFCF8] text-xs font-bold rounded-xl cursor-pointer"
                       >
-                        Save Project to Supabase
+                        {uploadingProjectPhoto ? 'Optimizing Photo...' : 'Save Project to Supabase'}
                       </button>
                     </div>
                   </form>
@@ -1957,24 +2069,62 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       News &amp; Stories Editorial CMS ({posts.length} Field Articles)
                     </h2>
                     <p className="text-xs text-[#5A5A40]">
-                      Manage publishing, audit article word counts, sync with Supabase, and export Complete HTML, Markdown, Gutenberg, Rank Math SEO, or JSON-LD Schema.
+                      Compose new SEO-optimized field articles, edit existing stories, sync with Supabase, and export Complete HTML, Markdown, Gutenberg, Rank Math SEO, or JSON-LD Schema.
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    disabled={supabaseSyncStatus.busy}
-                    onClick={handleSyncEditorialToSupabase}
-                    className="px-4 py-2.5 bg-[#F27D26] hover:bg-[#d96b1c] disabled:opacity-60 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2 shrink-0 cursor-pointer"
-                  >
-                    <Database className="w-4 h-4" />
-                    <span>
-                      {supabaseSyncStatus.busy
-                        ? 'Syncing Supabase...'
-                        : 'Sync 15 Articles to Supabase'}
-                    </span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingArticle(null);
+                        setIsComposingArticle((prev) => !prev);
+                      }}
+                      className="px-4 py-2.5 bg-[#1A3020] hover:bg-[#24422c] text-[#FDFCF8] font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4 text-[#F27D26]" />
+                      <span>{isComposingArticle && !editingArticle ? 'Hide Composer' : 'New SEO Article'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={supabaseSyncStatus.busy}
+                      onClick={handleSyncEditorialToSupabase}
+                      className="px-4 py-2.5 bg-[#F27D26] hover:bg-[#d96b1c] disabled:opacity-60 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Database className="w-4 h-4" />
+                      <span>
+                        {supabaseSyncStatus.busy
+                          ? 'Syncing Supabase...'
+                          : 'Sync Editorial Library'}
+                      </span>
+                    </button>
+                  </div>
                 </div>
+
+                {isComposingArticle && (
+                  <SeoArticleComposer
+                    key={editingArticle?.id || 'new-article'}
+                    editingPost={editingArticle}
+                    allPosts={posts}
+                    onCancel={() => {
+                      setIsComposingArticle(false);
+                      setEditingArticle(null);
+                    }}
+                    onSaved={async (savedPost, savedId, alsoStory) => {
+                      await onRefreshAllData();
+                      setSelectedArticleId(savedId);
+                      setIsComposingArticle(false);
+                      setEditingArticle(null);
+                      notify(
+                        true,
+                        alsoStory
+                          ? `Saved "${savedPost.title}" with SEO metadata to Field Articles & Stories of Hope.`
+                          : `Saved "${savedPost.title}" with full SEO metadata to live Supabase.`
+                      );
+                    }}
+                  />
+                )}
 
                 {supabaseSyncStatus.message && (
                   <div
@@ -2000,8 +2150,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         className="w-full pl-9 pr-3 py-2 text-xs bg-[#FDFCF8] border border-[#E6E2D3] rounded-xl text-[#1A3020] focus:ring-2 focus:ring-[#F27D26] focus:outline-hidden"
                       />
                     </div>
-                    <span className="text-[11px] font-semibold text-[#5A5A40]">
-                      Showing {filteredCmsPosts.length} of {posts.length} articles · Click any row to export formats
+                    <span className="text-[11px] font-semibold text-[#5A5A40] tabular-nums">
+                      Showing {filteredCmsPosts.length} of {posts.length} articles · Click any row to inspect exports
                     </span>
                   </div>
 
@@ -2020,7 +2170,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         {filteredCmsPosts.length === 0 ? (
                           <tr>
                             <td colSpan={5} className="p-6 text-center text-[#5A5A40]">
-                              No articles in Supabase yet. Click "Sync 15 Articles to Supabase" above to populate your editorial library.
+                              No articles in Supabase yet. Click "New SEO Article" or "Sync Editorial Library" above.
                             </td>
                           </tr>
                         ) : (
@@ -2068,7 +2218,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   </button>
                                 </td>
                                 <td className="p-3 text-right whitespace-nowrap">
-                                  <div className="inline-flex items-center gap-2">
+                                  <div className="inline-flex items-center gap-1.5">
                                     <button
                                       type="button"
                                       onClick={(e) => {
@@ -2083,12 +2233,60 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                       type="button"
                                       onClick={(e) => {
                                         e.stopPropagation();
+                                        setEditingArticle(post);
+                                        setIsComposingArticle(true);
+                                      }}
+                                      className="p-1.5 rounded-lg bg-[#FDFCF8] border border-[#E6E2D3] hover:border-[#F27D26] text-[#1A3020] cursor-pointer"
+                                      title="Edit article & SEO"
+                                    >
+                                      <Edit3 className="w-3.5 h-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
                                         setSelectedArticleId(post.id);
                                       }}
                                       className="px-2.5 py-1 rounded-lg bg-[#F27D26]/15 text-[#F27D26] font-bold text-[11px] cursor-pointer"
                                     >
                                       Export
                                     </button>
+                                    {confirmDeleteArticleId === post.id ? (
+                                      <>
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleDeleteArticle(post.id);
+                                          }}
+                                          className="px-2 py-1 bg-rose-700 text-white text-[10px] font-bold rounded-md cursor-pointer"
+                                        >
+                                          Confirm
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setConfirmDeleteArticleId(null);
+                                          }}
+                                          className="px-2 py-1 bg-[#E6E2D3] text-[#1A3020] text-[10px] font-semibold rounded-md cursor-pointer"
+                                        >
+                                          Cancel
+                                        </button>
+                                      </>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setConfirmDeleteArticleId(post.id);
+                                        }}
+                                        className="p-1.5 text-rose-600 hover:text-rose-800 rounded-md cursor-pointer"
+                                        title="Delete article"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    )}
                                   </div>
                                 </td>
                               </tr>

@@ -1,29 +1,24 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { 
-  Heart, 
-  ShieldCheck, 
-  ArrowRight, 
-  CheckCircle2, 
-  MapPin, 
-  BookOpen, 
-  Droplets, 
-  UtensilsCrossed, 
-  Truck, 
-  Users, 
-  HeartHandshake, 
-  Sparkles, 
-  FileText, 
+import {
+  Heart,
+  ShieldCheck,
+  ArrowRight,
+  CheckCircle2,
+  MapPin,
+  Users,
+  HeartHandshake,
+  Sparkles,
+  FileText,
   AlertTriangle,
-  ExternalLink,
   ChevronRight,
   Smile,
-  Globe2,
-  Lock
+  Globe2
 } from 'lucide-react';
 import { Project, Program, Story, BlogPost, ImpactMetric, SiteSettings, CurrencyCode } from '../types';
 import { formatCurrency } from '../lib/storage';
 import { AnimatedProgressBar } from '../components/common/AnimatedProgressBar';
+import { useI18n } from '../i18n/I18nContext';
 
 interface HomePageProps {
   onNavigate: (tab: string, meta?: any) => void;
@@ -54,104 +49,94 @@ export const HomePage: React.FC<HomePageProps> = ({
   posts,
   impactMetrics,
   siteSettings,
-  currency,
+  currency
 }) => {
-  const featuredAppeal = projects.find(p => p.urgentAppeal) || projects[0];
+  const { t } = useI18n();
+  const featuredAppeal = projects.find((p) => p.urgentAppeal) || projects[0];
   const activeProjectsList = projects.slice(0, 3);
-  const featuredStories = stories.filter(s => s.isPublished !== false).slice(0, 2);
-  const recentPosts = posts.filter(p => p.isPublished !== false).slice(0, 3);
+  const featuredStories = stories.filter((s) => s.isPublished !== false).slice(0, 2);
+  const recentPosts = posts.filter((p) => p.isPublished !== false).slice(0, 3);
 
   return (
     <div className="space-y-0">
-      
-      {/* =========================================================================
-          1. HERO SECTION
-          ========================================================================= */}
+      {/* 1. HERO SECTION */}
       <section className="relative bg-[#1A3020] text-white overflow-hidden bg-islamic-pattern pt-12 pb-20 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-32">
-        {/* Subtle decorative glow accents */}
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#F27D26]/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute bottom-0 left-10 w-80 h-80 bg-[#2C4D35]/30 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute top-0 end-1/4 w-96 h-96 bg-[#F27D26]/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute bottom-0 start-10 w-80 h-80 bg-[#2C4D35]/30 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
-            {/* Left Content */}
-            <motion.div 
-              className="lg:col-span-7 space-y-6 text-center lg:text-left"
+            <motion.div
+              className="lg:col-span-7 space-y-6 text-center lg:text-start"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
             >
-              
-              {/* Location Badge */}
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2C4D35] border border-[#E6E2D3]/20 text-[#F27D26] text-xs font-bold uppercase tracking-wider shadow-xs">
                 <MapPin className="w-3.5 h-3.5" />
-                <span>Lubowa • Kampala • Uganda</span>
+                <span>{t.home.hero.locationBadge}</span>
               </div>
 
-              {/* Main Headline */}
               <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
-                Giving Children Hope. <br className="hidden sm:inline" />
+                {t.home.hero.headlineLine1} <br className="hidden sm:inline" />
                 <span className="text-[#F27D26] underline decoration-[#F27D26]/40 decoration-4">
-                  Building Stronger Communities.
+                  {t.home.hero.headlineHighlight}
                 </span>
               </h1>
 
-              {/* Supporting Description */}
               <p className="text-base sm:text-lg text-[#E6E2D3]/90 max-w-2xl leading-relaxed mx-auto lg:mx-0">
-                Albernath Children's Foundation works to protect vulnerable children and support underserved communities through education, food security, healthcare, clean water and humanitarian relief.
+                {t.home.hero.subtitle}
               </p>
 
-              {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
                 <button
                   id="hero-donate-now-btn"
+                  type="button"
                   onClick={() => onOpenDonate()}
-                  className="w-full sm:w-auto px-8 py-4 bg-[#F27D26] hover:bg-[#d86c1e] text-white font-extrabold text-sm uppercase tracking-wider rounded-full shadow-xl transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto px-8 py-4 bg-[#F27D26] hover:bg-[#d86c1e] text-white font-extrabold text-sm uppercase tracking-wider rounded-full shadow-xl transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Heart className="w-5 h-5 fill-white" />
-                  <span>DONATE NOW</span>
+                  <span>{t.common.donateNow}</span>
                 </button>
 
                 <button
                   id="hero-our-work-btn"
+                  type="button"
                   onClick={() => onNavigate('programs')}
-                  className="w-full sm:w-auto px-7 py-4 bg-[#2C4D35] hover:bg-[#386043] text-white font-bold text-sm uppercase tracking-wider rounded-full border border-[#E6E2D3]/30 transition-colors flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto px-7 py-4 bg-[#2C4D35] hover:bg-[#386043] text-white font-bold text-sm uppercase tracking-wider rounded-full border border-[#E6E2D3]/30 transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>OUR WORK</span>
-                  <ArrowRight className="w-4 h-4 text-[#F27D26]" />
+                  <span>{t.home.hero.ctaOurWork}</span>
+                  <ArrowRight className="w-4 h-4 text-[#F27D26] rtl:rotate-180" />
                 </button>
 
                 <button
                   id="hero-volunteer-btn"
+                  type="button"
                   onClick={onOpenVolunteer}
-                  className="w-full sm:w-auto px-6 py-4 bg-transparent hover:bg-white/10 text-[#E6E2D3] font-semibold text-xs uppercase tracking-wider rounded-full transition-colors flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto px-6 py-4 bg-transparent hover:bg-white/10 text-[#E6E2D3] font-semibold text-xs uppercase tracking-wider rounded-full transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <HeartHandshake className="w-4 h-4 text-[#F27D26]" />
-                  <span>BECOME A VOLUNTEER</span>
+                  <span>{t.home.hero.ctaVolunteer}</span>
                 </button>
               </div>
 
-              {/* Micro Trust Proof */}
               <div className="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 text-xs text-[#E6E2D3]/80">
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-[#F27D26]" />
-                  <span>Founded in Uganda in 2019</span>
+                  <span>{t.home.hero.proofFounded}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-[#F27D26]" />
-                  <span>Child Protection Charter</span>
+                  <span>{t.home.hero.proofCharter}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-[#F27D26]" />
-                  <span>100% Direct Field Impact</span>
+                  <span>{t.home.hero.proofDirect}</span>
                 </div>
               </div>
-
             </motion.div>
 
-            {/* Right Hero Visual Card */}
-            <motion.div 
+            <motion.div
               className="lg:col-span-5 relative"
               initial={{ opacity: 0, scale: 0.98, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -160,193 +145,206 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-[#2C4D35] bg-[#142619]">
                 <img
                   src="/assets/aistudio/header_1_03cb16b9.png"
-                  alt="Albernath Children's Foundation team and children in Lubowa, Kampala"
+                  alt={t.home.hero.heroImageAlt}
                   className="w-full h-80 sm:h-96 object-cover object-center"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#142619] via-transparent to-transparent"></div>
 
-                {/* Floating Micro Badge on Image */}
-                <div className="absolute bottom-4 left-4 right-4 bg-[#FDFCF8]/95 backdrop-blur-md p-4 rounded-2xl text-[#1A3020] border border-[#E6E2D3] shadow-lg">
+                <div className="absolute bottom-4 start-4 end-4 bg-[#FDFCF8]/95 backdrop-blur-md p-4 rounded-2xl text-[#1A3020] border border-[#E6E2D3] shadow-lg">
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <span className="text-[11px] font-bold text-[#F27D26] uppercase tracking-wider bg-[#F27D26]/10 px-2 py-0.5 rounded-md">
-                      Featured Field Relief
+                      {t.home.hero.featuredBadge}
                     </span>
-                    <span className="text-[11px] text-[#5A5A40] font-medium">Karamoja & Kampala</span>
+                    <span className="text-[11px] text-[#5A5A40] font-medium">
+                      {t.home.hero.featuredLocation}
+                    </span>
                   </div>
                   <p className="text-xs font-bold text-[#1A3020] leading-tight">
-                    Emergency Food & Clean Water Distributions Underway
+                    {t.home.hero.featuredTitle}
                   </p>
                   <div className="mt-2 flex items-center justify-between text-[11px] pt-2 border-t border-[#E6E2D3]">
-                    <span className="text-[#1A3020] font-bold">100% Volunteer Driven</span>
+                    <span className="text-[#1A3020] font-bold">{t.home.hero.volunteerDriven}</span>
                     <button
+                      type="button"
                       onClick={() => onOpenDonate('Food Security')}
-                      className="text-[#F27D26] font-bold hover:underline"
+                      className="text-[#F27D26] font-bold hover:underline cursor-pointer"
                     >
-                      Support Relief →
+                      {t.home.hero.supportRelief}
                     </button>
                   </div>
                 </div>
               </div>
             </motion.div>
-
           </div>
         </div>
       </section>
 
-      {/* =========================================================================
-          2. TRUST / CREDIBILITY BAR
-          ========================================================================= */}
+      {/* 2. TRUST / CREDIBILITY BAR */}
       <section className="bg-[#F5F2EA] border-y border-[#E6E2D3] py-6 sm:py-8 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 items-center">
-            
             <div className="text-center p-2">
-              <span className="text-xs uppercase font-bold text-[#5A5A40] tracking-wider">Established</span>
-              <p className="text-base sm:text-lg font-bold text-[#1A3020]">Founded in 2019</p>
-              <p className="text-[11px] text-[#5A5A40]">Lubowa, Kampala</p>
+              <span className="text-xs uppercase font-bold text-[#5A5A40] tracking-wider">
+                {t.home.trustBar.establishedLabel}
+              </span>
+              <p className="text-base sm:text-lg font-bold text-[#1A3020]">
+                {t.home.trustBar.establishedValue}
+              </p>
+              <p className="text-[11px] text-[#5A5A40]">{t.home.trustBar.establishedSub}</p>
             </div>
 
-            <div className="text-center p-2 border-l border-[#E6E2D3]">
-              <span className="text-xs uppercase font-bold text-[#5A5A40] tracking-wider">Legal Entity</span>
-              <p className="text-base sm:text-lg font-bold text-[#1A3020]">Uganda-Based NGO</p>
-              <p className="text-[11px] text-[#5A5A40]">Humanitarian Organisation</p>
+            <div className="text-center p-2 border-s border-[#E6E2D3]">
+              <span className="text-xs uppercase font-bold text-[#5A5A40] tracking-wider">
+                {t.home.trustBar.entityLabel}
+              </span>
+              <p className="text-base sm:text-lg font-bold text-[#1A3020]">
+                {t.home.trustBar.entityValue}
+              </p>
+              <p className="text-[11px] text-[#5A5A40]">{t.home.trustBar.entitySub}</p>
             </div>
 
-            <div className="text-center p-2 border-l border-[#E6E2D3]">
-              <span className="text-xs uppercase font-bold text-[#5A5A40] tracking-wider">Primary Mandate</span>
-              <p className="text-base sm:text-lg font-bold text-[#1A3020]">Child-Focused Programs</p>
-              <p className="text-[11px] text-[#5A5A40]">Protection & Safeguarding</p>
+            <div className="text-center p-2 border-s border-[#E6E2D3]">
+              <span className="text-xs uppercase font-bold text-[#5A5A40] tracking-wider">
+                {t.home.trustBar.mandateLabel}
+              </span>
+              <p className="text-base sm:text-lg font-bold text-[#1A3020]">
+                {t.home.trustBar.mandateValue}
+              </p>
+              <p className="text-[11px] text-[#5A5A40]">{t.home.trustBar.mandateSub}</p>
             </div>
 
-            <div className="text-center p-2 border-l border-[#E6E2D3]">
-              <span className="text-xs uppercase font-bold text-[#5A5A40] tracking-wider">Operational Model</span>
-              <p className="text-base sm:text-lg font-bold text-[#1A3020]">Community-Led Support</p>
-              <p className="text-[11px] text-[#5A5A40]">Grassroots Engagement</p>
+            <div className="text-center p-2 border-s border-[#E6E2D3]">
+              <span className="text-xs uppercase font-bold text-[#5A5A40] tracking-wider">
+                {t.home.trustBar.modelLabel}
+              </span>
+              <p className="text-base sm:text-lg font-bold text-[#1A3020]">
+                {t.home.trustBar.modelValue}
+              </p>
+              <p className="text-[11px] text-[#5A5A40]">{t.home.trustBar.modelSub}</p>
             </div>
-
           </div>
 
-          {/* Registration Number Transparent Bar */}
           <div className="mt-4 pt-4 border-t border-[#E6E2D3] text-center">
-            <span className="inline-flex items-center gap-2 px-3 py-1 bg-[#FDFCF8] rounded-full border border-[#E6E2D3] text-[11px] text-[#1A3020]">
+            <span className="inline-flex flex-wrap items-center justify-center gap-2 px-3 py-1 bg-[#FDFCF8] rounded-full border border-[#E6E2D3] text-[11px] text-[#1A3020]">
               <ShieldCheck className="w-3.5 h-3.5 text-[#F27D26]" />
-              <span>Uganda NGO Registration Number: <strong className="font-mono text-[#1A3020]">{siteSettings.ngoRegistrationNumber}</strong></span>
-              <button 
+              <span>
+                {t.common.ngoRegNumberLabel}{' '}
+                <strong className="font-mono text-[#1A3020]">{siteSettings.ngoRegistrationNumber}</strong>
+              </span>
+              <button
+                type="button"
                 onClick={() => onNavigate('transparency')}
-                className="text-[#F27D26] underline font-bold hover:text-[#d86c1e] ml-1"
+                className="text-[#F27D26] underline font-bold hover:text-[#d86c1e] ms-1 cursor-pointer"
               >
-                View Regulatory Dossier
+                {t.home.trustBar.viewDossier}
               </button>
             </span>
           </div>
         </div>
       </section>
 
-      {/* =========================================================================
-          3. WHO WE ARE (Compassion in Action)
-          ========================================================================= */}
+      {/* 3. WHO WE ARE */}
       <section className="py-16 sm:py-24 bg-[#FDFCF8] bg-pattern-light">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
-            {/* Left image cluster */}
             <div className="lg:col-span-5 relative">
               <div className="relative rounded-3xl overflow-hidden shadow-xl border border-[#E6E2D3]">
                 <img
                   src="/assets/aistudio/who_we_are_84661448.png"
-                  alt="Albernath Children's Foundation co-founders in the Lubowa, Kampala office"
+                  alt={t.home.whoWeAre.foundersImageAlt}
                   className="w-full h-96 object-cover object-top"
                 />
               </div>
-              <div className="absolute -bottom-6 -right-6 hidden sm:block bg-[#1A3020] text-white p-5 rounded-2xl shadow-xl max-w-xs border border-[#2C4D35]">
+              <div className="absolute -bottom-6 -end-6 hidden sm:block bg-[#1A3020] text-white p-5 rounded-2xl shadow-xl max-w-xs border border-[#2C4D35]">
                 <p className="text-xs font-bold text-[#F27D26] uppercase tracking-wider mb-1">
-                  Co-Founders (2019)
+                  {t.home.whoWeAre.coFoundersBadge}
                 </p>
                 <p className="text-sm font-semibold leading-tight text-[#E6E2D3]">
-                  Established by Mr. Ssebandeke Nathan and Mr. Mawejje Herbert to uplift vulnerable children.
+                  {t.home.whoWeAre.coFoundersText}
                 </p>
               </div>
             </div>
 
-            {/* Right Story */}
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F2EA] text-[#1A3020] border border-[#E6E2D3] text-xs font-bold uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5 text-[#F27D26]" />
-                Who We Are
+                {t.home.whoWeAre.sectionBadge}
               </div>
 
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A3020] tracking-tight">
-                Compassion in Action
+                {t.home.whoWeAre.heading}
               </h2>
 
               <p className="text-base text-[#5A5A40] leading-relaxed">
-                Albernath Children's Foundation was established in 2019 by <strong className="text-[#1A3020]">Mr. Ssebandeke Nathan and Mr. Mawejje Herbert</strong> with the goal of improving the lives of children and disadvantaged communities across Uganda and refugee-hosting areas.
+                {t.home.whoWeAre.introBeforeStrong}{' '}
+                <strong className="text-[#1A3020]">{t.home.whoWeAre.introFounders}</strong>{' '}
+                {t.home.whoWeAre.introAfterStrong}
               </p>
 
               <div className="p-5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-2">
                 <h4 className="text-sm font-bold text-[#1A3020] flex items-center gap-2">
                   <Heart className="w-4 h-4 text-[#F27D26] fill-[#F27D26]" />
-                  The Spirit of Albernath
+                  {t.home.whoWeAre.spiritTitle}
                 </h4>
                 <p className="text-xs sm:text-sm text-[#5A5A40] leading-relaxed">
-                  Our work is guided by the core commitment to <strong>excellence, sincere kindness, and compassionate service</strong>. 
-                  In our humanitarian practice, it means serving every child with pristine accountability, dignified protection, and unconditional love.
+                  {t.home.whoWeAre.spiritDesc}
                 </p>
               </div>
 
-              {/* Mission / Vision / Values Quick Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
                 <div className="p-4 bg-white rounded-2xl border border-[#E6E2D3] shadow-xs">
-                  <h4 className="text-xs font-bold text-[#F27D26] uppercase tracking-wider mb-1">Our Mission</h4>
+                  <h4 className="text-xs font-bold text-[#F27D26] uppercase tracking-wider mb-1">
+                    {t.home.whoWeAre.missionTitle}
+                  </h4>
                   <p className="text-xs text-[#5A5A40] leading-normal">
-                    Protect vulnerable children through education, food security, healthcare, and humanitarian relief.
+                    {t.home.whoWeAre.missionDesc}
                   </p>
                 </div>
                 <div className="p-4 bg-white rounded-2xl border border-[#E6E2D3] shadow-xs">
-                  <h4 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider mb-1">Our Vision</h4>
+                  <h4 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider mb-1">
+                    {t.home.whoWeAre.visionTitle}
+                  </h4>
                   <p className="text-xs text-[#5A5A40] leading-normal">
-                    A society where every child grows up safe, nourished, educated, and filled with hope.
+                    {t.home.whoWeAre.visionDesc}
                   </p>
                 </div>
                 <div className="p-4 bg-white rounded-2xl border border-[#E6E2D3] shadow-xs">
-                  <h4 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider mb-1">Our Values</h4>
+                  <h4 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider mb-1">
+                    {t.home.whoWeAre.valuesTitle}
+                  </h4>
                   <p className="text-xs text-[#5A5A40] leading-normal">
-                    Compassion, Integrity, Dignity, Accountability, Child Protection & Transparency.
+                    {t.home.whoWeAre.valuesDesc}
                   </p>
                 </div>
               </div>
 
               <div className="pt-2">
                 <button
+                  type="button"
                   onClick={() => onNavigate('about')}
-                  className="inline-flex items-center gap-2 text-sm font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors"
+                  className="inline-flex items-center gap-2 text-sm font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors cursor-pointer"
                 >
-                  <span>Learn more about our founders and story</span>
-                  <ChevronRight className="w-4 h-4 text-[#F27D26]" />
+                  <span>{t.home.whoWeAre.learnMoreFounders}</span>
+                  <ChevronRight className="w-4 h-4 text-[#F27D26] rtl:rotate-180" />
                 </button>
               </div>
-
             </div>
-
           </div>
         </div>
       </section>
 
-      {/* =========================================================================
-          4. OUR PROGRAMS
-          ========================================================================= */}
+      {/* 4. OUR PROGRAMS */}
       <section className="py-16 sm:py-24 bg-white border-t border-[#E6E2D3]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          
           <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F2EA] text-[#F27D26] border border-[#E6E2D3] text-xs font-bold uppercase tracking-wider">
-              Core Humanitarian Verticals
+              {t.home.programs.badge}
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A3020] tracking-tight">
-              Our 8 Humanitarian Programs
+              {t.home.programs.heading}
             </h2>
             <p className="text-sm sm:text-base text-[#5A5A40] leading-relaxed">
-              Comprehensive, child-centered initiatives addressing root causes of vulnerability and delivering immediate life-saving relief.
+              {t.home.programs.subtitle}
             </p>
           </div>
 
@@ -357,7 +355,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="group bg-[#FDFCF8] hover:bg-white rounded-2xl overflow-hidden border border-[#E6E2D3] hover:border-[#F27D26] hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
-                  {/* Image */}
                   <div className="relative h-44 overflow-hidden">
                     <img
                       src={prog.image}
@@ -365,12 +362,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#1A3020]/80 via-transparent to-transparent"></div>
-                    <span className="absolute bottom-2.5 left-3 text-[11px] font-bold text-[#F27D26] uppercase tracking-wider">
-                      {prog.category.replace('_', ' ')}
+                    <span className="absolute bottom-2.5 start-3 text-[11px] font-bold text-[#F27D26] uppercase tracking-wider">
+                      {t.programsPage.categories[prog.category] || prog.category.replace('_', ' ')}
                     </span>
                   </div>
 
-                  {/* Content */}
                   <div className="p-5 space-y-2.5">
                     <h3 className="text-base font-bold text-[#1A3020] group-hover:text-[#F27D26] transition-colors leading-snug">
                       {prog.title}
@@ -381,21 +377,22 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
                 </div>
 
-                {/* Card footer CTA */}
                 <div className="p-5 pt-0 flex items-center justify-between border-t border-[#E6E2D3] mt-2">
                   <button
+                    type="button"
                     onClick={() => onNavigate('programs', { category: prog.category })}
-                    className="text-xs font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors flex items-center gap-1"
+                    className="text-xs font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors flex items-center gap-1 cursor-pointer"
                   >
-                    <span>Learn More</span>
-                    <ChevronRight className="w-3.5 h-3.5 text-[#F27D26]" />
+                    <span>{t.common.learnMore}</span>
+                    <ChevronRight className="w-3.5 h-3.5 text-[#F27D26] rtl:rotate-180" />
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => onOpenDonate(prog.title)}
-                    className="px-3.5 py-1.5 bg-[#F27D26] hover:bg-[#d86c1e] text-white text-xs font-bold rounded-full transition-colors"
+                    className="px-3.5 py-1.5 bg-[#F27D26] hover:bg-[#d86c1e] text-white text-xs font-bold rounded-full transition-colors cursor-pointer"
                   >
-                    Donate
+                    {t.common.donate}
                   </button>
                 </div>
               </div>
@@ -404,31 +401,27 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           <div className="mt-12 text-center">
             <button
+              type="button"
               onClick={() => onNavigate('programs')}
-              className="px-6 py-3 bg-[#1A3020] hover:bg-[#2C4D35] text-white text-xs sm:text-sm font-bold uppercase tracking-wider rounded-full shadow-md transition-colors inline-flex items-center gap-2"
+              className="px-6 py-3 bg-[#1A3020] hover:bg-[#2C4D35] text-white text-xs sm:text-sm font-bold uppercase tracking-wider rounded-full shadow-md transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
-              <span>Explore All Program Details & Objectives</span>
-              <ArrowRight className="w-4 h-4 text-[#F27D26]" />
+              <span>{t.home.programs.exploreAll}</span>
+              <ArrowRight className="w-4 h-4 text-[#F27D26] rtl:rotate-180" />
             </button>
           </div>
-
         </div>
       </section>
 
-      {/* =========================================================================
-          5. FEATURED EMERGENCY APPEAL
-          ========================================================================= */}
+      {/* 5. FEATURED EMERGENCY APPEAL */}
       {featuredAppeal && (
         <section className="py-16 bg-[#1A3020] text-white bg-islamic-pattern border-y border-[#2C4D35] relative overflow-hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="bg-[#2C4D35] rounded-3xl p-6 sm:p-10 border border-[#E6E2D3]/20 shadow-2xl">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                
-                {/* Left details */}
                 <div className="lg:col-span-7 space-y-4">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F27D26] text-white text-xs font-bold uppercase tracking-wider">
                     <AlertTriangle className="w-3.5 h-3.5" />
-                    Urgent Humanitarian Appeal
+                    {t.home.featuredAppeal.urgentBadge}
                   </div>
 
                   <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
@@ -444,14 +437,19 @@ export const HomePage: React.FC<HomePageProps> = ({
                     {featuredAppeal.situation}
                   </p>
 
-                  {/* Progress info */}
                   <div className="space-y-2 pt-2">
                     <div className="flex items-center justify-between text-xs font-semibold">
                       <span className="text-[#E6E2D3]">
-                        Raised: <strong className="text-white text-sm">{formatCurrency(featuredAppeal.amountRaised, currency)}</strong>
+                        {t.home.featuredAppeal.raisedLabel}{' '}
+                        <strong className="text-white text-sm">
+                          {formatCurrency(featuredAppeal.amountRaised, currency)}
+                        </strong>
                       </span>
                       <span className="text-[#E6E2D3]">
-                        Goal: <strong className="text-white text-sm">{formatCurrency(featuredAppeal.amountRequired, currency)}</strong>
+                        {t.home.featuredAppeal.goalLabel}{' '}
+                        <strong className="text-white text-sm">
+                          {formatCurrency(featuredAppeal.amountRequired, currency)}
+                        </strong>
                       </span>
                     </div>
 
@@ -464,29 +462,38 @@ export const HomePage: React.FC<HomePageProps> = ({
                       delay={0.2}
                     />
                     <div className="flex items-center justify-between text-[11px] text-[#E6E2D3]/80 pt-0.5">
-                      <span>{Math.min(100, Math.round((featuredAppeal.amountRaised / (featuredAppeal.amountRequired || 1)) * 100))}% Funded</span>
-                      <span className="text-[#F27D26] font-semibold">Direct Field Allocation</span>
+                      <span>
+                        {Math.min(
+                          100,
+                          Math.round((featuredAppeal.amountRaised / (featuredAppeal.amountRequired || 1)) * 100)
+                        )}
+                        % {t.home.featuredAppeal.fundedSuffix}
+                      </span>
+                      <span className="text-[#F27D26] font-semibold">
+                        {t.home.featuredAppeal.directAllocation}
+                      </span>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 pt-2">
                     <button
+                      type="button"
                       onClick={() => onOpenDonate(featuredAppeal.title)}
-                      className="px-6 py-3 bg-[#F27D26] hover:bg-[#d86c1e] text-white font-bold text-xs uppercase tracking-wider rounded-full shadow-lg transition-all flex items-center gap-2"
+                      className="px-6 py-3 bg-[#F27D26] hover:bg-[#d86c1e] text-white font-bold text-xs uppercase tracking-wider rounded-full shadow-lg transition-all flex items-center gap-2 cursor-pointer"
                     >
                       <Heart className="w-4 h-4 fill-white" />
-                      <span>Donate to this Emergency Appeal</span>
+                      <span>{t.home.featuredAppeal.donateAppealBtn}</span>
                     </button>
                     <button
+                      type="button"
                       onClick={() => onOpenProjectDetail(featuredAppeal)}
-                      className="px-5 py-3 bg-[#1A3020] hover:bg-[#25422e] text-[#E6E2D3] text-xs font-semibold uppercase tracking-wider rounded-full border border-[#E6E2D3]/30 transition-colors"
+                      className="px-5 py-3 bg-[#1A3020] hover:bg-[#25422e] text-[#E6E2D3] text-xs font-semibold uppercase tracking-wider rounded-full border border-[#E6E2D3]/30 transition-colors cursor-pointer"
                     >
-                      View Appeal Details
+                      {t.home.featuredAppeal.viewDetailsBtn}
                     </button>
                   </div>
                 </div>
 
-                {/* Right Image */}
                 <div className="lg:col-span-5">
                   <div className="rounded-2xl overflow-hidden shadow-xl border-2 border-[#E6E2D3]/30">
                     <img
@@ -496,124 +503,105 @@ export const HomePage: React.FC<HomePageProps> = ({
                     />
                   </div>
                 </div>
-
               </div>
             </div>
           </div>
         </section>
       )}
 
-      {/* =========================================================================
-          6. WHERE WE WORK (Uganda & Regional Focus)
-          ========================================================================= */}
+      {/* 6. WHERE WE WORK */}
       <section className="py-16 sm:py-24 bg-[#FDFCF8] bg-pattern-light">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          
           <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F2EA] text-[#1A3020] border border-[#E6E2D3] text-xs font-bold uppercase tracking-wider">
               <Globe2 className="w-3.5 h-3.5 text-[#F27D26]" />
-              Geographic Presence
+              {t.home.whereWeWork.badge}
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A3020] tracking-tight">
-              Where We Work
+              {t.home.whereWeWork.heading}
             </h2>
             <p className="text-sm sm:text-base text-[#5A5A40] leading-relaxed">
-              Operating directly from our headquarters in Lubowa, Kampala to Northern Uganda, refugee-hosting communities, and cross-border corridors.
+              {t.home.whereWeWork.subtitle}
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            
-            {/* Hub 1: Kampala */}
             <div className="bg-white p-6 rounded-2xl border border-[#E6E2D3] shadow-xs space-y-3">
               <div className="w-10 h-10 rounded-xl bg-[#F5F2EA] text-[#F27D26] flex items-center justify-center font-bold">
                 <MapPin className="w-5 h-5" />
               </div>
-              <span className="text-[11px] font-bold text-[#F27D26] uppercase tracking-wider bg-[#F27D26]/10 px-2 py-0.5 rounded-md">
-                Headquarters & Central Hub
+              <span className="text-[11px] font-bold text-[#F27D26] uppercase tracking-wider bg-[#F27D26]/10 px-2 py-0.5 rounded-md inline-block">
+                {t.home.whereWeWork.hub1Badge}
               </span>
-              <h3 className="text-lg font-bold text-[#1A3020]">Kampala & Suburbs</h3>
-              <p className="text-xs text-[#5A5A40] leading-relaxed">
-                Lubowa head office coordinating urban child protection desks, vulnerable school kits, and community food parcel distribution across Makindye-Ssabagabo and greater Kampala.
-              </p>
+              <h3 className="text-lg font-bold text-[#1A3020]">{t.home.whereWeWork.hub1Title}</h3>
+              <p className="text-xs text-[#5A5A40] leading-relaxed">{t.home.whereWeWork.hub1Desc}</p>
               <div className="text-xs text-[#1A3020] font-bold pt-2 border-t border-[#E6E2D3]">
-                Active Projects: School Supplies & Family Nutrition
+                {t.home.whereWeWork.hub1Projects}
               </div>
             </div>
 
-            {/* Hub 2: Karamoja */}
             <div className="bg-white p-6 rounded-2xl border border-[#E6E2D3] shadow-xs space-y-3">
               <div className="w-10 h-10 rounded-xl bg-[#F5F2EA] text-[#F27D26] flex items-center justify-center font-bold">
                 <AlertTriangle className="w-5 h-5" />
               </div>
-              <span className="text-[11px] font-bold text-[#F27D26] uppercase tracking-wider bg-[#F27D26]/10 px-2 py-0.5 rounded-md">
-                Northern Uganda Relief
+              <span className="text-[11px] font-bold text-[#F27D26] uppercase tracking-wider bg-[#F27D26]/10 px-2 py-0.5 rounded-md inline-block">
+                {t.home.whereWeWork.hub2Badge}
               </span>
-              <h3 className="text-lg font-bold text-[#1A3020]">Karamoja Sub-Region</h3>
-              <p className="text-xs text-[#5A5A40] leading-relaxed">
-                Emergency drought response, therapeutic flour distribution, and child nutrition monitoring in remote manyattas across Kotido and Moroto districts.
-              </p>
+              <h3 className="text-lg font-bold text-[#1A3020]">{t.home.whereWeWork.hub2Title}</h3>
+              <p className="text-xs text-[#5A5A40] leading-relaxed">{t.home.whereWeWork.hub2Desc}</p>
               <div className="text-xs text-[#1A3020] font-bold pt-2 border-t border-[#E6E2D3]">
-                Active Projects: Drought Relief & Malnutrition Screening
+                {t.home.whereWeWork.hub2Projects}
               </div>
             </div>
 
-            {/* Hub 3: Refugee Settlements */}
             <div className="bg-white p-6 rounded-2xl border border-[#E6E2D3] shadow-xs space-y-3">
               <div className="w-10 h-10 rounded-xl bg-[#F5F2EA] text-[#1A3020] flex items-center justify-center font-bold">
                 <Users className="w-5 h-5" />
               </div>
-              <span className="text-[11px] font-bold text-[#1A3020] uppercase tracking-wider bg-[#F5F2EA] px-2 py-0.5 rounded-md border border-[#E6E2D3]">
-                Displaced Families
+              <span className="text-[11px] font-bold text-[#1A3020] uppercase tracking-wider bg-[#F5F2EA] px-2 py-0.5 rounded-md border border-[#E6E2D3] inline-block">
+                {t.home.whereWeWork.hub3Badge}
               </span>
-              <h3 className="text-lg font-bold text-[#1A3020]">Refugee Settlements</h3>
-              <p className="text-xs text-[#5A5A40] leading-relaxed">
-                Safe learning environments, psychosocial circles, and emergency basic kits in West Nile settlements (Yumbe, Adjumani) and South Sudan border crossings.
-              </p>
+              <h3 className="text-lg font-bold text-[#1A3020]">{t.home.whereWeWork.hub3Title}</h3>
+              <p className="text-xs text-[#5A5A40] leading-relaxed">{t.home.whereWeWork.hub3Desc}</p>
               <div className="text-xs text-[#1A3020] font-bold pt-2 border-t border-[#E6E2D3]">
-                Active Projects: Safe Spaces & School Access
+                {t.home.whereWeWork.hub3Projects}
               </div>
             </div>
-
           </div>
 
           <div className="mt-8 text-center">
             <button
+              type="button"
               onClick={() => onNavigate('where-we-work')}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors cursor-pointer"
             >
-              <span>Explore full interactive map and field locations</span>
-              <ChevronRight className="w-4 h-4 text-[#F27D26]" />
+              <span>{t.home.whereWeWork.exploreMapCta}</span>
+              <ChevronRight className="w-4 h-4 text-[#F27D26] rtl:rotate-180" />
             </button>
           </div>
-
         </div>
       </section>
 
-      {/* =========================================================================
-          7. CURRENT PROJECTS
-          ========================================================================= */}
+      {/* 7. CURRENT PROJECTS */}
       <section className="py-16 sm:py-24 bg-white border-t border-[#E6E2D3]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
             <div className="space-y-2 max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F2EA] text-[#F27D26] border border-[#E6E2D3] text-xs font-bold uppercase tracking-wider">
-                Documented Field Initiatives
+                {t.home.projects.badge}
               </div>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A3020] tracking-tight">
-                Featured Humanitarian Projects
+                {t.home.projects.heading}
               </h2>
-              <p className="text-sm text-[#5A5A40]">
-                Real, verifiable humanitarian projects delivering essential support. All figures managed directly by our administration.
-              </p>
+              <p className="text-sm text-[#5A5A40]">{t.home.projects.subtitle}</p>
             </div>
 
             <button
+              type="button"
               onClick={() => onNavigate('projects')}
-              className="px-5 py-2.5 bg-[#F5F2EA] hover:bg-[#E6E2D3] text-[#1A3020] font-bold text-xs uppercase tracking-wider rounded-full transition-colors shrink-0"
+              className="px-5 py-2.5 bg-[#F5F2EA] hover:bg-[#E6E2D3] text-[#1A3020] font-bold text-xs uppercase tracking-wider rounded-full transition-colors shrink-0 cursor-pointer"
             >
-              View All Projects ({projects.length}) →
+              {t.home.projects.viewAllPrefix} ({projects.length}) →
             </button>
           </div>
 
@@ -626,17 +614,16 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className="bg-[#FDFCF8] rounded-2xl overflow-hidden border border-[#E6E2D3] shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
                 >
                   <div>
-                    {/* Image */}
                     <div className="relative h-48 overflow-hidden">
                       <img
                         src={proj.heroImage}
                         alt={proj.title}
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute top-3 left-3 flex gap-1">
+                      <div className="absolute top-3 start-3 flex gap-1">
                         {proj.urgentAppeal && (
                           <span className="px-2 py-0.5 rounded-md bg-[#F27D26] text-white text-[10px] font-extrabold uppercase tracking-wider">
-                            Urgent Appeal
+                            {t.home.projects.urgentBadge}
                           </span>
                         )}
                         <span className="px-2 py-0.5 rounded-md bg-[#1A3020]/90 text-[#E6E2D3] text-[10px] font-bold uppercase">
@@ -645,7 +632,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                       </div>
                     </div>
 
-                    {/* Content */}
                     <div className="p-5 space-y-3">
                       <div className="flex items-center gap-1.5 text-xs text-[#F27D26] font-semibold">
                         <MapPin className="w-3.5 h-3.5" />
@@ -660,14 +646,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                         {proj.situation}
                       </p>
 
-                      {/* Progress */}
                       <div className="space-y-1.5 pt-2">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-bold text-[#1A3020]">
                             {formatCurrency(proj.amountRaised, currency)}
                           </span>
                           <span className="text-[#5A5A40] text-[11px]">
-                            Goal: {formatCurrency(proj.amountRequired, currency)}
+                            {t.home.projects.goalPrefix} {formatCurrency(proj.amountRequired, currency)}
                           </span>
                         </div>
                         <AnimatedProgressBar
@@ -679,53 +664,54 @@ export const HomePage: React.FC<HomePageProps> = ({
                           delay={0.15}
                         />
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-[10px] text-[#5A5A40] font-medium">Verified Progress</span>
-                          <span className="text-[11px] text-[#1A3020] font-bold">{pct}% Funded</span>
+                          <span className="text-[10px] text-[#5A5A40] font-medium">
+                            {t.home.projects.verifiedProgress}
+                          </span>
+                          <span className="text-[11px] text-[#1A3020] font-bold">
+                            {pct}% {t.home.projects.fundedSuffix}
+                          </span>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Actions */}
                   <div className="p-5 pt-0 flex items-center justify-between gap-2 border-t border-[#E6E2D3] mt-2">
                     <button
+                      type="button"
                       onClick={() => onOpenProjectDetail(proj)}
-                      className="text-xs font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors"
+                      className="text-xs font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors cursor-pointer"
                     >
-                      Details & Updates
+                      {t.home.projects.detailsUpdates}
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => onOpenDonate(proj.title)}
-                      className="px-4 py-2 bg-[#F27D26] hover:bg-[#d86c1e] text-white font-bold text-xs uppercase tracking-wider rounded-full shadow-xs transition-colors"
+                      className="px-4 py-2 bg-[#F27D26] hover:bg-[#d86c1e] text-white font-bold text-xs uppercase tracking-wider rounded-full shadow-xs transition-colors cursor-pointer"
                     >
-                      Donate
+                      {t.common.donate}
                     </button>
                   </div>
                 </div>
               );
             })}
           </div>
-
         </div>
       </section>
 
-      {/* =========================================================================
-          8. OUR IMPACT (Truthful Placeholders / Verified Metrics)
-          ========================================================================= */}
+      {/* 8. OUR IMPACT */}
       <section className="py-16 sm:py-20 bg-[#1A3020] text-white bg-islamic-pattern">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          
           <div className="text-center max-w-2xl mx-auto space-y-2 mb-12">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2C4D35] text-[#F27D26] text-xs font-bold uppercase tracking-wider border border-[#E6E2D3]/20">
               <ShieldCheck className="w-3.5 h-3.5" />
-              Verified & Transparent Reporting
+              {t.home.impact.badge}
             </div>
             <h2 className="text-3xl font-extrabold text-white tracking-tight">
-              Our Impact in the Field
+              {t.home.impact.heading}
             </h2>
             <p className="text-xs sm:text-sm text-[#E6E2D3]/80 leading-relaxed">
-              We strictly uphold truthfulness: All metrics reflect documented field records or clearly indicated verification audits.
+              {t.home.impact.subtitle}
             </p>
           </div>
 
@@ -744,42 +730,35 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <p className="text-xs font-bold text-[#F27D26] uppercase tracking-wider">
                   {m.label}
                 </p>
-                <p className="text-[11px] text-[#E6E2D3]/80 leading-relaxed">
-                  {m.description}
-                </p>
+                <p className="text-[11px] text-[#E6E2D3]/80 leading-relaxed">{m.description}</p>
               </div>
             ))}
           </div>
 
           <div className="mt-8 text-center text-xs text-[#E6E2D3]/80">
-            <span>Want to review our full transparency records? </span>
+            <span>{t.home.impact.transparencyPrompt} </span>
             <button
+              type="button"
               onClick={() => onNavigate('transparency')}
-              className="text-[#F27D26] font-bold underline hover:text-white"
+              className="text-[#F27D26] font-bold underline hover:text-white cursor-pointer"
             >
-              Visit Transparency & Audits Page →
+              {t.home.impact.transparencyLink}
             </button>
           </div>
-
         </div>
       </section>
 
-      {/* =========================================================================
-          9. STORIES OF HOPE (Safeguarding & Privacy compliant)
-          ========================================================================= */}
+      {/* 9. STORIES OF HOPE */}
       <section className="py-16 sm:py-24 bg-[#FDFCF8] bg-pattern-light">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          
           <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F2EA] text-[#F27D26] border border-[#E6E2D3] text-xs font-bold uppercase tracking-wider">
-              Real Transformations
+              {t.home.stories.badge}
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A3020] tracking-tight">
-              Stories of Hope
+              {t.home.stories.heading}
             </h2>
-            <p className="text-sm text-[#5A5A40] leading-relaxed">
-              Dignified humanitarian updates showcasing positive impact. In compliance with our Child Safeguarding charter, names are protected.
-            </p>
+            <p className="text-sm text-[#5A5A40] leading-relaxed">{t.home.stories.subtitle}</p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -797,143 +776,149 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <span>{story.location}</span>
                   </p>
 
-                  <h3 className="text-xl font-bold text-[#1A3020] leading-snug">
-                    {story.title}
-                  </h3>
+                  <h3 className="text-xl font-bold text-[#1A3020] leading-snug">{story.title}</h3>
 
                   <p className="text-xs sm:text-sm text-[#5A5A40] leading-relaxed">
                     {story.summary}
                   </p>
 
                   <div className="p-3 bg-[#F5F2EA] rounded-xl border border-[#E6E2D3] text-xs text-[#1A3020]">
-                    <strong>Outcome: </strong> {story.impactOutcome}
+                    <strong>{t.home.stories.outcomeLabel} </strong>
+                    {story.impactOutcome}
                   </div>
 
-                  <p className="text-[10px] text-[#5A5A40] italic">
-                    {story.safeguardingNotice}
-                  </p>
+                  <p className="text-[10px] text-[#5A5A40] italic">{story.safeguardingNotice}</p>
                 </div>
 
                 <div className="pt-2 border-t border-[#E6E2D3] flex items-center justify-between">
                   <button
+                    type="button"
                     onClick={() => onOpenStoryDetail(story)}
-                    className="text-xs font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors flex items-center gap-1"
+                    className="text-xs font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors flex items-center gap-1 cursor-pointer"
                   >
-                    <span>Read Full Story</span>
-                    <ChevronRight className="w-3.5 h-3.5 text-[#F27D26]" />
+                    <span>{t.common.readFullStory}</span>
+                    <ChevronRight className="w-3.5 h-3.5 text-[#F27D26] rtl:rotate-180" />
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => onOpenDonate()}
-                    className="text-xs font-bold text-[#F27D26] hover:underline"
+                    className="text-xs font-bold text-[#F27D26] hover:underline cursor-pointer"
                   >
-                    Support Similar Children
+                    {t.home.stories.supportSimilar}
                   </button>
                 </div>
               </div>
             ))}
           </div>
-
         </div>
       </section>
 
-      {/* =========================================================================
-          10. HOW YOUR DONATION HELPS
-          ========================================================================= */}
+      {/* 10. HOW YOUR DONATION HELPS */}
       <section className="py-16 bg-white border-t border-[#E6E2D3]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
             <h2 className="text-3xl font-extrabold text-[#1A3020] tracking-tight">
-              How Your Charitable Gift is Used
+              {t.home.donationUses.heading}
             </h2>
-            <p className="text-sm text-[#5A5A40]">
-              Clear, transparent conversion of donor generosity into direct on-the-ground support in Uganda.
-            </p>
+            <p className="text-sm text-[#5A5A40]">{t.home.donationUses.subtitle}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            
             <div className="p-6 bg-[#FDFCF8] rounded-2xl border border-[#E6E2D3] space-y-2 text-center">
-              <div className="text-2xl font-extrabold text-[#F27D26] font-mono">$25 USD</div>
-              <h3 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider">Scholastic Learning Kit</h3>
+              <div className="text-2xl font-extrabold text-[#F27D26] font-mono">
+                {t.home.donationUses.tier1Amount}
+              </div>
+              <h3 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider">
+                {t.home.donationUses.tier1Title}
+              </h3>
               <p className="text-xs text-[#5A5A40] leading-relaxed">
-                Provides a waterproof backpack, comprehensive notebooks, mathematical sets, and pens for a primary student.
+                {t.home.donationUses.tier1Desc}
               </p>
             </div>
 
             <div className="p-6 bg-[#FDFCF8] rounded-2xl border border-[#E6E2D3] space-y-2 text-center">
-              <div className="text-2xl font-extrabold text-[#F27D26] font-mono">$50 USD</div>
-              <h3 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider">Family Food Hamper</h3>
+              <div className="text-2xl font-extrabold text-[#F27D26] font-mono">
+                {t.home.donationUses.tier2Amount}
+              </div>
+              <h3 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider">
+                {t.home.donationUses.tier2Title}
+              </h3>
               <p className="text-xs text-[#5A5A40] leading-relaxed">
-                Supplies a full month of dry rations (posho, high-protein beans, enriched cooking oil, and salt) for a vulnerable family.
+                {t.home.donationUses.tier2Desc}
               </p>
             </div>
 
             <div className="p-6 bg-[#FDFCF8] rounded-2xl border border-[#E6E2D3] space-y-2 text-center">
-              <div className="text-2xl font-extrabold text-[#F27D26] font-mono">$100 USD</div>
-              <h3 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider">Emergency Relief & Bedding</h3>
+              <div className="text-2xl font-extrabold text-[#F27D26] font-mono">
+                {t.home.donationUses.tier3Amount}
+              </div>
+              <h3 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider">
+                {t.home.donationUses.tier3Title}
+              </h3>
               <p className="text-xs text-[#5A5A40] leading-relaxed">
-                Delivers thermal blankets, sleeping mats, hygiene sets, and emergency nutrition to displaced children.
+                {t.home.donationUses.tier3Desc}
               </p>
             </div>
 
             <div className="p-6 bg-[#FDFCF8] rounded-2xl border border-[#E6E2D3] space-y-2 text-center">
-              <div className="text-2xl font-extrabold text-[#F27D26] font-mono">$250+ USD</div>
-              <h3 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider">Clean Water Well Share</h3>
+              <div className="text-2xl font-extrabold text-[#F27D26] font-mono">
+                {t.home.donationUses.tier4Amount}
+              </div>
+              <h3 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider">
+                {t.home.donationUses.tier4Title}
+              </h3>
               <p className="text-xs text-[#5A5A40] leading-relaxed">
-                Contributes directly to deep community borehole drilling, solar pumping, and clean water access for an entire village.
+                {t.home.donationUses.tier4Desc}
               </p>
             </div>
-
           </div>
 
           <div className="mt-8 text-center">
             <button
+              type="button"
               onClick={() => onOpenDonate()}
-              className="px-8 py-3.5 bg-[#F27D26] hover:bg-[#d86c1e] text-white font-bold text-xs uppercase tracking-wider rounded-full shadow-md transition-all inline-flex items-center gap-2"
+              className="px-8 py-3.5 bg-[#F27D26] hover:bg-[#d86c1e] text-white font-bold text-xs uppercase tracking-wider rounded-full shadow-md transition-all inline-flex items-center gap-2 cursor-pointer"
             >
               <Heart className="w-4 h-4 fill-white" />
-              <span>Make a Gift Today</span>
+              <span>{t.home.donationUses.makeGiftBtn}</span>
             </button>
           </div>
         </div>
       </section>
 
-      {/* =========================================================================
-          11. GET INVOLVED
-          ========================================================================= */}
+      {/* 11. GET INVOLVED */}
       <section className="py-16 sm:py-24 bg-[#FDFCF8] bg-pattern-light">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          
           <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F2EA] text-[#1A3020] border border-[#E6E2D3] text-xs font-bold uppercase tracking-wider">
-              Partnership & Volunteering
+              {t.home.getInvolved.badge}
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A3020] tracking-tight">
-              Get Involved With Albernath
+              {t.home.getInvolved.heading}
             </h2>
-            <p className="text-sm text-[#5A5A40] leading-relaxed">
-              We welcome individuals, community groups, schools, NGOs, and partners to join hands in humanitarian service.
-            </p>
+            <p className="text-sm text-[#5A5A40] leading-relaxed">{t.home.getInvolved.subtitle}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            
             <div className="bg-white p-6 rounded-2xl border border-[#E6E2D3] shadow-xs space-y-3 flex flex-col justify-between">
               <div className="space-y-2">
                 <div className="w-10 h-10 rounded-xl bg-[#F5F2EA] text-[#F27D26] flex items-center justify-center font-bold">
                   <HeartHandshake className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-bold text-[#1A3020]">Become a Volunteer</h3>
+                <h3 className="text-lg font-bold text-[#1A3020]">
+                  {t.home.getInvolved.volunteerTitle}
+                </h3>
                 <p className="text-xs text-[#5A5A40] leading-relaxed">
-                  Join our grassroots mobilizers in Kampala, Northern Uganda, and field hubs. Assist with scholastic drives, health days, and logistics.
+                  {t.home.getInvolved.volunteerDesc}
                 </p>
               </div>
               <button
+                type="button"
                 onClick={onOpenVolunteer}
-                className="w-full py-2.5 bg-[#F5F2EA] hover:bg-[#1A3020] hover:text-white text-[#1A3020] font-bold text-xs uppercase tracking-wider rounded-full transition-colors"
+                className="w-full py-2.5 bg-[#F5F2EA] hover:bg-[#1A3020] hover:text-white text-[#1A3020] font-bold text-xs uppercase tracking-wider rounded-full transition-colors cursor-pointer"
               >
-                Apply as Volunteer →
+                {t.home.getInvolved.volunteerCta}
               </button>
             </div>
 
@@ -942,16 +927,19 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="w-10 h-10 rounded-xl bg-[#F5F2EA] text-[#1A3020] flex items-center justify-center font-bold">
                   <Users className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-bold text-[#1A3020]">Partner With Us</h3>
+                <h3 className="text-lg font-bold text-[#1A3020]">
+                  {t.home.getInvolved.partnerTitle}
+                </h3>
                 <p className="text-xs text-[#5A5A40] leading-relaxed">
-                  For community associations, international foundations, and development agencies seeking trusted local execution in Uganda.
+                  {t.home.getInvolved.partnerDesc}
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => onNavigate('get-involved')}
-                className="w-full py-2.5 bg-[#F5F2EA] hover:bg-[#1A3020] hover:text-white text-[#1A3020] font-bold text-xs uppercase tracking-wider rounded-full transition-colors"
+                className="w-full py-2.5 bg-[#F5F2EA] hover:bg-[#1A3020] hover:text-white text-[#1A3020] font-bold text-xs uppercase tracking-wider rounded-full transition-colors cursor-pointer"
               >
-                Partnership Inquiry →
+                {t.home.getInvolved.partnerCta}
               </button>
             </div>
 
@@ -960,75 +948,73 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="w-10 h-10 rounded-xl bg-[#F5F2EA] text-[#F27D26] flex items-center justify-center font-bold">
                   <FileText className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-bold text-[#1A3020]">Sponsor a Project</h3>
+                <h3 className="text-lg font-bold text-[#1A3020]">
+                  {t.home.getInvolved.sponsorTitle}
+                </h3>
                 <p className="text-xs text-[#5A5A40] leading-relaxed">
-                  Directly fund a complete village borehole, classroom rehabilitation, or seasonal relief hamper campaign.
+                  {t.home.getInvolved.sponsorDesc}
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => onNavigate('get-involved')}
-                className="w-full py-2.5 bg-[#F5F2EA] hover:bg-[#1A3020] hover:text-white text-[#1A3020] font-bold text-xs uppercase tracking-wider rounded-full transition-colors"
+                className="w-full py-2.5 bg-[#F5F2EA] hover:bg-[#1A3020] hover:text-white text-[#1A3020] font-bold text-xs uppercase tracking-wider rounded-full transition-colors cursor-pointer"
               >
-                Sponsor Project Details →
+                {t.home.getInvolved.sponsorCta}
               </button>
             </div>
-
           </div>
-
         </div>
       </section>
 
-      {/* =========================================================================
-          12. TRANSPARENCY & ACCOUNTABILITY TEASER
-          ========================================================================= */}
+      {/* 12. TRANSPARENCY & ACCOUNTABILITY TEASER */}
       <section className="py-14 bg-white border-y border-[#E6E2D3]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="bg-[#FDFCF8] rounded-2xl p-6 sm:p-8 border border-[#E6E2D3] flex flex-col lg:flex-row items-center justify-between gap-6">
-            <div className="space-y-2 max-w-2xl text-center lg:text-left">
+            <div className="space-y-2 max-w-2xl text-center lg:text-start">
               <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F27D26] uppercase tracking-wider">
                 <ShieldCheck className="w-4 h-4 text-[#F27D26]" />
-                Trust & Governance
+                {t.home.transparencyTeaser.badge}
               </div>
               <h3 className="text-xl sm:text-2xl font-bold text-[#1A3020]">
-                100% Commitment to Financial Transparency & Child Safeguarding
+                {t.home.transparencyTeaser.heading}
               </h3>
               <p className="text-xs sm:text-sm text-[#5A5A40] leading-relaxed">
-                Download our Child Safeguarding Policy, Anti-Fraud Framework, and view our Uganda NGO compliance documentation.
+                {t.home.transparencyTeaser.desc}
               </p>
             </div>
 
             <button
+              type="button"
               onClick={() => onNavigate('transparency')}
-              className="px-6 py-3 bg-[#1A3020] hover:bg-[#2C4D35] text-white font-bold text-xs uppercase tracking-wider rounded-full shadow-md transition-colors shrink-0 flex items-center gap-2"
+              className="px-6 py-3 bg-[#1A3020] hover:bg-[#2C4D35] text-white font-bold text-xs uppercase tracking-wider rounded-full shadow-md transition-colors shrink-0 flex items-center gap-2 cursor-pointer"
             >
               <FileText className="w-4 h-4 text-[#F27D26]" />
-              <span>Explore Transparency Portal</span>
+              <span>{t.home.transparencyTeaser.cta}</span>
             </button>
           </div>
         </div>
       </section>
 
-      {/* =========================================================================
-          13. LATEST NEWS & ARTICLES
-          ========================================================================= */}
+      {/* 13. LATEST NEWS & ARTICLES */}
       <section className="py-16 sm:py-24 bg-[#FDFCF8] bg-pattern-light">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F2EA] text-[#F27D26] border border-[#E6E2D3] text-xs font-bold uppercase tracking-wider">
-                Field Dispatches
+                {t.home.news.badge}
               </div>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A3020] tracking-tight">
-                Latest News & Foundation Updates
+                {t.home.news.heading}
               </h2>
             </div>
 
             <button
+              type="button"
               onClick={() => onNavigate('news-stories')}
-              className="text-xs sm:text-sm font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors"
+              className="text-xs sm:text-sm font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors cursor-pointer"
             >
-              View All Articles →
+              {t.home.news.viewAll}
             </button>
           </div>
 
@@ -1068,72 +1054,62 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
 
                 <div className="p-5 pt-0 text-xs font-bold text-[#1A3020] flex items-center gap-1">
-                  <span>Read Article</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#F27D26]" />
+                  <span>{t.common.readArticle}</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-[#F27D26] rtl:rotate-180" />
                 </div>
               </div>
             ))}
           </div>
-
         </div>
       </section>
 
-      {/* =========================================================================
-          14. NEWSLETTER TEASER
-          ========================================================================= */}
-      {/* (Integrated cleanly within footer and page rhythm) */}
-
-      {/* =========================================================================
-          15. FINAL DONATION CTA
-          ========================================================================= */}
+      {/* 14. FINAL DONATION CTA */}
       <section className="py-20 bg-[#1A3020] text-white bg-islamic-pattern text-center relative overflow-hidden">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10 space-y-6">
-          
           <div className="w-16 h-16 rounded-2xl bg-[#F27D26] text-white flex items-center justify-center mx-auto shadow-xl">
             <Heart className="w-8 h-8 fill-white" />
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-            Every Child Deserves Safety, Education and Hope.
+            {t.home.finalCta.heading}
           </h2>
 
           <p className="text-base sm:text-lg text-[#E6E2D3]/90 max-w-2xl mx-auto leading-relaxed">
-            Together, we can help vulnerable children and communities build safer, healthier and more hopeful futures across Uganda and beyond.
+            {t.home.finalCta.subtitle}
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
             <button
               id="final-cta-donate-btn"
+              type="button"
               onClick={() => onOpenDonate()}
-              className="w-full sm:w-auto px-9 py-4 bg-[#F27D26] hover:bg-[#d86c1e] text-white font-extrabold text-xs uppercase tracking-wider rounded-full shadow-xl transition-all transform hover:-translate-y-0.5"
+              className="w-full sm:w-auto px-9 py-4 bg-[#F27D26] hover:bg-[#d86c1e] text-white font-extrabold text-xs uppercase tracking-wider rounded-full shadow-xl transition-all transform hover:-translate-y-0.5 cursor-pointer"
             >
-              DONATE NOW
+              {t.common.donateNow}
             </button>
 
             <button
               id="final-cta-volunteer-btn"
+              type="button"
               onClick={onOpenVolunteer}
-              className="w-full sm:w-auto px-8 py-4 bg-[#2C4D35] hover:bg-[#386043] text-white font-bold text-xs uppercase tracking-wider rounded-full border border-[#E6E2D3]/30 transition-colors"
+              className="w-full sm:w-auto px-8 py-4 bg-[#2C4D35] hover:bg-[#386043] text-white font-bold text-xs uppercase tracking-wider rounded-full border border-[#E6E2D3]/30 transition-colors cursor-pointer"
             >
-              BECOME A VOLUNTEER
+              {t.home.finalCta.volunteerBtn}
             </button>
 
             <button
               id="final-cta-partner-btn"
+              type="button"
               onClick={() => onNavigate('get-involved')}
-              className="w-full sm:w-auto px-7 py-4 bg-transparent hover:bg-white/10 text-[#E6E2D3] font-semibold text-xs uppercase tracking-wider rounded-full transition-colors"
+              className="w-full sm:w-auto px-7 py-4 bg-transparent hover:bg-white/10 text-[#E6E2D3] font-semibold text-xs uppercase tracking-wider rounded-full transition-colors cursor-pointer"
             >
-              PARTNER WITH US
+              {t.home.finalCta.partnerBtn}
             </button>
           </div>
 
-          <p className="text-xs text-[#E6E2D3]/70 pt-4">
-            Headquartered in Lubowa, Kampala, Uganda • Est. 2019
-          </p>
-
+          <p className="text-xs text-[#E6E2D3]/70 pt-4">{t.home.finalCta.hqNote}</p>
         </div>
       </section>
-
     </div>
   );
 };

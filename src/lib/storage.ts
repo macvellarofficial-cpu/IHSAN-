@@ -50,6 +50,10 @@ import {
   syncSafeguardingReportToSupabase,
   syncNewsletterSubscriberToSupabase,
   syncBlogPostsToSupabase,
+  upsertBlogPostToSupabase,
+  deleteBlogPostFromSupabase,
+  upsertStoryToSupabase,
+  uploadFoundationImage,
   replaceLegacyEditorialInSupabase,
   updateVolunteerStatusInSupabase,
   updateSafeguardingStatusInSupabase,
@@ -302,6 +306,25 @@ export const deleteTransparencyReport = async (
 
 export const saveBlogPosts = async (posts: BlogPost[]) => {
   return syncBlogPostsToSupabase(posts);
+};
+
+export const saveBlogPost = async (post: BlogPost) => {
+  return upsertBlogPostToSupabase(post);
+};
+
+export const deleteBlogPost = async (id: string) => {
+  return deleteBlogPostFromSupabase(id);
+};
+
+export const saveStory = async (story: Story) => {
+  return upsertStoryToSupabase(story);
+};
+
+export const uploadProjectOrArticleImage = async (
+  file: File,
+  folder: 'projects' | 'articles'
+) => {
+  return uploadFoundationImage(file, folder);
 };
 
 export const saveStories = async (stories: Story[], currentPosts: BlogPost[] = INITIAL_BLOG_POSTS) => {

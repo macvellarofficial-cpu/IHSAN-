@@ -395,6 +395,8 @@ export const mapBlogPostRow = (row: any): BlogPost => {
       category: row.category || canonical.category,
       author: row.author || canonical.author,
       featuredImage: hasLegacyUnsplash ? canonical.featuredImage : remoteImage,
+      imageAltText: row.image_alt_text || canonical.imageAltText,
+      featuredImagePrompt: row.featured_image_prompt || canonical.featuredImagePrompt,
       seoTitle: row.seo_title || canonical.seoTitle,
       metaDescription: row.meta_description || canonical.metaDescription,
       summary: row.summary || canonical.summary,
@@ -409,8 +411,27 @@ export const mapBlogPostRow = (row: any): BlogPost => {
           : canonical.sections,
       content: row.content || canonical.content,
       tags: Array.isArray(row.tags) && row.tags.length > 0 ? row.tags : canonical.tags,
+      focusKeywords:
+        Array.isArray(row.focus_keywords) && row.focus_keywords.length > 0
+          ? row.focus_keywords
+          : canonical.focusKeywords,
       readingTime: row.reading_time || canonical.readingTime,
       location: row.location || canonical.location,
+      donateCategory: row.donate_category || canonical.donateCategory,
+      ctaHeadline: row.cta_headline || canonical.ctaHeadline,
+      ctaBody: row.cta_body || canonical.ctaBody,
+      safeguardingNotice: row.safeguarding_notice || canonical.safeguardingNotice,
+      impactOutcome: row.impact_outcome || canonical.impactOutcome,
+      relatedArticleIds:
+        Array.isArray(row.related_article_ids) && row.related_article_ids.length > 0
+          ? row.related_article_ids
+          : canonical.relatedArticleIds,
+      socialExcerpts:
+        row.social_excerpts &&
+        typeof row.social_excerpts === 'object' &&
+        Object.keys(row.social_excerpts).length > 0
+          ? row.social_excerpts
+          : canonical.socialExcerpts,
       isPublished: row.is_published !== false
     };
   }
@@ -428,6 +449,7 @@ export const mapBlogPostRow = (row: any): BlogPost => {
     featuredImagePrompt: row.featured_image_prompt || undefined,
     seoTitle: row.seo_title || row.title || '',
     metaDescription: row.meta_description || row.summary || '',
+    focusKeywords: Array.isArray(row.focus_keywords) ? row.focus_keywords : [],
     summary: row.summary || '',
     featuredQuote: row.featured_quote || undefined,
     pullQuotes: Array.isArray(row.pull_quotes) ? row.pull_quotes : undefined,
@@ -440,6 +462,13 @@ export const mapBlogPostRow = (row: any): BlogPost => {
     ctaBody: row.cta_body || undefined,
     safeguardingNotice: row.safeguarding_notice || undefined,
     impactOutcome: row.impact_outcome || undefined,
+    relatedArticleIds: Array.isArray(row.related_article_ids) ? row.related_article_ids : [],
+    socialExcerpts:
+      row.social_excerpts &&
+      typeof row.social_excerpts === 'object' &&
+      Object.keys(row.social_excerpts).length > 0
+        ? row.social_excerpts
+        : undefined,
     isPublished: row.is_published !== false
   };
 };
@@ -1126,6 +1155,13 @@ export const syncNewsletterSubscriberToSupabase = async (email: string): Promise
   }
 };
 
+const formatSupabaseWriteError = (tableName: string, message: string): string => {
+  if (/permission denied|row-level security/i.test(message)) {
+    return `Permission denied on table "${tableName}" (${message}). Open the "Supabase SQL & Sync" tab, copy the updated SQL migration script, and run it in your Supabase SQL Editor to apply GRANT privileges and RLS policies.`;
+  }
+  return `Failed writing "${tableName}": ${message}`;
+};
+
 export const syncBlogPostsToSupabase = async (
   posts: BlogPost[]
 ): Promise<{ ok: boolean; synced: number; message: string }> => {
@@ -1134,7 +1170,17 @@ export const syncBlogPostsToSupabase = async (
     return { ok: false, synced: 0, message: 'Supabase environment variables not configured.' };
   }
   try {
-    await client.from('blog_posts').delete().in('slug', LEGACY_SAMPLE_POST_SLUGS);
+    const { error: deleteError } = await client
+      .from('blog_posts')
+      .delete()
+      .in('slug', LEGACY_SAMPLE_POST_SLUGS);
+    if (deleteError && /permission denied|row-level security/i.test(deleteError.message)) {
+      return {
+        ok: false,
+        synced: 0,
+        message: formatSupabaseWriteError('blog_posts', deleteError.message)
+      };
+    }
 
     const rows = posts.map((p) => ({
       title: p.title,
@@ -1167,7 +1213,13 @@ export const syncBlogPostsToSupabase = async (
     }));
 
     const { error } = await client.from('blog_posts').upsert(rows, { onConflict: 'slug' });
-    if (error) return { ok: false, synced: 0, message: error.message };
+    if (error) {
+      return {
+        ok: false,
+        synced: 0,
+        message: formatSupabaseWriteError('blog_posts', error.message)
+      };
+    }
 
     return {
       ok: true,
@@ -1183,6 +1235,249 @@ export const syncBlogPostsToSupabase = async (
   }
 };
 
+// ============================================================================
+// MEDIA UPLOAD & INDIVIDUAL ARTICLE / STORY CRUD
+// ============================================================================
+
+const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_RAW_IMAGE_BYTES = 8 * 1024 * 1024; // 8 MB raw limit
+
+const compressImageForWeb = async (
+  file: File,
+  maxDimension = 1400,
+  quality = 0.84
+): Promise<{ blob: Blob; dataUrl: string; contentType: string; ext: string }> => {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Could not decode image file.'));
+      el.src = objectUrl;
+    });
+
+    let targetW = img.naturalWidth || img.width;
+    let targetH = img.naturalHeight || img.height;
+    if (targetW > maxDimension || targetH > maxDimension) {
+      if (targetW >= targetH) {
+        targetH = Math.max(1, Math.round((targetH * maxDimension) / targetW));
+        targetW = maxDimension;
+      } else {
+        targetW = Math.max(1, Math.round((targetW * maxDimension) / targetH));
+        targetH = maxDimension;
+      }
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Browser canvas unavailable for image optimization.');
+    }
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+    const outType = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+    const outExt = outType === 'image/webp' ? 'webp' : 'jpg';
+    const dataUrl = canvas.toDataURL(outType, quality);
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (result) => (result ? resolve(result) : reject(new Error('Image compression failed.'))),
+        outType,
+        quality
+      );
+    });
+
+    return { blob, dataUrl, contentType: outType, ext: outExt };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+};
+
+export const uploadFoundationImage = async (
+  file: File,
+  folder: 'projects' | 'articles'
+): Promise<{
+  ok: boolean;
+  url?: string;
+  storageMode?: 'bucket' | 'embedded';
+  notice?: string;
+  error?: string;
+}> => {
+  if (!ALLOWED_IMAGE_MIME_TYPES.has(file.type)) {
+    return {
+      ok: false,
+      error: 'Unsupported image format. Please upload a JPG, PNG, or WebP photograph.'
+    };
+  }
+
+  if (file.size > MAX_RAW_IMAGE_BYTES) {
+    return {
+      ok: false,
+      error: 'Image file exceeds the 8 MB limit. Please select a smaller photograph.'
+    };
+  }
+
+  try {
+    const processed = await compressImageForWeb(file);
+    const client = getClient();
+
+    if (client) {
+      const baseName = file.name
+        .replace(/\.[^/.]+$/, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 48) || 'field-photo';
+      const objectPath = `${folder}/${Date.now()}-${baseName}.${processed.ext}`;
+
+      try {
+        const { error: uploadErr } = await client.storage
+          .from('foundation-media')
+          .upload(objectPath, processed.blob, {
+            contentType: processed.contentType,
+            upsert: true
+          });
+
+        if (!uploadErr) {
+          const { data: publicData } = client.storage
+            .from('foundation-media')
+            .getPublicUrl(objectPath);
+          if (publicData?.publicUrl) {
+            return {
+              ok: true,
+              url: publicData.publicUrl,
+              storageMode: 'bucket',
+              notice: 'Photo uploaded to Supabase Storage (foundation-media bucket).'
+            };
+          }
+        }
+      } catch {
+        // Storage bucket optional; falls back cleanly to optimized embedded payload below
+      }
+    }
+
+    return {
+      ok: true,
+      url: processed.dataUrl,
+      storageMode: 'embedded',
+      notice:
+        'Photo optimized and ready for database save. (Optional: run the updated SQL script to enable Supabase Storage CDN URLs.)'
+    };
+  } catch (err: any) {
+    return {
+      ok: false,
+      error: err?.message || 'Unable to process the selected image file.'
+    };
+  }
+};
+
+export const upsertBlogPostToSupabase = async (
+  p: BlogPost
+): Promise<{ ok: boolean; savedId?: string; error?: string }> => {
+  const client = getClient();
+  if (!client) return { ok: false, error: 'Supabase not configured' };
+  try {
+    const row: Record<string, any> = {
+      title: p.title,
+      slug: p.slug,
+      category: p.category,
+      author: p.author,
+      featured_image: p.featuredImage,
+      image_alt_text: p.imageAltText || p.title,
+      featured_image_prompt: p.featuredImagePrompt || null,
+      seo_title: p.seoTitle || p.title,
+      meta_description: p.metaDescription,
+      summary: p.summary,
+      featured_quote: p.featuredQuote || null,
+      pull_quotes: p.pullQuotes || [],
+      sections: p.sections || [],
+      content: p.content,
+      tags: p.tags || [],
+      focus_keywords: p.focusKeywords || [],
+      reading_time: p.readingTime || '8 min read',
+      location: p.location || 'Uganda',
+      donate_category: p.donateCategory || p.category,
+      cta_headline: p.ctaHeadline || null,
+      cta_body: p.ctaBody || null,
+      safeguarding_notice: p.safeguardingNotice || null,
+      impact_outcome: p.impactOutcome || null,
+      related_article_ids: p.relatedArticleIds || [],
+      social_excerpts: p.socialExcerpts || {},
+      is_published: p.isPublished !== false,
+      updated_at: new Date().toISOString()
+    };
+
+    const isUuid = Boolean(p.id && /^[0-9a-f-]{36}$/i.test(p.id));
+    const { data, error } = isUuid
+      ? await client
+          .from('blog_posts')
+          .update(row)
+          .eq('id', p.id)
+          .select('id')
+          .maybeSingle()
+      : await client
+          .from('blog_posts')
+          .upsert(row, { onConflict: 'slug' })
+          .select('id')
+          .maybeSingle();
+
+    if (error) {
+      return { ok: false, error: formatSupabaseWriteError('blog_posts', error.message) };
+    }
+    return { ok: true, savedId: data?.id || p.id };
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'Failed to save article.' };
+  }
+};
+
+export const deleteBlogPostFromSupabase = async (
+  id: string
+): Promise<{ ok: boolean; error?: string }> => {
+  const client = getClient();
+  if (!client) return { ok: false, error: 'Supabase not configured' };
+  try {
+    const { error } = await client.from('blog_posts').delete().eq('id', id);
+    if (error) return { ok: false, error: formatSupabaseWriteError('blog_posts', error.message) };
+    return { ok: true };
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'Failed to delete article.' };
+  }
+};
+
+export const upsertStoryToSupabase = async (
+  s: Story
+): Promise<{ ok: boolean; error?: string }> => {
+  const client = getClient();
+  if (!client) return { ok: false, error: 'Supabase not configured' };
+  try {
+    const row = {
+      title: s.title,
+      slug: s.slug,
+      category: String(s.category),
+      location: s.location,
+      date: s.date,
+      author: s.author,
+      featured_image: s.featuredImage,
+      image_alt_text: s.imageAltText || s.title,
+      summary: s.summary,
+      content: Array.isArray(s.content) ? s.content : [s.summary],
+      full_story: s.fullStory || null,
+      impact_outcome: s.impactOutcome,
+      safeguarding_notice: s.safeguardingNotice,
+      related_project_id: s.relatedProjectId || null,
+      linked_article_id: s.linkedArticleId || null,
+      is_published: s.isPublished !== false,
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await client.from('stories').upsert(row, { onConflict: 'slug' });
+    if (error) return { ok: false, error: formatSupabaseWriteError('stories', error.message) };
+    return { ok: true };
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'Failed to save story.' };
+  }
+};
+
 export const replaceLegacyEditorialInSupabase = async (
   posts: BlogPost[],
   stories: Story[]
@@ -1193,6 +1488,7 @@ export const replaceLegacyEditorialInSupabase = async (
   }
 
   const blogResult = await syncBlogPostsToSupabase(posts);
+  if (!blogResult.ok) return blogResult;
 
   try {
     await client.from('stories').delete().in('slug', LEGACY_SAMPLE_STORY_SLUGS);
@@ -1217,9 +1513,20 @@ export const replaceLegacyEditorialInSupabase = async (
       updated_at: new Date().toISOString()
     }));
 
-    await client.from('stories').upsert(storyRows, { onConflict: 'slug' });
-  } catch {
-    // stories sync error non-fatal if blog_posts succeeded
+    const { error: storyErr } = await client.from('stories').upsert(storyRows, { onConflict: 'slug' });
+    if (storyErr) {
+      return {
+        ok: false,
+        synced: blogResult.synced,
+        message: formatSupabaseWriteError('stories', storyErr.message)
+      };
+    }
+  } catch (err: any) {
+    return {
+      ok: false,
+      synced: blogResult.synced,
+      message: err?.message || 'Unable to sync stories.'
+    };
   }
 
   return blogResult;
@@ -1239,8 +1546,19 @@ export const seedInitialDataToSupabase = async (payload: {
   }
 
   try {
+    const { data: sessionData } = await client.auth.getSession();
+    if (!sessionData.session) {
+      return {
+        ok: false,
+        message: 'Active authenticated admin session required before seeding Supabase.'
+      };
+    }
+
     for (const p of payload.projects) {
-      await upsertProjectToSupabase(p);
+      const projRes = await upsertProjectToSupabase(p);
+      if (!projRes.ok && projRes.error) {
+        return { ok: false, message: formatSupabaseWriteError('projects', projRes.error) };
+      }
     }
 
     const programRows = payload.programs.map((pr) => ({
@@ -1257,7 +1575,12 @@ export const seedInitialDataToSupabase = async (payload: {
       is_active: true,
       updated_at: new Date().toISOString()
     }));
-    await client.from('programs').upsert(programRows, { onConflict: 'slug' });
+    const { error: progErr } = await client
+      .from('programs')
+      .upsert(programRows, { onConflict: 'slug' });
+    if (progErr) {
+      return { ok: false, message: formatSupabaseWriteError('programs', progErr.message) };
+    }
 
     const trRows = payload.transparencyReports.map((t) => ({
       record_type: t.recordType,
@@ -1272,18 +1595,33 @@ export const seedInitialDataToSupabase = async (payload: {
       is_published: t.isPublished !== false,
       updated_at: new Date().toISOString()
     }));
-    await client.from('transparency_reports').upsert(trRows, { onConflict: 'record_type,title' });
+    const { error: trErr } = await client
+      .from('transparency_reports')
+      .upsert(trRows, { onConflict: 'record_type,title' });
+    if (trErr) {
+      return {
+        ok: false,
+        message: formatSupabaseWriteError('transparency_reports', trErr.message)
+      };
+    }
 
-    await syncSiteSettingsToSupabase(payload.siteSettings);
+    const settingsRes = await syncSiteSettingsToSupabase(payload.siteSettings);
+    if (!settingsRes.ok && settingsRes.error) {
+      return {
+        ok: false,
+        message: formatSupabaseWriteError('site_settings', settingsRes.error)
+      };
+    }
+
     const editorialRes = await replaceLegacyEditorialInSupabase(payload.posts, payload.stories);
-
     if (!editorialRes.ok) {
       return { ok: false, message: editorialRes.message };
     }
 
     return {
       ok: true,
-      message: 'Seeded projects, programs, transparency records, site settings, and 15 articles to live Supabase.'
+      message:
+        'Seeded projects, programs, transparency records, site settings, and 15 articles to live Supabase.'
     };
   } catch (err: any) {
     return { ok: false, message: err?.message || 'Error seeding Supabase database.' };

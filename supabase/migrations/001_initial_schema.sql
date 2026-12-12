@@ -285,6 +285,50 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+ALTER TABLE IF EXISTS public.blog_posts
+  ADD COLUMN IF NOT EXISTS image_alt_text TEXT,
+  ADD COLUMN IF NOT EXISTS featured_image_prompt TEXT,
+  ADD COLUMN IF NOT EXISTS seo_title TEXT,
+  ADD COLUMN IF NOT EXISTS meta_description TEXT,
+  ADD COLUMN IF NOT EXISTS featured_quote TEXT,
+  ADD COLUMN IF NOT EXISTS pull_quotes JSONB DEFAULT '[]'::jsonb,
+  ADD COLUMN IF NOT EXISTS sections JSONB DEFAULT '[]'::jsonb,
+  ADD COLUMN IF NOT EXISTS focus_keywords JSONB DEFAULT '[]'::jsonb,
+  ADD COLUMN IF NOT EXISTS reading_time TEXT DEFAULT '9 min read',
+  ADD COLUMN IF NOT EXISTS location TEXT DEFAULT 'Uganda',
+  ADD COLUMN IF NOT EXISTS donate_category TEXT,
+  ADD COLUMN IF NOT EXISTS cta_headline TEXT,
+  ADD COLUMN IF NOT EXISTS cta_body TEXT,
+  ADD COLUMN IF NOT EXISTS safeguarding_notice TEXT,
+  ADD COLUMN IF NOT EXISTS impact_outcome TEXT,
+  ADD COLUMN IF NOT EXISTS related_article_ids JSONB DEFAULT '[]'::jsonb,
+  ADD COLUMN IF NOT EXISTS social_excerpts JSONB DEFAULT '{}'::jsonb,
+  ADD COLUMN IF NOT EXISTS is_published BOOLEAN DEFAULT TRUE;
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+
+GRANT SELECT ON
+  public.site_settings,
+  public.programs,
+  public.projects,
+  public.stories,
+  public.blog_posts,
+  public.transparency_reports,
+  public.impact_metrics
+TO anon;
+
+GRANT INSERT ON
+  public.donations,
+  public.volunteer_applications,
+  public.partnership_requests,
+  public.contact_messages,
+  public.safeguarding_reports,
+  public.newsletter_subscribers
+TO anon;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+
 -- Enable Row Level Security (RLS)
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE site_settings ENABLE ROW LEVEL SECURITY;
@@ -303,87 +347,115 @@ ALTER TABLE newsletter_subscribers ENABLE ROW LEVEL SECURITY;
 
 -- Public Read Policies
 DROP POLICY IF EXISTS "Public Read Site Settings" ON site_settings;
-CREATE POLICY "Public Read Site Settings" ON site_settings FOR SELECT USING (true);
+CREATE POLICY "Public Read Site Settings" ON site_settings FOR SELECT TO anon, authenticated USING (true);
 
 DROP POLICY IF EXISTS "Public Read Programs" ON programs;
-CREATE POLICY "Public Read Programs" ON programs FOR SELECT USING (is_active = true);
+CREATE POLICY "Public Read Programs" ON programs FOR SELECT TO anon, authenticated USING (is_active = true);
 
 DROP POLICY IF EXISTS "Public Read Projects" ON projects;
-CREATE POLICY "Public Read Projects" ON projects FOR SELECT USING (true);
+CREATE POLICY "Public Read Projects" ON projects FOR SELECT TO anon, authenticated USING (true);
 
 DROP POLICY IF EXISTS "Public Read Stories" ON stories;
-CREATE POLICY "Public Read Stories" ON stories FOR SELECT USING (is_published = true);
+CREATE POLICY "Public Read Stories" ON stories FOR SELECT TO anon, authenticated USING (is_published = true);
 
 DROP POLICY IF EXISTS "Public Read Blog Posts" ON blog_posts;
-CREATE POLICY "Public Read Blog Posts" ON blog_posts FOR SELECT USING (is_published = true);
+CREATE POLICY "Public Read Blog Posts" ON blog_posts FOR SELECT TO anon, authenticated USING (is_published = true);
 
 DROP POLICY IF EXISTS "Public Read Transparency Reports" ON transparency_reports;
-CREATE POLICY "Public Read Transparency Reports" ON transparency_reports FOR SELECT USING (is_published = true);
+CREATE POLICY "Public Read Transparency Reports" ON transparency_reports FOR SELECT TO anon, authenticated USING (is_published = true);
 
 DROP POLICY IF EXISTS "Public Read Impact Metrics" ON impact_metrics;
-CREATE POLICY "Public Read Impact Metrics" ON impact_metrics FOR SELECT USING (true);
+CREATE POLICY "Public Read Impact Metrics" ON impact_metrics FOR SELECT TO anon, authenticated USING (true);
 
 -- Public Insert Policies
 DROP POLICY IF EXISTS "Public Insert Donations" ON donations;
-CREATE POLICY "Public Insert Donations" ON donations FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public Insert Donations" ON donations FOR INSERT TO anon, authenticated WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public Insert Volunteers" ON volunteer_applications;
-CREATE POLICY "Public Insert Volunteers" ON volunteer_applications FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public Insert Volunteers" ON volunteer_applications FOR INSERT TO anon, authenticated WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public Insert Partnerships" ON partnership_requests;
-CREATE POLICY "Public Insert Partnerships" ON partnership_requests FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public Insert Partnerships" ON partnership_requests FOR INSERT TO anon, authenticated WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public Insert Contact" ON contact_messages;
-CREATE POLICY "Public Insert Contact" ON contact_messages FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public Insert Contact" ON contact_messages FOR INSERT TO anon, authenticated WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public Insert Safeguarding" ON safeguarding_reports;
-CREATE POLICY "Public Insert Safeguarding" ON safeguarding_reports FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public Insert Safeguarding" ON safeguarding_reports FOR INSERT TO anon, authenticated WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public Insert Newsletter" ON newsletter_subscribers;
-CREATE POLICY "Public Insert Newsletter" ON newsletter_subscribers FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public Insert Newsletter" ON newsletter_subscribers FOR INSERT TO anon, authenticated WITH CHECK (true);
 
 -- Authenticated Admin Full Access Policies
 DROP POLICY IF EXISTS "Authenticated Read Own Profile" ON profiles;
-CREATE POLICY "Authenticated Read Own Profile" ON profiles FOR SELECT USING (auth.uid() = id);
+CREATE POLICY "Authenticated Read Own Profile" ON profiles FOR SELECT TO authenticated USING (auth.uid() = id);
 
 DROP POLICY IF EXISTS "Admin Full Access Settings" ON site_settings;
-CREATE POLICY "Admin Full Access Settings" ON site_settings FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Admin Full Access Settings" ON site_settings FOR ALL TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
 
 DROP POLICY IF EXISTS "Admin Full Access Programs" ON programs;
-CREATE POLICY "Admin Full Access Programs" ON programs FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Admin Full Access Programs" ON programs FOR ALL TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
 
 DROP POLICY IF EXISTS "Admin Full Access Projects" ON projects;
-CREATE POLICY "Admin Full Access Projects" ON projects FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Admin Full Access Projects" ON projects FOR ALL TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
 
 DROP POLICY IF EXISTS "Admin Full Access Stories" ON stories;
-CREATE POLICY "Admin Full Access Stories" ON stories FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Admin Full Access Stories" ON stories FOR ALL TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
 
 DROP POLICY IF EXISTS "Admin Full Access Blog" ON blog_posts;
-CREATE POLICY "Admin Full Access Blog" ON blog_posts FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Admin Full Access Blog" ON blog_posts FOR ALL TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
 
 DROP POLICY IF EXISTS "Admin Full Access Transparency" ON transparency_reports;
-CREATE POLICY "Admin Full Access Transparency" ON transparency_reports FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Admin Full Access Transparency" ON transparency_reports FOR ALL TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
 
 DROP POLICY IF EXISTS "Admin Full Access Donations" ON donations;
-CREATE POLICY "Admin Full Access Donations" ON donations FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Admin Full Access Donations" ON donations FOR ALL TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
 
 DROP POLICY IF EXISTS "Admin Full Access Volunteers" ON volunteer_applications;
-CREATE POLICY "Admin Full Access Volunteers" ON volunteer_applications FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Admin Full Access Volunteers" ON volunteer_applications FOR ALL TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
 
 DROP POLICY IF EXISTS "Admin Full Access Partnerships" ON partnership_requests;
-CREATE POLICY "Admin Full Access Partnerships" ON partnership_requests FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Admin Full Access Partnerships" ON partnership_requests FOR ALL TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
 
 DROP POLICY IF EXISTS "Admin Full Access Contact" ON contact_messages;
-CREATE POLICY "Admin Full Access Contact" ON contact_messages FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Admin Full Access Contact" ON contact_messages FOR ALL TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
 
 DROP POLICY IF EXISTS "Admin Full Access Safeguarding" ON safeguarding_reports;
-CREATE POLICY "Admin Full Access Safeguarding" ON safeguarding_reports FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Admin Full Access Safeguarding" ON safeguarding_reports FOR ALL TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
 
 DROP POLICY IF EXISTS "Admin Full Access Metrics" ON impact_metrics;
-CREATE POLICY "Admin Full Access Metrics" ON impact_metrics FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Admin Full Access Metrics" ON impact_metrics FOR ALL TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
 
 DROP POLICY IF EXISTS "Admin Full Access Subscribers" ON newsletter_subscribers;
-CREATE POLICY "Admin Full Access Subscribers" ON newsletter_subscribers FOR ALL USING (auth.role() = 'authenticated') WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Admin Full Access Subscribers" ON newsletter_subscribers FOR ALL TO authenticated USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);
+
+-- Optional Storage Bucket for Uploaded Project & Article Photos (Safe / Idempotent)
+DO $$
+BEGIN
+  INSERT INTO storage.buckets (id, name, public)
+  VALUES ('foundation-media', 'foundation-media', TRUE)
+  ON CONFLICT (id) DO NOTHING;
+EXCEPTION WHEN OTHERS THEN
+  NULL;
+END $$;
+
+DO $$
+BEGIN
+  DROP POLICY IF EXISTS "Public Read Foundation Media" ON storage.objects;
+  CREATE POLICY "Public Read Foundation Media"
+    ON storage.objects FOR SELECT
+    TO anon, authenticated
+    USING (bucket_id = 'foundation-media');
+
+  DROP POLICY IF EXISTS "Authenticated Manage Foundation Media" ON storage.objects;
+  CREATE POLICY "Authenticated Manage Foundation Media"
+    ON storage.objects FOR ALL
+    TO authenticated
+    USING (bucket_id = 'foundation-media' AND auth.uid() IS NOT NULL)
+    WITH CHECK (bucket_id = 'foundation-media' AND auth.uid() IS NOT NULL);
+EXCEPTION WHEN OTHERS THEN
+  NULL;
+END $$;
 
 -- Enable Realtime Replication
 DO $$

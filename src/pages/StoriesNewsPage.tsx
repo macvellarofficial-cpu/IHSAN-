@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Story, BlogPost } from '../types';
 import { EDITORIAL_CATEGORIES } from '../data/editorialArticles';
+import { useI18n } from '../i18n/I18nContext';
 
 interface StoriesNewsPageProps {
   onNavigate: (tab: string, meta?: any) => void;
@@ -25,6 +26,7 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
   stories,
   posts
 }) => {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<'news' | 'stories'>('news');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -59,7 +61,7 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
         p.title.toLowerCase().includes(q) ||
         p.summary.toLowerCase().includes(q) ||
         (p.location || '').toLowerCase().includes(q) ||
-        p.tags.some((t) => t.toLowerCase().includes(q));
+        p.tags.some((tag) => tag.toLowerCase().includes(q));
       return matchesCat && matchesSearch;
     });
   }, [publishedPosts, selectedCategory, searchTerm]);
@@ -96,26 +98,24 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
         <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-4">
           <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#F27D26]">
             <BookOpen className="w-4 h-4" />
-            <span>Field Dispatches · Stories of Hope</span>
+            <span>{t.storiesNewsPage.heroBadge}</span>
           </p>
           <h1
             className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#FDFCF8] leading-tight"
             style={{ fontFamily: 'var(--font-serif)' }}
           >
-            Stories &amp; Field Reports From Across Uganda
+            {t.storiesNewsPage.heroTitle}
           </h1>
           <p className="text-sm sm:text-base text-[#E6E2D3] max-w-2xl mx-auto leading-relaxed">
-            Long-form humanitarian journalism, child protection insights, and verified community transformations written directly with our field teams across Uganda.
+            {t.storiesNewsPage.heroSubtitle}
           </p>
         </div>
       </section>
 
       {/* Main Content Workspace */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
-        {/* Controls: Switcher, Search, and 15-Category Strip */}
         <div className="bg-[#F5F2EA] p-4 sm:p-6 rounded-2xl border border-[#E6E2D3] space-y-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-            {/* Switcher Tabs */}
             <div className="flex items-center gap-1.5 bg-[#FDFCF8] p-1 rounded-xl border border-[#E6E2D3]">
               <button
                 type="button"
@@ -129,7 +129,7 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                     : 'text-[#5A5A40] hover:text-[#1A3020]'
                 }`}
               >
-                Field Articles ({publishedPosts.length})
+                {t.storiesNewsPage.tabArticles} ({publishedPosts.length})
               </button>
               <button
                 type="button"
@@ -143,26 +143,25 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                     : 'text-[#5A5A40] hover:text-[#1A3020]'
                 }`}
               >
-                Stories of Hope ({publishedStories.length})
+                {t.storiesNewsPage.tabStories} ({publishedStories.length})
               </button>
             </div>
 
-            {/* Search Input */}
             <div className="relative w-full sm:w-80">
-              <Search className="w-4 h-4 text-[#5A5A40] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#5A5A40] absolute start-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search districts, themes, or keywords..."
-                className="w-full pl-9 pr-8 py-2 bg-[#FDFCF8] border border-[#E6E2D3] text-[#1A3020] placeholder-[#5A5A40]/70 rounded-xl text-xs focus:ring-2 focus:ring-[#F27D26] focus:outline-hidden"
+                placeholder={t.storiesNewsPage.searchPlaceholder}
+                className="w-full ps-9 pe-8 py-2 bg-[#FDFCF8] border border-[#E6E2D3] text-[#1A3020] placeholder-[#5A5A40]/70 rounded-xl text-xs focus:ring-2 focus:ring-[#F27D26] focus:outline-hidden"
               />
               {searchTerm && (
                 <button
                   type="button"
                   onClick={() => setSearchTerm('')}
-                  aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5A5A40] hover:text-[#1A3020] cursor-pointer"
+                  aria-label={t.storiesNewsPage.clearSearchAria}
+                  className="absolute end-2.5 top-1/2 -translate-y-1/2 text-[#5A5A40] hover:text-[#1A3020] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -170,7 +169,6 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
             </div>
           </div>
 
-          {/* 15 Category Filter Buttons */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1">
             {categories.map((cat) => {
               const active = selectedCategory.toLowerCase() === cat.toLowerCase();
@@ -185,7 +183,7 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                       : 'bg-[#FDFCF8] text-[#5A5A40] border-[#E6E2D3] hover:border-[#1A3020] hover:text-[#1A3020]'
                   }`}
                 >
-                  {cat === 'all' ? 'All Reports' : cat}
+                  {cat === 'all' ? t.storiesNewsPage.allReports : cat}
                 </button>
               );
             })}
@@ -196,18 +194,18 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
         <div className="p-4 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] text-xs text-[#1A3020] flex items-start gap-3">
           <ShieldCheck className="w-5 h-5 text-[#F27D26] shrink-0 mt-0.5" />
           <p className="leading-relaxed">
-            <strong>Child Safeguarding &amp; Dignity Standard: </strong>
-            In strict compliance with international child protection charters, names and identifying details of minors are anonymised, and photography is captured respectfully with informed family and community consent.
+            <strong>{t.storiesNewsPage.safeguardingTitle}: </strong>
+            {t.storiesNewsPage.safeguardingBody}
           </p>
         </div>
 
-        {/* TAB 1: FIELD ARTICLES (3-Tier Editorial View) */}
+        {/* TAB 1: FIELD ARTICLES */}
         {activeTab === 'news' && (
           <div className="space-y-10">
             {filteredPosts.length === 0 && (
               <div className="bg-[#F5F2EA] border border-[#E6E2D3] rounded-2xl p-10 text-center space-y-3">
                 <p className="text-sm font-semibold text-[#1A3020]">
-                  No field reports matched your filter.
+                  {t.storiesNewsPage.noArticlesMatch}
                 </p>
                 <button
                   type="button"
@@ -217,12 +215,11 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                   }}
                   className="px-4 py-2 bg-[#1A3020] text-white text-xs font-bold rounded-full cursor-pointer"
                 >
-                  Show All {publishedPosts.length} Articles
+                  {t.storiesNewsPage.showAllPrefix} {publishedPosts.length} {t.storiesNewsPage.articlesSuffix}
                 </button>
               </div>
             )}
 
-            {/* Tier 1: Lead Featured Dispatch */}
             {leadPost && (
               <article
                 onClick={() => onOpenPostDetail(leadPost)}
@@ -240,7 +237,7 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#5A5A40]">
                       <span className="font-bold uppercase tracking-wider text-[#F27D26]">
-                        Lead Dispatch · {leadPost.category}
+                        {t.storiesNewsPage.leadDispatchPrefix} · {leadPost.category}
                       </span>
                       <span>·</span>
                       <span>{leadPost.date}</span>
@@ -255,9 +252,7 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                       {leadPost.title}
                     </h2>
 
-                    <p className="text-sm text-[#5A5A40] leading-relaxed">
-                      {leadPost.summary}
-                    </p>
+                    <p className="text-sm text-[#5A5A40] leading-relaxed">{leadPost.summary}</p>
 
                     {leadPost.featuredQuote && (
                       <blockquote className="border-y border-[#E6E2D3] py-3 text-xs italic text-[#1A3020] leading-relaxed">
@@ -268,18 +263,17 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
 
                   <div className="pt-3 border-t border-[#E6E2D3] flex items-center justify-between text-xs">
                     <span className="text-[#5A5A40] font-medium">
-                      {leadPost.location || 'Uganda'}
+                      {leadPost.location || t.common.uganda}
                     </span>
                     <span className="font-bold text-[#1A3020] inline-flex items-center gap-1 group-hover:text-[#F27D26] transition-colors">
-                      <span>Read Full Report</span>
-                      <ChevronRight className="w-4 h-4 text-[#F27D26]" />
+                      <span>{t.common.readFullReport}</span>
+                      <ChevronRight className="w-4 h-4 text-[#F27D26] rtl:rotate-180" />
                     </span>
                   </div>
                 </div>
               </article>
             )}
 
-            {/* Tier 2: Secondary Pair */}
             {secondaryPosts.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {secondaryPosts.map((post) => (
@@ -320,12 +314,12 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                     </div>
 
                     <div className="px-6 pb-6 pt-3 border-t border-[#E6E2D3] flex items-center justify-between text-xs">
-                      <span className="text-[#5A5A40] truncate pr-2">
-                        {post.location || 'Uganda'}
+                      <span className="text-[#5A5A40] truncate pe-2">
+                        {post.location || t.common.uganda}
                       </span>
                       <span className="font-bold text-[#1A3020] inline-flex items-center gap-1 shrink-0">
-                        <span>Read Article</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-[#F27D26]" />
+                        <span>{t.common.readArticle}</span>
+                        <ChevronRight className="w-3.5 h-3.5 text-[#F27D26] rtl:rotate-180" />
                       </span>
                     </div>
                   </article>
@@ -333,7 +327,6 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
               </div>
             )}
 
-            {/* Tier 3: Complete Editorial Archive Grid */}
             {remainingPosts.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {remainingPosts.map((post) => (
@@ -372,10 +365,10 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                     </div>
 
                     <div className="px-5 pb-5 pt-3 border-t border-[#E6E2D3] flex items-center justify-between text-xs">
-                      <span className="text-[#5A5A40] truncate pr-2">{post.date}</span>
+                      <span className="text-[#5A5A40] truncate pe-2">{post.date}</span>
                       <span className="font-bold text-[#1A3020] inline-flex items-center gap-1 shrink-0">
-                        <span>Read Report</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-[#F27D26]" />
+                        <span>{t.common.readMore}</span>
+                        <ChevronRight className="w-3.5 h-3.5 text-[#F27D26] rtl:rotate-180" />
                       </span>
                     </div>
                   </article>
@@ -385,13 +378,13 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
           </div>
         )}
 
-        {/* TAB 2: STORIES OF HOPE (Dignified Impact Accounts) */}
+        {/* TAB 2: STORIES OF HOPE */}
         {activeTab === 'stories' && (
           <div className="space-y-6">
             {filteredStories.length === 0 ? (
               <div className="bg-[#F5F2EA] border border-[#E6E2D3] rounded-2xl p-10 text-center space-y-3">
                 <p className="text-sm font-semibold text-[#1A3020]">
-                  No stories matched your filter.
+                  {t.storiesNewsPage.noStoriesMatch}
                 </p>
                 <button
                   type="button"
@@ -401,7 +394,7 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                   }}
                   className="px-4 py-2 bg-[#1A3020] text-white text-xs font-bold rounded-full cursor-pointer"
                 >
-                  Reset Filters
+                  {t.common.resetFilters}
                 </button>
               </div>
             ) : (
@@ -444,7 +437,9 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                         </p>
 
                         <div className="p-3.5 bg-[#F5F2EA] rounded-xl border border-[#E6E2D3] text-xs text-[#1A3020] space-y-1">
-                          <span className="font-bold text-[#1A3020] block">Documented Impact</span>
+                          <span className="font-bold text-[#1A3020] block">
+                            {t.storiesNewsPage.documentedImpact}
+                          </span>
                           <p className="text-[#5A5A40]">{story.impactOutcome}</p>
                         </div>
 
@@ -460,8 +455,8 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                         onClick={() => onOpenStoryDetail(story)}
                         className="text-xs font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors flex items-center gap-1 cursor-pointer"
                       >
-                        <span>Read Full Story</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-[#F27D26]" />
+                        <span>{t.common.readFullStory}</span>
+                        <ChevronRight className="w-3.5 h-3.5 text-[#F27D26] rtl:rotate-180" />
                       </button>
 
                       <button
@@ -469,7 +464,7 @@ export const StoriesNewsPage: React.FC<StoriesNewsPageProps> = ({
                         onClick={() => onOpenDonate(String(story.category))}
                         className="px-4 py-2 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold text-xs rounded-full transition-colors cursor-pointer"
                       >
-                        Support Cause
+                        {t.storiesNewsPage.supportCause}
                       </button>
                     </div>
                   </article>

@@ -10,6 +10,7 @@ import {
   Database
 } from 'lucide-react';
 import { SiteSettings, TransparencyReport } from '../types';
+import { useI18n } from '../i18n/I18nContext';
 
 interface TransparencyPageProps {
   onNavigate: (tab: string, meta?: any) => void;
@@ -24,6 +25,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
   transparencyReports,
   isSupabaseConfigured
 }) => {
+  const { t } = useI18n();
   const [activeReportModal, setActiveReportModal] = useState<TransparencyReport | null>(null);
   const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
 
@@ -78,9 +80,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 
-    setDownloadNotice(
-      `Downloaded verified summary for "${report.title}". Official signed archive copies are held at ${siteSettings.headOffice}.`
-    );
+    setDownloadNotice(`${t.transparencyPage.downloadNoticePrefix} "${report.title}".`);
     setTimeout(() => setDownloadNotice(null), 5000);
   };
 
@@ -91,13 +91,13 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center space-y-4">
           <p className="inline-flex items-center gap-2 text-[#F27D26] text-xs font-semibold uppercase tracking-widest">
             <ShieldCheck className="w-4 h-4 text-[#F27D26]" />
-            <span>Open Governance · Fiduciary Trust</span>
+            <span>{t.transparencyPage.heroBadge}</span>
           </p>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#FDFCF8]">
-            Transparency &amp; Accountability Portal
+            {t.transparencyPage.heroTitle}
           </h1>
           <p className="text-sm sm:text-base text-[#E6E2D3] max-w-2xl mx-auto leading-relaxed font-light">
-            We hold ourselves to the highest ethical, legal, and financial standards. Explore our regulatory registration status, annual audits, fund allocations, and live governance policies.
+            {t.transparencyPage.heroSubtitle}
           </p>
         </div>
       </section>
@@ -123,33 +123,33 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-[#E6E2D3]">
             <div className="space-y-1">
               <span className="text-xs font-bold text-[#F27D26] uppercase tracking-wider">
-                Regulatory Credentials
+                {t.transparencyPage.regSectionBadge}
               </span>
               <h2 className="text-2xl font-extrabold text-[#1A3020]">
-                Uganda NGO Registration &amp; Governance Status
+                {t.transparencyPage.regSectionTitle}
               </h2>
             </div>
             <div className="px-4 py-2 bg-[#F5F2EA] rounded-xl border border-[#E6E2D3] text-xs text-[#1A3020] font-mono font-bold">
-              Status: Active Charitable Entity
+              {t.transparencyPage.statusActiveBadge}
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="p-5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-2">
               <span className="text-xs font-bold text-[#5A5A40] uppercase tracking-wider">
-                Registration Number
+                {t.transparencyPage.regNoLabel}
               </span>
               <p className="text-base font-mono font-bold text-[#1A3020] tabular-nums">
                 {siteSettings.ngoRegistrationNumber}
               </p>
               <p className="text-[11px] text-[#5A5A40] leading-normal">
-                Registered non-governmental charitable organisation in Uganda.
+                {t.transparencyPage.regNoDesc}
               </p>
             </div>
 
             <div className="p-5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-2">
               <span className="text-xs font-bold text-[#5A5A40] uppercase tracking-wider">
-                Head Office Secretariat
+                {t.transparencyPage.officeLabel}
               </span>
               <p className="text-sm font-bold text-[#1A3020]">{siteSettings.headOffice}</p>
               <p className="text-[11px] text-[#5A5A40] leading-normal">
@@ -159,23 +159,23 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
 
             <div className="p-5 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] space-y-2">
               <span className="text-xs font-bold text-[#5A5A40] uppercase tracking-wider">
-                Founding Year &amp; Leadership
+                {t.transparencyPage.foundedLabel}
               </span>
               <p className="text-sm font-bold text-[#1A3020]">
-                Founded {siteSettings.foundedYear}
+                {t.transparencyPage.foundedWord} {siteSettings.foundedYear}
               </p>
               <p className="text-[11px] text-[#5A5A40] leading-normal">
-                Co-Founders: {(siteSettings.founders || ['Mr. Ssebandeke Nathan', 'Mr. Mawejje Herbert']).join(' & ')}
+                {t.transparencyPage.coFoundersPrefix}{' '}
+                {(siteSettings.founders || ['Mr. Ssebandeke Nathan', 'Mr. Mawejje Herbert']).join(' & ')}
               </p>
             </div>
           </div>
 
-          {/* Compliance note */}
           <div className="p-4 bg-[#F5F2EA] rounded-2xl border border-[#E6E2D3] text-xs text-[#1A3020] flex items-start gap-3">
             <Lock className="w-5 h-5 text-[#F27D26] shrink-0 mt-0.5" />
             <div>
-              <strong className="text-[#1A3020]">Truth in Public Communication: </strong>
-              Albernath Children's Foundation adheres strictly to verifiable public reporting. We never exaggerate beneficiary metrics, fabricate partner endorsements, or misrepresent financial statements.
+              <strong className="text-[#1A3020]">{t.transparencyPage.truthTitle} </strong>
+              {t.transparencyPage.truthBody}
             </div>
           </div>
         </div>
@@ -186,10 +186,10 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
         <div className="bg-[#F5F2EA] rounded-3xl p-6 sm:p-10 border border-[#E6E2D3] space-y-8">
           <div className="space-y-2 text-center max-w-2xl mx-auto">
             <h2 className="text-2xl font-extrabold text-[#1A3020]">
-              How Charitable Contributions Are Stewarded
+              {t.transparencyPage.stewardshipTitle}
             </h2>
             <p className="text-xs sm:text-sm text-[#5A5A40]">
-              Live stewardship breakdown synchronized directly from our Transparency ledger in Supabase.
+              {t.transparencyPage.stewardshipSubtitle}
             </p>
           </div>
 
@@ -198,12 +198,10 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
               <Database className="w-6 h-6 text-[#F27D26] mx-auto" />
               <p className="text-sm font-bold text-[#1A3020]">
                 {isSupabaseConfigured
-                  ? 'No published fund allocation records yet.'
-                  : 'Connect Supabase to display live fund allocation breakdowns.'}
+                  ? t.transparencyPage.noAllocationsConnected
+                  : t.transparencyPage.noAllocationsDisconnected}
               </p>
-              <p className="text-xs text-[#5A5A40]">
-                Administrators can add or seed fund allocations from the Transparency CMS tab.
-              </p>
+              <p className="text-xs text-[#5A5A40]">{t.transparencyPage.noAllocationsHint}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -217,7 +215,9 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
                       idx === 1 ? 'text-[#F27D26]' : idx === 2 ? 'text-[#5A5A40]' : 'text-[#1A3020]'
                     }`}
                   >
-                    {item.allocationPercent !== undefined ? `${item.allocationPercent}%` : 'Verified'}
+                    {item.allocationPercent !== undefined
+                      ? `${item.allocationPercent}%`
+                      : t.transparencyPage.verifiedLabel}
                   </div>
                   <h3 className="text-xs font-bold text-[#1A3020] uppercase tracking-wider">
                     {item.title}
@@ -239,10 +239,10 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
       <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
         <div className="space-y-1">
           <span className="text-xs font-bold text-[#F27D26] uppercase tracking-wider">
-            Independent Reviews · Regulatory Filings
+            {t.transparencyPage.auditsBadge}
           </span>
           <h2 className="text-2xl font-extrabold text-[#1A3020]">
-            Annual Audits &amp; Compliance Reports
+            {t.transparencyPage.auditsTitle}
           </h2>
         </div>
 
@@ -251,8 +251,8 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
             <FileCheck2 className="w-6 h-6 text-[#5A5A40] mx-auto" />
             <p className="text-sm font-bold text-[#1A3020]">
               {isSupabaseConfigured
-                ? 'No published annual audit reports in database yet.'
-                : 'Annual audit filings will appear once Supabase is connected.'}
+                ? t.transparencyPage.noAuditsConnected
+                : t.transparencyPage.noAuditsDisconnected}
             </p>
           </div>
         ) : (
@@ -277,7 +277,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
                     className="text-xs font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors flex items-center gap-1 cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
-                    <span>Read Audit Summary</span>
+                    <span>{t.transparencyPage.readAuditBtn}</span>
                   </button>
 
                   {audit.documentUrl ? (
@@ -288,7 +288,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
                       className="text-xs font-semibold text-[#5A5A40] hover:text-[#1A3020] flex items-center gap-1"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Download Document</span>
+                      <span>{t.transparencyPage.downloadDocBtn}</span>
                     </a>
                   ) : (
                     <button
@@ -297,7 +297,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
                       className="text-xs font-semibold text-[#5A5A40] hover:text-[#1A3020] flex items-center gap-1 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Download Dossier</span>
+                      <span>{t.transparencyPage.downloadDossierBtn}</span>
                     </button>
                   )}
                 </div>
@@ -312,10 +312,10 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <span className="text-xs font-bold text-[#F27D26] uppercase tracking-wider">
-              Policy Repository
+              {t.transparencyPage.policiesBadge}
             </span>
             <h2 className="text-2xl font-extrabold text-[#1A3020]">
-              Institutional Governance Policies
+              {t.transparencyPage.policiesTitle}
             </h2>
           </div>
           <button
@@ -323,7 +323,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
             onClick={() => onNavigate('safeguarding')}
             className="px-4 py-2 bg-[#1A3020] hover:bg-[#24422c] text-[#FDFCF8] font-bold text-xs rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            Child Safeguarding Portal →
+            {t.transparencyPage.safeguardingPortalBtn}
           </button>
         </div>
 
@@ -332,8 +332,8 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
             <FileText className="w-6 h-6 text-[#5A5A40] mx-auto" />
             <p className="text-sm font-bold text-[#1A3020]">
               {isSupabaseConfigured
-                ? 'No published governance policies found.'
-                : 'Governance policies will appear once Supabase is connected.'}
+                ? t.transparencyPage.noPoliciesConnected
+                : t.transparencyPage.noPoliciesDisconnected}
             </p>
           </div>
         ) : (
@@ -358,7 +358,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
                     className="text-xs font-bold text-[#1A3020] hover:text-[#F27D26] transition-colors flex items-center gap-1 cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
-                    <span>View Policy Details</span>
+                    <span>{t.transparencyPage.viewPolicyBtn}</span>
                   </button>
                   {p.documentUrl ? (
                     <a
@@ -368,7 +368,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
                       className="text-xs font-semibold text-[#5A5A40] hover:text-[#1A3020] flex items-center gap-1"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Download PDF</span>
+                      <span>{t.transparencyPage.downloadPdfBtn}</span>
                     </a>
                   ) : (
                     <button
@@ -377,7 +377,7 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
                       className="text-xs font-semibold text-[#5A5A40] hover:text-[#1A3020] flex items-center gap-1 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Download Summary</span>
+                      <span>{t.transparencyPage.downloadSummaryBtn}</span>
                     </button>
                   )}
                 </div>
@@ -419,14 +419,14 @@ export const TransparencyPage: React.FC<TransparencyPageProps> = ({
                 className="px-4 py-2 bg-[#FDFCF8] hover:bg-[#E6E2D3] border border-[#E6E2D3] text-[#1A3020] text-xs font-bold rounded-xl cursor-pointer flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Download Summary</span>
+                <span>{t.transparencyPage.downloadSummaryBtn}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveReportModal(null)}
                 className="px-5 py-2 bg-[#1A3020] hover:bg-[#24422c] text-[#FDFCF8] text-xs font-bold rounded-xl cursor-pointer"
               >
-                Close
+                {t.common.close}
               </button>
             </div>
           </div>

@@ -67,11 +67,23 @@ import { SafeguardingPage } from './pages/SafeguardingPage';
 import { ContactPage } from './pages/ContactPage';
 import { LegalPages } from './pages/LegalPages';
 import { AdminDashboard } from './pages/AdminDashboard';
-import { AlertTriangle, ShieldAlert, X } from 'lucide-react';
+import { AlertTriangle, Globe, ShieldAlert, X } from 'lucide-react';
+import { getDictionary, getLocaleMeta } from './i18n';
+import { useI18n } from './i18n/I18nContext';
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<string>('home');
-  const [navMeta, setNavMeta] = useState<any>(null);
+  const {
+    locale,
+    t,
+    routeKey,
+    articleSlug,
+    navMeta,
+    suggestedLocale,
+    dismissSuggestion,
+    navigateRoute,
+    switchLocale,
+    setArticleSeoOverride
+  } = useI18n();
   const [currency, setCurrency] = useState<CurrencyCode>('USD');
 
   // Supabase connection & Auth state
@@ -250,10 +262,94 @@ export function App() {
     };
   }, [authSession?.isAuthenticated]);
 
-  const handleNavigate = (tab: string, meta?: any) => {
-    setActiveTab(tab);
-    setNavMeta(meta || null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleNavigate = useCallback(
+    (tab: string, meta?: any) => {
+      if (tab !== 'news-stories') {
+        setSelectedPost(null);
+        setSelectedStory(null);
+        setArticleSeoOverride(null);
+      }
+      navigateRoute(tab, meta);
+    },
+    [navigateRoute, setArticleSeoOverride]
+  );
+
+  // Open matching article automatically when visiting /news-stories/:slug or /:lang/news-stories/:slug
+  useEffect(() => {
+    if (routeKey === 'news-stories' && articleSlug && posts.length > 0) {
+      const matched = posts.find((p) => p.slug === articleSlug);
+      if (matched) {
+        setSelectedStory(null);
+        setSelectedPost(matched);
+      }
+    }
+  }, [routeKey, articleSlug, posts]);
+
+  const activeModalPost: BlogPost | null =
+    selectedPost ||
+    (selectedStory
+      ? posts.find(
+          (p) =>
+            (selectedStory.linkedArticleId && p.id === selectedStory.linkedArticleId) ||
+            p.slug === selectedStory.slug
+        ) || {
+          id: selectedStory.id,
+          title: selectedStory.title,
+          slug: selectedStory.slug,
+          category: String(selectedStory.category),
+          author: selectedStory.author,
+          date: selectedStory.date,
+          featuredImage: selectedStory.featuredImage,
+          imageAltText: selectedStory.imageAltText || selectedStory.title,
+          metaDescription: selectedStory.summary,
+          summary: selectedStory.summary,
+          content: selectedStory.fullStory || selectedStory.content.join('\n\n'),
+          tags: [String(selectedStory.category)],
+          readingTime: '9 min read',
+          location: selectedStory.location,
+          donateCategory: String(selectedStory.category),
+          safeguardingNotice: selectedStory.safeguardingNotice,
+          impactOutcome: selectedStory.impactOutcome,
+          isPublished: selectedStory.isPublished
+        }
+      : null);
+
+  useEffect(() => {
+    if (activeModalPost) {
+      setArticleSeoOverride({
+        slug: activeModalPost.slug,
+        title: activeModalPost.seoTitle || activeModalPost.title,
+        description: activeModalPost.metaDescription || activeModalPost.summary,
+        image: activeModalPost.featuredImage
+      });
+    } else {
+      setArticleSeoOverride(null);
+    }
+  }, [activeModalPost, setArticleSeoOverride]);
+
+  const handleOpenPostDetail = (post: BlogPost) => {
+    setSelectedStory(null);
+    setSelectedPost(post);
+    if (post.slug) {
+      navigateRoute('news-stories', { articleSlug: post.slug });
+    }
+  };
+
+  const handleOpenStoryDetail = (story: Story) => {
+    setSelectedPost(null);
+    setSelectedStory(story);
+    if (story.slug) {
+      navigateRoute('news-stories', { articleSlug: story.slug });
+    }
+  };
+
+  const handleCloseArticleModal = () => {
+    setSelectedPost(null);
+    setSelectedStory(null);
+    setArticleSeoOverride(null);
+    if (routeKey === 'news-stories' && articleSlug) {
+      navigateRoute('news-stories');
+    }
   };
 
   const handleOpenDonate = (fundCategory?: string) => {
@@ -278,12 +374,71 @@ export function App() {
     }
   };
 
+  const suggestedMeta = suggestedLocale ? getLocaleMeta(suggestedLocale) : null;
+  const suggestedDict = suggestedLocale ? getDictionary(suggestedLocale) : null;
+
+  const isLegalRoute =
+    routeKey === 'privacy-policy' ||
+    routeKey === 'terms-of-use' ||
+    routeKey === 'donation-policy' ||
+    routeKey === 'complaints-policy';
+
+  const legalInitialTab =
+    routeKey === 'terms-of-use'
+      ? 'terms'
+      : routeKey === 'donation-policy'
+        ? 'refund'
+        : routeKey === 'complaints-policy'
+          ? 'complaints'
+          : (navMeta?.legalTab as string) || 'privacy';
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-800 font-sans selection:bg-amber-500 selection:text-slate-950">
       <ScrollProgressBar />
 
+      {/* Non-intrusive Browser Language Suggestion Banner (never forces auto-redirect) */}
+      {suggestedLocale && suggestedMeta && suggestedDict && routeKey !== 'admin' && locale !== suggestedLocale && (
+        <div
+          role="region"
+          aria-label={suggestedDict.languageSwitcher.chooseLanguage}
+          className="bg-emerald-950 text-emerald-50 border-b border-emerald-800 px-4 py-2 text-xs"
+        >
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Globe className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>
+                {suggestedDict.languageSwitcher.bannerPrompt.replace(
+                  '{language}',
+                  suggestedMeta.nativeName
+                )}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => switchLocale(suggestedLocale)}
+                className="px-3 py-1 bg-[#F27D26] hover:bg-[#d96b1c] text-white font-bold rounded-lg cursor-pointer transition-colors"
+              >
+                {suggestedDict.languageSwitcher.bannerSwitchCta.replace(
+                  '{language}',
+                  suggestedMeta.nativeName
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={dismissSuggestion}
+                aria-label={t.languageSwitcher.bannerDismiss}
+                className="text-emerald-200 hover:text-white px-2 py-1 cursor-pointer"
+              >
+                {t.languageSwitcher.bannerDismiss}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Missing Supabase Env Setup Notice */}
-      {!supabaseHealth.configured && !setupBannerDismissed && activeTab !== 'admin' && (
+      {!supabaseHealth.configured && !setupBannerDismissed && routeKey !== 'admin' && (
         <div className="bg-amber-950 text-[#FDFCF8] border-b border-amber-700 px-4 py-2.5 text-xs">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -316,7 +471,7 @@ export function App() {
       )}
 
       {/* Live Realtime Safeguarding Alert for Authenticated Admins */}
-      {authSession?.isAuthenticated && liveSafeguardingAlert && activeTab !== 'admin' && (
+      {authSession?.isAuthenticated && liveSafeguardingAlert && routeKey !== 'admin' && (
         <div className="bg-rose-900 text-white border-b border-rose-700 px-4 py-2.5 text-xs">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -349,11 +504,12 @@ export function App() {
       )}
 
       {/* Global Header */}
-      {activeTab !== 'admin' && (
+      {routeKey !== 'admin' && (
         <Header
-          activeTab={activeTab}
+          currentTab={routeKey}
           onNavigate={handleNavigate}
-          onOpenDonate={() => handleOpenDonate()}
+          onOpenDonate={handleOpenDonate}
+          onOpenSafeguarding={() => setIsSafeguardingOpen(true)}
           currency={currency}
           onCurrencyChange={setCurrency}
           siteSettings={siteSettings}
@@ -362,14 +518,14 @@ export function App() {
 
       {/* Main Routed Content */}
       <main className="flex-1">
-        {activeTab === 'home' && (
+        {routeKey === 'home' && (
           <HomePage
             onNavigate={handleNavigate}
             onOpenDonate={handleOpenDonate}
             onOpenVolunteer={() => setIsVolunteerOpen(true)}
             onOpenProjectDetail={setSelectedProject}
-            onOpenStoryDetail={setSelectedStory}
-            onOpenPostDetail={setSelectedPost}
+            onOpenStoryDetail={handleOpenStoryDetail}
+            onOpenPostDetail={handleOpenPostDetail}
             projects={projects}
             programs={programs}
             stories={stories}
@@ -380,7 +536,7 @@ export function App() {
           />
         )}
 
-        {activeTab === 'about' && (
+        {routeKey === 'about' && (
           <AboutPage
             onNavigate={handleNavigate}
             onOpenDonate={() => handleOpenDonate()}
@@ -390,7 +546,7 @@ export function App() {
           />
         )}
 
-        {activeTab === 'programs' && (
+        {routeKey === 'programs' && (
           <ProgramsPage
             onNavigate={handleNavigate}
             onOpenDonate={handleOpenDonate}
@@ -398,11 +554,11 @@ export function App() {
             programs={programs}
             projects={projects}
             currency={currency}
-            initialCategory={navMeta?.category}
+            initialCategory={typeof navMeta?.category === 'string' ? navMeta.category : undefined}
           />
         )}
 
-        {activeTab === 'projects' && (
+        {routeKey === 'projects' && (
           <ProjectsPage
             onNavigate={handleNavigate}
             onOpenDonate={handleOpenDonate}
@@ -412,7 +568,7 @@ export function App() {
           />
         )}
 
-        {activeTab === 'where-we-work' && (
+        {routeKey === 'where-we-work' && (
           <WhereWeWorkPage
             onNavigate={handleNavigate}
             onOpenDonate={handleOpenDonate}
@@ -421,7 +577,7 @@ export function App() {
           />
         )}
 
-        {activeTab === 'get-involved' && (
+        {routeKey === 'get-involved' && (
           <GetInvolvedPage
             onNavigate={handleNavigate}
             onOpenDonate={handleOpenDonate}
@@ -429,18 +585,18 @@ export function App() {
           />
         )}
 
-        {activeTab === 'news-stories' && (
+        {routeKey === 'news-stories' && (
           <StoriesNewsPage
             onNavigate={handleNavigate}
             onOpenDonate={handleOpenDonate}
-            onOpenStoryDetail={setSelectedStory}
-            onOpenPostDetail={setSelectedPost}
+            onOpenStoryDetail={handleOpenStoryDetail}
+            onOpenPostDetail={handleOpenPostDetail}
             stories={stories}
             posts={posts}
           />
         )}
 
-        {activeTab === 'transparency' && (
+        {routeKey === 'transparency' && (
           <TransparencyPage
             onNavigate={handleNavigate}
             siteSettings={siteSettings}
@@ -449,25 +605,29 @@ export function App() {
           />
         )}
 
-        {activeTab === 'safeguarding' && (
+        {routeKey === 'safeguarding' && (
           <SafeguardingPage onOpenSafeguardingModal={() => setIsSafeguardingOpen(true)} />
         )}
 
-        {activeTab === 'contact' && (
-          <ContactPage siteSettings={siteSettings} initialSubject={navMeta?.subject} />
-        )}
-
-        {activeTab === 'legal' && (
-          <LegalPages
-            initialTab={navMeta?.legalTab || 'privacy'}
+        {routeKey === 'contact' && (
+          <ContactPage
             siteSettings={siteSettings}
+            initialSubject={typeof navMeta?.subject === 'string' ? navMeta.subject : undefined}
           />
         )}
 
-        {activeTab === 'admin' && (
+        {isLegalRoute && (
+          <LegalPages
+            initialTab={legalInitialTab}
+            siteSettings={siteSettings}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {routeKey === 'admin' && (
           <AdminDashboard
             onNavigate={handleNavigate}
-            initialAdminTab={navMeta?.adminTab}
+            initialAdminTab={typeof navMeta?.adminTab === 'string' ? navMeta.adminTab : undefined}
             projects={projects}
             setProjects={setProjects}
             programs={programs}
@@ -499,17 +659,17 @@ export function App() {
       </main>
 
       {/* Global Footer */}
-      {activeTab !== 'admin' && (
+      {routeKey !== 'admin' && (
         <Footer
           onNavigate={handleNavigate}
           onOpenDonate={() => handleOpenDonate()}
-          onOpenVolunteer={() => setIsVolunteerOpen(true)}
+          onOpenSafeguarding={() => setIsSafeguardingOpen(true)}
           siteSettings={siteSettings}
         />
       )}
 
       {/* Floating Action Triggers */}
-      {activeTab !== 'admin' && (
+      {routeKey !== 'admin' && (
         <FloatingActions
           onOpenDonate={() => handleOpenDonate()}
           onOpenVolunteer={() => setIsVolunteerOpen(true)}
@@ -545,44 +705,10 @@ export function App() {
       />
 
       <ArticleReaderModal
-        post={
-          selectedPost ||
-          (selectedStory
-            ? posts.find(
-                (p) =>
-                  (selectedStory.linkedArticleId && p.id === selectedStory.linkedArticleId) ||
-                  p.slug === selectedStory.slug
-              ) || {
-                id: selectedStory.id,
-                title: selectedStory.title,
-                slug: selectedStory.slug,
-                category: String(selectedStory.category),
-                author: selectedStory.author,
-                date: selectedStory.date,
-                featuredImage: selectedStory.featuredImage,
-                imageAltText: selectedStory.imageAltText || selectedStory.title,
-                metaDescription: selectedStory.summary,
-                summary: selectedStory.summary,
-                content: selectedStory.fullStory || selectedStory.content.join('\n\n'),
-                tags: [String(selectedStory.category)],
-                readingTime: '9 min read',
-                location: selectedStory.location,
-                donateCategory: String(selectedStory.category),
-                safeguardingNotice: selectedStory.safeguardingNotice,
-                impactOutcome: selectedStory.impactOutcome,
-                isPublished: selectedStory.isPublished
-              }
-            : null)
-        }
+        post={activeModalPost}
         allPosts={posts}
-        onClose={() => {
-          setSelectedPost(null);
-          setSelectedStory(null);
-        }}
-        onSelectPost={(nextPost) => {
-          setSelectedStory(null);
-          setSelectedPost(nextPost);
-        }}
+        onClose={handleCloseArticleModal}
+        onSelectPost={handleOpenPostDetail}
         onOpenDonate={handleOpenDonate}
         onOpenVolunteer={() => setIsVolunteerOpen(true)}
       />
